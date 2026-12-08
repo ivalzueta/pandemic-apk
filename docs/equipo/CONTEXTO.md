@@ -24,11 +24,27 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 - El estado se guarda en `localStorage` con la clave `pandemic-tracker-v1` (`{S, H, tab}`). Para empezar limpio desde la consola: `S=fresh();H=[];save();render()`. **No** recargar la página desde un script en mitad de una prueba.
 - Desde el ticket 03 la pestaña principal es `board` (Tablero) y la app ya no guarda la pestaña: siempre arranca en Tablero. Cada ciudad del mapa es un `[data-city="<id>"]`.
 - Funciones globales útiles en la consola: `ACT.draw(id)`, `ACT.epiPick(id)`, `ACT.start()`, `ACT.pdraw()`, `ACT.undo()`.
-- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v13`).
+- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v20`).
 - Si la app sale en blanco con `Logica.X is not a function` tras actualizar, es la mezcla de versiones de un SW antiguo (v9–v12): recargar una vez más, o desregistrar el SW y borrar `caches` desde la consola.
 - En el mapa, un toque simple registra ~300 ms después (espera de doble toque); el `click` global ignora clics con `detail>0` dentro del svg. En pruebas, esperar más de 400 ms o usar `ACT.draw(id)`.
 - Sin conexión en el panel: `preview_stop` del servidor y recargar (el SW sirve desde caché); luego volver a arrancarlo.
 - Los `confirm` (Población resiliente, ciudad fuera del superior, Nueva partida) se fuerzan con `window.confirm=()=>true`.
+- **Modo de jugadores** (feature montones-y-lista): `S.pl.modo` vale `'sinApuntar'` (por defecto) o `'apuntando'`. Se elige en la preparación con `[data-a="modo"][data-v=...]` (`ACT.modo`, sin paso de Deshacer) y no cambia en partida salvo reiniciando el mazo. Una partida guardada sin modo toma `'apuntando'` si `pl.drawn` no está vacío. En partida se ve la etiqueta `.modotag`.
+- **Ganchos para pruebas:**
+  - Tablero: la lista de infección es `.deck[data-lista="infeccion"]`, con una `section[data-stratum][data-g]` por montón (`data-g` = índice desde el fondo) y filas `button[data-a="draw"][data-carta="<id>"][data-level]`.
+  - Jugadores en partida: montones `[data-pile][data-estado="actual|hecho|pendiente"][data-epi="salida|oculta"]`; en Apuntando, la lista de pendientes `[data-lista="pendientes"]` con grupos `[data-grupo="B|Y|K|R|E"]` y cartas `[data-pend="<id>"]`.
+  - Hoja «¿Qué carta salió?» (Robar en Apuntando): `[data-lista="elegir"]` con cartas `[data-a="elegir"][data-elegir="<id>"]` (`ACT.elegir(id)`). Al cerrarse, `#sheet` conserva el contenido oculto: comprobar que el modal está abierto antes de contar `[data-elegir]`.
+  - El snippet de áreas táctiles da `false` durante unos 0,4 s mientras entra la hoja: medir con la animación terminada.
+- **Partidas de la versión anterior** (sin `pl.modo`) para probar compatibilidad: pegar en consola y recargar a mano. A no tiene cartas apuntadas y B tiene tres (7, 12 y 49).
+
+```js
+const all=[...Array(48).keys()];
+const viejo=(drawn)=>({inf:{groups:[all.slice(5),[0,1,2]],discard:[3],removed:[4],epi:1},
+  pl:{players:4,epis:5,events:true,dealt:[],drawn,piles:[{size:10,n:4,e:true},{size:10,n:0,e:false},{size:10,n:0,e:false},{size:10,n:0,e:false},{size:10,n:0,e:false}]},
+  board:{outbreaks:2,cures:{B:'cured',Y:'none',K:'none',R:'none'}}});
+localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([]),H:[JSON.stringify(viejo([]))]}));          // A
+localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H:[JSON.stringify(viejo([7,12,49]))]})); // B
+```
 
 ## Patrones del código
 
@@ -36,6 +52,7 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 - El encuadre del mapa (`VIEW`) vive fuera de `S`; los gestos llaman a `setView`, nunca a `render()`.
 - Estado global `S` con `inf` (grupos del mazo de infección: `groups[0]` = fondo, el último = montón superior; `discard`, `removed`, `epi`) `pl` (configuración y montones de jugadores) y `board` (`outbreaks` 0–8, `cures` B/Y/K/R con `none|cured|eradicated`). `normalize` se aplica en `load()` y `undo()`. Historial de deshacer `H` con instantáneas JSON (`commit(fn)`).
 - IDs de carta: 0-47 ciudades ordenadas por color (B, Y, K, R) y nombre; 48-52 eventos.
+- Funciones de `logica.js` para las vistas nuevas: `listaInfeccion(inf)` (montones de arriba abajo con `%` de la próxima carta), `resolveModo(pl)`, `cartasPendientes(pl)` (cartas de jugador sin salir, descontando `dealt` y `drawn`). En `index.html`, `listaPendientes(pl,{a,dato,lista})` pinta la lista de solo lectura o la de la hoja.
 - Interfaz con cadenas de plantilla y delegación de eventos con `data-a` → `ACT[nombre]`.
 - Estilo: fondo verde petróleo, tipografía condensada del sistema, iconos SVG propios en un sprite `<symbol>`. Sin emojis como iconos. Sin assets del juego original (derechos de autor).
 
@@ -45,4 +62,6 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 - **Gestos:** un dedo perdido (sin `pointerup`) bloqueaba todos los toques; hacen falta `resetGesture` en `visibilitychange`/`blur`, purga de punteros antiguos y vaciar el toque pendiente antes de cualquier otra acción (ticket 06).
 - **Al girar la pantalla** hay que repintar el encuadre (escala de etiquetas y áreas táctiles), no solo el layout CSS (ticket 10).
 - **El clasificador de permisos** bloqueó una vez el commit de `eq-release`; se resolvió preguntando al usuario y commiteando desde la sesión principal.
+- **Scroll al registrar desde la lista:** al tocar una fila el repintado cambia la altura; la compensación se ancla al montón por su índice `data-g`, no por su nombre (hay varios «Intermedio») (montones-y-lista, ticket 02).
+- **Briefs:** no añadir al encargo arreglos fuera de los criterios aunque parezcan obvios (p. ej. el de Deshacer con partidas antiguas sin modo): van a mejoras pendientes.
 - `load()` solo sanea `board`: una partida manipulada con `S` incompleto deja la app en blanco (mejora pendiente).

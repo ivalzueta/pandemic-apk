@@ -1,6 +1,6 @@
 # Progreso: montones-y-lista
 
-- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 08 en curso.
+- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 09 en curso.
 - Rama: feat/montones-y-lista, creada desde feat/tablero-original (f4b36f4).
 - Simplificador: «Sí, en todos los tickets» (respuesta del usuario en el ticket 01).
 - Modelo y esfuerzo: los decide el jefe de proyecto por encargo.
@@ -14,8 +14,8 @@
 | 05 Cartas que quedan | hecho | simplificador unificó helpers; revisor APROBADO; verificador PASA |
 | 06 Robar eligiendo carta | hecho | simplificador renombró variable; revisor APROBADO; verificador PASA |
 | 07 Diseño adaptable | hecho | solo CSS; simplificador sin cambios; revisor APROBADO; verificador PASA |
-| 08 Cierre | en curso | |
-| 09 Prueba en tablet | pendiente | |
+| 08 Cierre | hecho | sin código: CONTEXTO actualizado por el jefe; verificador PASA (sin conexión, partidas A y B, humo en 3 tamaños) |
+| 09 Prueba en tablet | en curso | |
 
 ## Mejoras no bloqueantes
 
@@ -29,6 +29,7 @@
 - 05 (revisor y verificador): `cartasPendientes` lanza si `dealt`/`drawn` son número u objeto (igual que el código previo; `normalize` no los sanea); la lista de solo lectura usa `<button disabled>` (el lector la anuncia como botones no disponibles; las cabeceras `.sect` no etiquetan su `section`); falta un test que fije el orden de eventos del catálogo [48..52]; las fichas de solo lectura apenas se distinguen de botones activos (sin atenuación); la lista alarga la página a 375x812 hasta 2243 px.
 - 06 (revisor y verificador): un doble toque rápido en una carta de la hoja apunta solo una, pero el segundo toque cae en Robar y **reabre la hoja**; el «+» (`::after`) probablemente entra en el nombre accesible (no comprobado con lector); `openModal` no mueve el foco ni pone `aria-labelledby` (todas las hojas, preexistente); `ACT.elegir` no valida id ni modo (solo alcanzable por consola); con mazo agotado `elegir` sale en silencio (inalcanzable); la tecla atrás de Android sale de la app con una hoja abierta (preexistente); `o.a`/`o.dato`/`o.lista` podrían ser un solo parámetro; `#sheet` conserva el contenido viejo oculto.
 - 07 (revisor y verificador): la lista de infección va en 1 columna en móvil (letra mínima de 15 px): Tablero a 375x812 mide 3513 px de alto (a 1024x768, 2082); probar 2 columnas con `overflow-wrap:normal` si molesta. `.gauge p{margin:0!important}` solo para ganar al `style` en línea de «Mazo agotado» (mejor una clase). A 812x375 la leyenda de montones se solapa 3 px con el dock sin desplazar. A 1024x768 el mapa ocupa casi toda la primera pantalla y el dock tapa «Brotes» sin desplazar; Jugadores queda en una columna de 640 px con mucho margen. A 812x375 `.curas`/`.cseg`/«Erradicada» tienen `scrollWidth>clientWidth` (preexistente probable, no medido contra la base).
+- 08 (verificador): el criterio de `sw.js` cita `main` con v13, pero esta rama sale de `feat/tablero-original` (sin fusionar); `main` tiene v2 y otro `FILES`. Contra la base real, `git diff feat/tablero-original -- sw.js` solo cambia `CACHE` v13 → v20.
 
 ## Riesgos
 
