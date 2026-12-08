@@ -1,6 +1,6 @@
 # Progreso: montones-y-lista
 
-- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 05 en curso.
+- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 06 en curso.
 - Rama: feat/montones-y-lista, creada desde feat/tablero-original (f4b36f4).
 - Simplificador: «Sí, en todos los tickets» (respuesta del usuario en el ticket 01).
 - Modelo y esfuerzo: los decide el jefe de proyecto por encargo.
@@ -11,8 +11,8 @@
 | 02 Registrar desde la lista | hecho | 1 vuelta de corrección (ancla del scroll por índice `data-g`, no por nombre); revisor APROBADO; verificador PASA |
 | 03 Modo de juego | hecho | simplificador sin cambios; revisor APROBADO; verificador PASA |
 | 04 Montones en grande | hecho | simplificador quitó `.tile.seen`; revisor APROBADO; verificador PASA |
-| 05 Cartas que quedan | en curso | |
-| 06 Robar eligiendo carta | pendiente | |
+| 05 Cartas que quedan | hecho | simplificador unificó helpers; revisor APROBADO; verificador PASA |
+| 06 Robar eligiendo carta | en curso | |
 | 07 Diseño adaptable | pendiente | |
 | 08 Cierre | pendiente | |
 | 09 Prueba en tablet | pendiente | |
@@ -26,12 +26,13 @@
 - 02 (revisor y verificador): tras pulsar Intro en una fila el foco cae a `body` (se pierde la tabulación); la fila no anuncia el color (`aria-label`). Con la página en el scroll máximo, un toque que acorta el documento no se puede compensar (el montón se mueve hasta ~144 px; inevitable con `scrollBy`). `ancla.a` no se usa; la línea del selector de ancla es densa. Toque pendiente del mapa que vacía el superior en la misma ventana: sin compensación (sin salto erróneo).
 - 03 (revisor): dos `MODOS` con forma distinta (ids en logica.js, objetos en index.html); la etiqueta usa `MODOS.find(...).n` y rompería el render con un modo inválido en memoria (mejor `resolveModo`); el `.seg.modo` no tiene `role="group"`. Deshacer justo después de cambiar el modo devuelve el modo anterior (igual que jugadores y epidemias; esperado).
 - 04 (revisor y verificador): la leyenda «epidemia ya salió / aún oculta» repite lo que ya dice cada montón; `aria-label` dice «1 cartas» en singular; `.gauge .tot` y `.gauge .gf` duplican regla; con mazo agotado el total sale «0 CARTAS» en mayúsculas (hereda de `.gh`); con 6 epidemias a 375 «MONTÓN n» se parte en dos líneas (sin recorte).
+- 05 (revisor y verificador): `cartasPendientes` lanza si `dealt`/`drawn` son número u objeto (igual que el código previo; `normalize` no los sanea); la lista de solo lectura usa `<button disabled>` (el lector la anuncia como botones no disponibles; las cabeceras `.sect` no etiquetan su `section`); falta un test que fije el orden de eventos del catálogo [48..52]; las fichas de solo lectura apenas se distinguen de botones activos (sin atenuación); la lista alarga la página a 375x812 hasta 2243 px.
 
 ## Riesgos
 
 - **Para el ticket 07:** a 812x375 el dock tapa los montones con la página arriba (montones de 220 a 388, dock desde 249); con scroll se ven, pero la cabecera fija tapa la parte alta y no se ven montones y línea de riesgo a la vez.
 
-- **Para el ticket 05:** con un historial antiguo, Deshacer hasta una instantánea sin modo y con `piles` puede cambiar el modo en mitad de la partida (p. ej. partida B a «Sin apuntar»). Decisión del jefe de proyecto: en el 05, al restaurar una instantánea sin modo que ya tenga `piles`, heredar el modo actual (historia 34: el modo se mantiene toda la partida).
+- **Para el ticket 05:** con un historial antiguo, Deshacer hasta una instantánea sin modo y con `piles` puede cambiar el modo en mitad de la partida (p. ej. partida B a «Sin apuntar»). Arreglo propuesto (heredar el modo actual al restaurar una instantánea sin modo que ya tenga `piles`, historia 34) fuera de los criterios de los tickets: se propone al usuario como corrección en la aprobación (b), no se añade al brief del 05.
 
 - Para el ticket 07: a 812x375 las columnas miden 138,5 px y el nombre 80 px; «Johannesburgo» se parte a mitad de palabra (última letra en otra línea, por `overflow-wrap:anywhere`) y «San Petersburgo» en dos líneas. No se recorta (fila de 44 px), pero se ve mal.
 

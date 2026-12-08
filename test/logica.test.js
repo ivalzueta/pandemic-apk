@@ -453,3 +453,54 @@ test('modo: normalize no falla sin pl ni con pl incompleto', () => {
   assert.equal(L.normalize({ pl:{} }).pl.modo, 'sinApuntar');
   assert.equal(L.normalize({ pl:{ drawn:'x' } }).pl.modo, 'sinApuntar');
 });
+
+/* ---------- Cartas pendientes ---------- */
+const plPend = (o={}) => ({ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'apuntando', ...o });
+const idsDe = r => [...r.colores.flatMap(g=>g.ids), ...(r.eventos?r.eventos.ids:[])];
+test('pendientes: sin mano ni apuntadas quedan 48 ciudades (12 por color) y 5 eventos', () => {
+  const r = L.cartasPendientes(plPend());
+  assert.deepEqual(r.colores.map(g=>g.quedan), [12,12,12,12]);
+  assert.equal(r.eventos.quedan, 5);
+  assert.equal(idsDe(r).length, 53);
+});
+test('pendientes: con events:false eventos es null y quedan 48', () => {
+  const r = L.cartasPendientes(plPend({ events:false }));
+  assert.equal(r.eventos, null);
+  assert.equal(idsDe(r).length, 48);
+});
+test('pendientes: una carta de dealt o de drawn no está en pendientes', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[0,12], drawn:[24,49] }));
+  const ids = idsDe(r);
+  for (const id of [0,12,24,49]) assert.ok(!ids.includes(id));
+  assert.deepEqual(r.colores.map(g=>g.quedan), [11,11,11,12]);
+  assert.equal(r.eventos.quedan, 4);
+});
+test('pendientes: una carta repetida en dealt y drawn solo resta una vez', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[3,48], drawn:[3,48] }));
+  assert.equal(r.colores[0].quedan, 11);
+  assert.equal(r.eventos.quedan, 4);
+  assert.equal(idsDe(r).length, 51);
+});
+test('pendientes: grupos en orden B, Y, K, R; quedan = longitud de ids; eventos fuera de los colores', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[5], drawn:[30] }));
+  assert.deepEqual(r.colores.map(g=>g.col), ['B','Y','K','R']);
+  for (const g of r.colores){
+    assert.equal(g.quedan, g.ids.length);
+    assert.ok(g.ids.every(id => L.CITIES[id].col===g.col && !L.CITIES[id].ev));
+  }
+  assert.equal(r.eventos.quedan, r.eventos.ids.length);
+  assert.ok(r.eventos.ids.every(id => L.CITIES[id].ev));
+});
+test('pendientes: dentro de cada color las cartas van ordenadas por nombre', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[2] }));
+  for (const g of r.colores){
+    const n = g.ids.map(id=>L.CITIES[id].name);
+    assert.deepEqual(n, [...n].sort((a,b)=>a.localeCompare(b,'es')));
+  }
+});
+test('pendientes: no muta la entrada', () => {
+  const pl = plPend({ dealt:[1,2], drawn:[2,50] });
+  const antes = J(pl);
+  L.cartasPendientes(pl);
+  assert.equal(J(pl), antes);
+});

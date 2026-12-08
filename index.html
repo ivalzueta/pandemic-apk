@@ -184,6 +184,8 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
 /* ---- Jugadores ---- */
+.pend .ev{margin-top:18px;padding-top:6px;border-top:1px dashed var(--line)}
+.pend .tile:disabled{color:var(--tx)}
 .gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
 .gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
@@ -395,7 +397,7 @@ const remaining = () => Logica.remainingPlayerCards(S.pl);
 function tile(id, o={}){
   const c = CITIES[id], p = o.p;
   const heat = p==null ? '' : (p>=.66?'hot':p>=.34?'warm':'');
-  const act = o.a ? `data-a="${o.a}" data-id="${id}"` : 'disabled';
+  const act = (o.a ? `data-a="${o.a}" data-id="${id}"` : 'disabled') + (o.x ? ' '+o.x : '');
   return `<button class="tile ${heat} ${o.cls||''}" style="--c:var(--${c.col});--p:${p||0}" ${act}>`
     + `<i class="cube"></i><span class="nm">${c.name}</span>`
     + (p!=null ? `<span class="pp">${pct(p)}</span><span class="heat"></span>` : '') + `</button>`;
@@ -638,6 +640,17 @@ function cardGrid(){
 }
 
 const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
+/* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
+   o.a: acción de cada carta (sin ella, solo lectura). Reutilizable (ticket 06). */
+function listaPendientes(pl, o={}){
+  const P = Logica.cartasPendientes(pl);
+  const grupos = P.colores.map(g=>({ k:g.col, ...g }));
+  if (P.eventos) grupos.push({ k:'E', ...P.eventos });
+  return `<div class="pend" data-lista="pendientes">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
+      <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
+      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
+}
+
 function viewPl(){
   const pl = S.pl;
   if (!pl.piles){
@@ -674,6 +687,7 @@ function viewPl(){
       return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" style="--h:${(1-p.n/p.size)*100}%" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><div class="lvl"></div><small class="pn">Montón ${i+1}</small><b>${left}</b><span class="pe">${ic(p.e?'virus':'q')}${p.e?'Salió':'Oculta'}</span></div>`;
     }).join('')}</div>
     <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${Math.floor(rem/2)} turnos</span></div>`;
+  if (pl.modo==='apuntando') h += `<h2>Cartas que quedan<em>por salir</em></h2>${listaPendientes(pl)}`;
   return h;
 }
 

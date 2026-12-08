@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 03 (Modo de juego en la preparación), 04 (Montones de robar en grande).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -22,13 +22,13 @@
 
 ## Criterios de aceptación
 
-- [ ] `node --test` cubre las cartas pendientes: sin mano ni cartas apuntadas quedan 48 ciudades (12 por color) y 5 eventos; con `events:false` quedan 48 y `eventos` es `null`; una carta de `dealt` no está en pendientes; una carta de `drawn` no está en pendientes; una carta repetida en `dealt` y `drawn` solo resta una vez; los grupos salen en el orden B, Y, K, R y cada `quedan` es igual a la longitud de su `ids`; los eventos no aparecen en ningún grupo de color; no muta la entrada.
-- [ ] A 375x812, desde `S=fresh();H=[];save();render()`, Jugadores: elegir «Apuntando», marcar en la mano inicial Atlanta, Bogotá y Puente aéreo, y empezar. Bajo los montones se ve `[data-lista="pendientes"]` con los grupos Azul «11», Amarillo «11», Negro «12», Rojo «12» y Eventos «4», en ese orden y con Eventos separado de las ciudades. Atlanta, Bogotá y Puente aéreo no aparecen.
-- [ ] Dentro de cada grupo de color las cartas van ordenadas por nombre.
-- [ ] Partida nueva con «Apuntando», sin marcar mano inicial y con eventos desactivados: los grupos de color suman 48 y no existe `[data-grupo="E"]`.
-- [ ] Partida nueva con «Sin apuntar» empezada: `document.querySelector('[data-lista="pendientes"]')` devuelve `null`.
-- [ ] Cargar la partida B del ticket 03 y recargar: en Jugadores se ve la lista con Azul «11», Amarillo «11», Negro «12», Rojo «12» y Eventos «4»; Nueva York, Bogotá y Población resiliente no aparecen.
-- [ ] Cargar la partida A del ticket 03 y recargar: no se ve la lista de pendientes.
-- [ ] Pulsar «Epidemia» en modo «Apuntando» no pide ninguna carta de jugador y la lista de pendientes no cambia.
-- [ ] `sw.js` tiene `CACHE` una versión por encima del valor previo al ticket y `FILES` sin cambios.
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] `node --test` cubre las cartas pendientes: sin mano ni cartas apuntadas quedan 48 ciudades (12 por color) y 5 eventos; con `events:false` quedan 48 y `eventos` es `null`; una carta de `dealt` no está en pendientes; una carta de `drawn` no está en pendientes; una carta repetida en `dealt` y `drawn` solo resta una vez; los grupos salen en el orden B, Y, K, R y cada `quedan` es igual a la longitud de su `ids`; los eventos no aparecen en ningún grupo de color; no muta la entrada.
+- [x] A 375x812, desde `S=fresh();H=[];save();render()`, Jugadores: elegir «Apuntando», marcar en la mano inicial Atlanta, Bogotá y Puente aéreo, y empezar. Bajo los montones se ve `[data-lista="pendientes"]` con los grupos Azul «11», Amarillo «11», Negro «12», Rojo «12» y Eventos «4», en ese orden y con Eventos separado de las ciudades. Atlanta, Bogotá y Puente aéreo no aparecen.
+- [x] Dentro de cada grupo de color las cartas van ordenadas por nombre.
+- [x] Partida nueva con «Apuntando», sin marcar mano inicial y con eventos desactivados: los grupos de color suman 48 y no existe `[data-grupo="E"]`.
+- [x] Partida nueva con «Sin apuntar» empezada: `document.querySelector('[data-lista="pendientes"]')` devuelve `null`.
+- [x] Cargar la partida B del ticket 03 y recargar: en Jugadores se ve la lista con Azul «11», Amarillo «11», Negro «12», Rojo «12» y Eventos «4»; Nueva York, Bogotá y Población resiliente no aparecen.
+- [x] Cargar la partida A del ticket 03 y recargar: no se ve la lista de pendientes.
+- [x] Pulsar «Epidemia» en modo «Apuntando» no pide ninguna carta de jugador y la lista de pendientes no cambia.
+- [x] `sw.js` tiene `CACHE` una versión por encima del valor previo al ticket y `FILES` sin cambios.
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.

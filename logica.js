@@ -199,7 +199,22 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { MODOS, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
+/* Cartas de jugador que aún pueden salir: ciudades por color (B, Y, K, R, cada color por nombre)
+   y eventos aparte (null si pl.events es false). Se descuentan la mano inicial (dealt) y las
+   apuntadas (drawn); una carta en ambas resta una sola vez. No muta la entrada. */
+function cartasPendientes(pl){
+  const fuera = new Set([...(pl.dealt||[]), ...(pl.drawn||[])]);
+  const grupo = esDelGrupo => {
+    const ids = CITIES.filter(c=>esDelGrupo(c) && !fuera.has(c.id)).map(c=>c.id);
+    return { ids, quedan: ids.length };
+  };
+  return {
+    colores: DISEASES.map(col => ({ col, ...grupo(c=>c.col===col) })),
+    eventos: pl.events ? grupo(c=>c.ev) : null
+  };
+}
+
+const api = { MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 
