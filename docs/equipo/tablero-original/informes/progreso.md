@@ -19,8 +19,8 @@
 | 07 | hecho | simplificado (mínimo); revisor APROBADO, verificador PASA (9/9; área táctil ≥46 px a 2x-4x) |
 | 08 | hecho | simplificado; revisor APROBADO, verificador PASA (14/14) |
 | 09 | hecho | simplificado; revisor APROBADO, verificador PASA (13/13; escala de grises con filtro CSS, no con la emulación de DevTools) |
-| 10 | en curso | |
-| 11 | pendiente | |
+| 10 | hecho | simplificador sin cambios; revisor APROBADO, verificador PASA (11/11) |
+| 11 | en curso | |
 
 ## Mejoras no bloqueantes
 
@@ -38,6 +38,8 @@
 - 07: radio del anillo duplicado (`RING` en index.html y `R_ANILLO` en mapa.js; `--hs` depende de que coincidan); píxeles por unidad calculados de dos formas (`clientWidth` y `getBoundingClientRect`); comentario «44 px» frente a `TACTIL_PX=46` (margen por redondeo, sin explicar); tests de `ciudadMasCercana` solo en centros exactos (falta toque desplazado hacia la vecina); `applyView` reescribe `--u`/`--hs` en cada frame aunque no cambien; `ciudadMasCercana` devuelve nombre y se traduce con `ID_BY_NAME`. A 2x las etiquetas de Europa se solapan y algunas cuestan de leer (a 4x casi no). La caja del texto roza el anillo 1 px a 2x (la tinta no). «Ver todo» no respondió una vez de tres en la herramienta (no reproducible).
 - 08: los botones − y + escriben el `<svg>` a mano en vez de `ic('minus')`/`ic('plus')` (pierden `aria-hidden`); `outUp`/`outDown` repiten el bloque de comparar y `commit`; `normalize` pone a 0 valores no enteros (p. ej. "4"); `reachedEight` también da true con delta +2 desde 6 (la interfaz solo usa ±1); la plantilla de `viewBoard` es larga. Los 8 círculos de brotes miden unos 10 px de diámetro (legibles pero pequeños).
 - 09: `cureRow` repite a mano `['none','cured','eradicated']` (existe `Logica.CURE_STATES`) y `CURE_LABEL` repite las claves; regla CSS muerta `.curas .lb span{margin:0}`; `ACT.cure` no valida `k`/`v` (un valor inválido desde consola añadiría un paso de deshacer vacío); `allCured` clona el estado vía `normalize` en cada consulta. El «Sin cura» del negro en gris tiene poco contraste (distinguible por forma). «Reiniciar mazo de jugadores» lleva a la pestaña Jugadores (comportamiento previo).
+- 10 (decisión de diseño para la aprobación b): a 812x375, al cargar, solo se ve la franja superior de la cura azul; amarillo queda bajo el dock de Epidemia, negro bajo la barra de pestañas y rojo fuera de la ventana. Hay que desplazar para pulsarlas. El criterio 22 solo exige que estén en la columna derecha (cumple); la columna mide ~370 px frente a ~160 libres, así que ni compactando cabrían con el dock delante. Opciones futuras: mover Epidemia, compactar curas (2x2 o sin texto) o curas en otra zona.
+- 10: a 1024x768 los marcadores van a todo el ancho bajo el mapa (pista de 7 pastillas de ~94 px, franja estirada) y hay que desplazar ~420 px para ver las curas. En apaisado, al final del desplazamiento el mapa deja de ser fijo y pasa bajo la cabecera. El fallback `vh` de `--mapw` no tiene efecto (gana siempre la declaración `dvh`); `--hdr:60px` y el `26px` de `--mapw` son números mágicos (en iPhone con muesca la columna queda en ~287 px); con barra de scroll clásica la columna mide 309 px en vez de 320. Pendiente en móvil real: saltos de `dvh` al ocultarse la barra del navegador.
 - 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar
