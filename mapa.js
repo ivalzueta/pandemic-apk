@@ -58,11 +58,26 @@ const GEO = [
   ['Tokio', 35.7, 139.7],
   ['Yakarta', -6.2, 106.8]
 ];
-const CITIES = GEO.map(([name, lat, lon]) => ({
-  name,
-  x: Math.round((lon + 180) / 360 * W * 10) / 10,
-  y: Math.round((90 - lat) / 180 * H * 10) / 10
-}));
+/* Pequeños desplazamientos [dx, dy] (en unidades del mapa) sobre la posición geográfica,
+   para que las ciudades muy juntas (Nueva York–Washington, Londres–París, Osaka–Tokio...)
+   queden a 26 unidades o más y se distingan a 1x en un móvil. */
+const NUDGE = {
+  'Atlanta':[-5,3], 'Chicago':[-2,-1], 'Essen':[3,-5], 'Londres':[-4,-9], 'Madrid':[-5,2],
+  'Milán':[6,3], 'Montreal':[-1,-6], 'Nueva York':[13,5], 'París':[-1,8], 'San Francisco':[-4,-4],
+  'San Petersburgo':[-2,-1], 'Washington':[-6,-1], 'Los Ángeles':[4,4], 'Miami':[1,1],
+  'Argel':[2,1], 'Bagdad':[-3,0], 'Bombay':[1,1], 'Chennai':[1,1], 'Karachi':[-2,-2], 'Moscú':[2,1],
+  'Riad':[0,1], 'Teherán':[3,-1], 'Bangkok':[-3,-2], 'Ho Chi Minh':[3,2], 'Hong Kong':[-2,0],
+  'Manila':[-1,2], 'Osaka':[-5,6], 'Pekín':[-1,-3], 'Seúl':[0,-5], 'Shanghái':[-3,-3],
+  'Taipéi':[5,5], 'Tokio':[7,-4]
+};
+const CITIES = GEO.map(([name, lat, lon]) => {
+  const [dx, dy] = NUDGE[name] || [0, 0];
+  return {
+    name,
+    x: Math.round(((lon + 180) / 360 * W + dx) * 10) / 10,
+    y: Math.round(((90 - lat) / 180 * H + dy) * 10) / 10
+  };
+});
 
 /* Conexiones del tablero, cada una una sola vez. Las envolventes (cruzan el borde del
    Pacífico) van como {a, b, wrap:true}. */
@@ -103,7 +118,25 @@ function neighbors(name){
   return out;
 }
 
-const api = { W, H, CITIES, LINKS, neighbors };
+/* Tramos rectos {x1,y1,x2,y2} con los que se dibuja una conexión. Una normal es un tramo
+   entre sus dos ciudades. Una envolvente son dos: cada ciudad sale hacia el borde del Pacífico
+   (la de América por la izquierda, la de Asia u Oceanía por la derecha) y ambos tramos tocan
+   el borde a la misma altura, como si el mapa se repitiera a cada lado. */
+const POS = Object.fromEntries(CITIES.map(c => [c.name, c]));
+function segments(link){
+  const a = POS[link.a], b = POS[link.b];
+  if (!link.wrap) return [{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }];
+  const [oeste, este] = a.x < b.x ? [a, b] : [b, a];   // oeste: América; este: Asia/Oceanía
+  const t = (W - este.x) / (oeste.x + W - este.x);
+  const y = este.y + t * (oeste.y - este.y);
+  const borde = c => c === oeste ? 0 : W;
+  return [
+    { x1: a.x, y1: a.y, x2: borde(a), y2: y },
+    { x1: b.x, y1: b.y, x2: borde(b), y2: y }
+  ];
+}
+
+const api = { W, H, CITIES, LINKS, neighbors, segments };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Mapa = api;

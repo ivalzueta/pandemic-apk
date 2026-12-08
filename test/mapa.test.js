@@ -68,3 +68,42 @@ test('posiciones: coherencia geográfica', () => {
   const sur = rojas.reduce((m, c) => c.y > m.y ? c : m);
   assert.equal(sur.name, 'Sídney');
 });
+
+test('posiciones: ninguna ciudad a menos de 26 unidades de otra (se distinguen a 1x)', () => {
+  const C = M.CITIES;
+  for (let i = 0; i < C.length; i++)
+    for (let j = i + 1; j < C.length; j++) {
+      const d = Math.hypot(C[i].x - C[j].x, C[i].y - C[j].y);
+      assert.ok(d >= 26, `${C[i].name}–${C[j].name} a ${d.toFixed(1)}`);
+    }
+});
+
+test('tramos: una conexión normal es un solo tramo entre sus dos ciudades', () => {
+  const l = M.LINKS.find(l => key(l.a, l.b) === key('Madrid', 'São Paulo'));
+  const [s, ...resto] = M.segments(l);
+  assert.equal(resto.length, 0);
+  const a = byName(l.a), b = byName(l.b);
+  assert.deepEqual([s.x1, s.y1, s.x2, s.y2], [a.x, a.y, b.x, b.y]);
+});
+
+test('tramos: cada envolvente son dos tramos que salen por bordes opuestos a la misma altura', () => {
+  for (const l of M.LINKS.filter(l => l.wrap)) {
+    const segs = M.segments(l);
+    assert.equal(segs.length, 2, `${l.a}–${l.b}`);
+    const ends = segs.map(s => ({ city: [s.x1, s.y1], edge: [s.x2, s.y2] }));
+    // Cada tramo empieza en una de las dos ciudades.
+    const pos = [byName(l.a), byName(l.b)].map(c => [c.x, c.y]);
+    assert.deepEqual(ends.map(e => e.city).sort(), pos.sort());
+    // Uno acaba en el borde izquierdo y otro en el derecho, a la misma altura.
+    assert.deepEqual(ends.map(e => e.edge[0]).sort((p, q) => p - q), [0, M.W]);
+    assert.ok(Math.abs(ends[0].edge[1] - ends[1].edge[1]) < 1e-9);
+    // La ciudad más occidental (América) sale por la izquierda.
+    for (const e of ends) assert.equal(e.edge[0], e.city[0] < M.W / 2 ? 0 : M.W);
+  }
+});
+
+test('tramos: ninguna línea cruza el mapa de lado a lado', () => {
+  for (const l of M.LINKS)
+    for (const s of M.segments(l))
+      assert.ok(Math.abs(s.x2 - s.x1) < M.W / 2, `${l.a}–${l.b}`);
+});

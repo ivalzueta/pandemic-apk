@@ -59,6 +59,15 @@ main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(n+5){anima
 h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
+/* ---- Mapa del tablero ---- */
+.map{margin:0 0 12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0a2129}
+.map svg{display:block;width:100%;height:auto}
+.map .sea{fill:#0a2129}
+.map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
+.map .land{fill:#1c3d48;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
+.map .lake{fill:#0a2129;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
+.map .links{fill:none;stroke:#d6e8ec;stroke-opacity:.5;stroke-width:1;stroke-linecap:round}
+
 /* ---- Tira de tasa de infección ---- */
 .rate{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
 .rate>div{min-width:84px}
@@ -231,6 +240,12 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+  <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
+  <symbol id="d-B" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 19.5 10.5 19.5 15a7.5 7.5 0 01-15 0C4.5 10.5 12 2.5 12 2.5z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="d-Y" viewBox="0 0 24 24"><path d="M12 2.8L21.6 20H2.4z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="d-K" viewBox="0 0 24 24"><path d="M12 2.2L21.8 12 12 21.8 2.2 12z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -244,7 +259,7 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs">
-  <button data-a="tab" data-v="inf"><svg class="ic"><use href="#i-virus"/></svg>Infección</button>
+  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
   <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
 </nav>
@@ -268,15 +283,17 @@ const pct = q => Math.round(q*100)+'%';
 const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 
 /* ---------- Estado ---------- */
+/* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
+   partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'inf', flt = 'all', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'board', flt = 'all', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
-  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=j.S; H=j.H||[]; tab=j.tab||'inf'; return; } }catch(e){}
+  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=j.S; H=j.H||[]; return; } }catch(e){}
   S = fresh();
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H,tab})); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H})); }catch(e){} }
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
 function undo(){ if (!H.length) return; S = JSON.parse(H.pop()); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
 
@@ -299,12 +316,38 @@ function mini(id,a){
   return `<button class="mini ${id===popId?'pop':''}" style="--c:var(--${c.col})" data-a="${a}" data-id="${id}" aria-label="${c.name}, eliminar del juego"><i class="cube"></i>${c.name}</button>`;
 }
 
+/* ---------- Mapa del tablero (arte propio en SVG) ---------- */
+const LAND = 'M39 61L67 51L111 57L144 56L181 60L222 61L239 50L272 58L278 72L292 78L322 83L331 94L344 106L333 119L317 125L306 133L294 138L289 147L290 153L275 164L278 179L272 175L267 167L253 167L239 168L231 178L229 189L236 199L247 199L258 190L256 206L269 208L268 221L279 225L285 228L278 229L269 226L261 218L244 210L233 206L208 196L194 186L181 168L175 160L165 154L156 138L156 122L154 115L144 108L131 97L119 88L94 82L78 86L61 93L44 99L61 88L50 83L42 76ZM297 33L333 22L417 19L444 28L450 42L439 56L411 61L383 83L367 81L353 67L347 53L317 39ZM433 68L450 65L463 69L450 74L438 73ZM264 189L278 186L294 194L285 195ZM285 228L300 217L322 221L333 226L356 236L361 250L378 257L403 265L403 275L392 289L390 300L386 311L375 315L365 324L358 336L350 346L340 347L342 357L328 358L319 367L318 375L313 381L308 392L310 397L303 400L294 394L290 378L296 361L296 353L301 336L305 301L289 289L279 272L275 263L278 253L282 244ZM483 151L497 151L508 148L528 147L531 157L542 161L556 165L556 160L569 161L582 164L590 163L590 167L597 183L603 197L608 206L619 215L622 219L642 217L642 222L633 236L617 253L610 264L613 279L613 292L597 306L599 317L590 329L578 342L556 347L551 344L547 331L540 313L533 297L538 281L533 264L525 253L526 240L517 238L506 233L492 236L479 238L467 231L458 219L451 209L456 197L453 192L464 174L474 165L474 158ZM637 283L640 293L631 319L622 318L621 308L624 295ZM475 131L476 147L484 150L494 148L500 143L508 134L511 129L519 129L525 127L529 131L535 135L544 144L546 139L551 139L542 133L534 126L538 123L543 128L554 135L557 142L563 149L567 144L564 138L572 137L574 143L578 148L589 149L600 149L599 157L596 163L590 167L597 168L600 175L608 190L619 214L625 214L644 207L656 200L665 188L657 182L656 177L650 183L643 182L640 178L633 168L639 167L647 175L658 178L672 180L686 181L696 192L703 197L707 211L713 227L717 226L722 221L723 207L728 204L740 194L742 190L747 189L754 188L761 200L763 206L771 204L774 214L774 226L779 232L781 242L788 246L789 246L788 239L785 233L779 213L786 215L792 226L796 224L803 218L803 207L796 200L800 190L808 190L817 188L825 185L832 178L839 167L836 161L832 153L840 146L828 144L826 142L838 137L839 142L847 140L851 146L851 154L859 152L860 147L856 142L861 136L867 131L876 128L885 119L890 107L881 100L892 86L914 85L931 86L933 108L950 94L953 83L972 83L992 76L1000 69L1000 58L972 56L944 57L917 51L889 49L861 53L833 47L814 45L792 34L778 39L744 40L722 46L694 47L686 58L667 58L653 61L625 60L614 65L597 58L583 56L569 53L553 56L539 61L528 75L514 79L515 88L522 89L531 86L533 93L544 94L551 83L549 76L560 68L569 68L561 78L560 82L578 82L564 85L558 92L558 97L539 100L528 100L524 96L524 92L522 101L513 104L510 108L504 109L495 112L487 116L496 121L496 129ZM0 69L22 71L31 67L14 63L0 58ZM484 111L504 108L505 104L500 101L494 95L495 90L491 87L486 87L483 93L487 98L492 102L486 106ZM483 105L483 100L479 97L472 100L473 106ZM861 163L865 158L875 157L881 154L889 153L892 144L893 135L889 135L886 144L878 149L868 151L863 156ZM892 134L904 130L893 124L889 131ZM834 188L838 182L838 180L833 185ZM833 199L840 199L839 206L844 214L838 212L835 210L833 206ZM839 228L851 231L850 224L844 225ZM765 235L772 239L789 254L794 266L783 261L774 250ZM793 269L818 272L818 274L794 271ZM803 246L825 231L831 236L828 247L822 261L807 258ZM832 265L835 249L847 246L836 253L840 264ZM864 253L892 257L910 267L918 279L900 272L892 275L883 273L872 260ZM815 311L817 324L819 344L828 347L843 344L864 338L876 347L883 346L890 356L907 358L917 354L926 329L925 319L906 303L904 292L896 280L893 286L893 297L889 299L878 292L881 284L868 282L860 292L850 289L839 299L836 304ZM902 363L912 364L911 370L906 371ZM980 346L996 354L991 361L986 365L980 363L985 356ZM979 363L984 366L975 374L969 380L963 378L967 372ZM722 223L727 229L726 233L722 232Z';
+const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L243 92ZM578 136L579 129L583 124L593 126L601 124L606 119L610 119L615 133L600 135L592 133ZM631 125L647 121L649 133L650 146L636 146L638 138L631 131Z';
+let mapCache = '';
+function boardMap(){
+  if (mapCache) return mapCache;
+  const { W, H: MH } = Mapa;
+  const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
+  let grat = '';
+  for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
+  for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
+  const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
+  const HALF = 12;   // mitad del lado del símbolo de cada ciudad
+  const cities = CITIES.slice(0, N_CITIES).map(c=>{
+    const p = pos[c.name];
+    return `<g data-city="${c.id}" style="color:var(--${c.col})"><title>${c.name}</title><use href="#d-${c.col}" x="${p.x-HALF}" y="${p.y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>`;
+  }).join('');
+  return mapCache = `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
+    <rect class="sea" width="${W}" height="${MH}"/>
+    <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
+    <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
+    <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>
+    <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>
+    <g>${cities}</g></svg></div>`;
+}
+
 /* ---------- Vistas ---------- */
-function viewInf(){
+function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
   const ri = Math.min(I.epi,6);
-  let h = `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
+  let h = boardMap() + `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
     <ol aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}">${r}</li>`).join('')}</ol></div>`;
 
   const n = I.discard.length;
@@ -411,12 +454,12 @@ function viewGame(){
 
 function render(){
   const app = $('#app');
-  app.innerHTML = tab==='inf' ? viewInf() : tab==='pl' ? viewPl() : viewGame();
+  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : viewGame();
   app.className = animTab ? 'enter' : ''; animTab = false;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='inf') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   else if (tab==='pl' && S.pl.piles){
     const out = curPile()<0;
     d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
@@ -488,7 +531,7 @@ const ACT = {
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
   start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='inf'; animTab=true; save(); render(); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='board'; animTab=true; save(); render(); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');

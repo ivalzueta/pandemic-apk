@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 02 (Datos del mapa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -21,15 +21,15 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:{inf:{groups:[all.
 
 ## Criterios de aceptación
 
-- [ ] A 375x812, la barra inferior muestra tres pestañas: «Tablero», «Jugadores», «Partida». No existe ninguna con el texto «Infección».
-- [ ] A 375x812, en Tablero se ve el mapa completo (sin recortes horizontales) por encima del resto del contenido, con siluetas de continentes reconocibles (América, Europa, África, Asia, Oceanía).
-- [ ] Cada ciudad del mapa es un elemento con el atributo `data-city="<ID de carta>"`. En consola, `document.querySelectorAll('[data-city]').length` devuelve 48 y `new Set([...document.querySelectorAll('[data-city]')].map(e=>e.dataset.city)).size` devuelve 48. (Los tickets siguientes usan este atributo para las pruebas.)
-- [ ] Cada ciudad del mapa muestra el color de su enfermedad y su símbolo; los cuatro símbolos son de forma distinta entre sí (comprobable con zoom del navegador o captura ampliada).
-- [ ] Las conexiones visibles coinciden con `mapa.js`: comprobar visualmente Madrid–São Paulo, Argel–El Cairo, Hong Kong–Manila y que Santiago solo se une a Lima.
-- [ ] San Francisco–Tokio, San Francisco–Manila y Los Ángeles–Sídney se dibujan como dos tramos que salen por los bordes izquierdo y derecho del mapa; ninguna línea cruza el mapa de lado a lado.
-- [ ] Con la pestaña Partida activa, recargar la página: la app abre en Tablero.
-- [ ] Cargar la partida de la versión anterior de las Notas (con `tab:'pl'`) y recargar: abre en Tablero, la tasa marca 1 epidemia, el descarte muestra 1 carta y «1 eliminada», y el montón superior lista 3 ciudades. La consola no muestra errores.
-- [ ] El flujo actual sigue funcionando bajo el mapa: registrar una carta desde las fichas, lanzar una epidemia con el botón Epidemia del dock y deshacer con el botón de la cabecera.
-- [ ] En la pestaña de red de DevTools, al recargar no hay peticiones a dominios distintos de `localhost:48123`.
-- [ ] `grep -nE "https?://" index.html` solo devuelve el `xmlns` de SVG (si lo hay); ninguna URL a recursos externos.
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0.
+- [x] A 375x812, la barra inferior muestra tres pestañas: «Tablero», «Jugadores», «Partida». No existe ninguna con el texto «Infección».
+- [x] A 375x812, en Tablero se ve el mapa completo (sin recortes horizontales) por encima del resto del contenido, con siluetas de continentes reconocibles (América, Europa, África, Asia, Oceanía).
+- [x] Cada ciudad del mapa es un elemento con el atributo `data-city="<ID de carta>"`. En consola, `document.querySelectorAll('[data-city]').length` devuelve 48 y `new Set([...document.querySelectorAll('[data-city]')].map(e=>e.dataset.city)).size` devuelve 48. (Los tickets siguientes usan este atributo para las pruebas.)
+- [x] Cada ciudad del mapa muestra el color de su enfermedad y su símbolo; los cuatro símbolos son de forma distinta entre sí (comprobable con zoom del navegador o captura ampliada).
+- [x] Las conexiones visibles coinciden con `mapa.js`: comprobar visualmente Madrid–São Paulo, Argel–El Cairo, Hong Kong–Manila y que Santiago solo se une a Lima.
+- [x] San Francisco–Tokio, San Francisco–Manila y Los Ángeles–Sídney se dibujan como dos tramos que salen por los bordes izquierdo y derecho del mapa; ninguna línea cruza el mapa de lado a lado.
+- [x] Con la pestaña Partida activa, recargar la página: la app abre en Tablero.
+- [x] Cargar la partida de la versión anterior de las Notas (con `tab:'pl'`) y recargar: abre en Tablero, la tasa marca 1 epidemia, el descarte muestra 1 carta y «1 eliminada», y el montón superior lista 3 ciudades. La consola no muestra errores.
+- [x] El flujo actual sigue funcionando bajo el mapa: registrar una carta desde las fichas, lanzar una epidemia con el botón Epidemia del dock y deshacer con el botón de la cabecera.
+- [x] En la pestaña de red de DevTools, al recargar no hay peticiones a dominios distintos de `localhost:48123`.
+- [x] `grep -nE "https?://" index.html` solo devuelve el `xmlns` de SVG (si lo hay); ninguna URL a recursos externos.
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0.
