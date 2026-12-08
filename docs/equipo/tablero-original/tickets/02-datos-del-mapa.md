@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01 (Extraer la lógica del juego a un módulo puro con tests), porque los nombres e IDs de ciudad salen de su catálogo.
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Decisión de forma
 
@@ -39,17 +39,17 @@ Rojo:  Bangkok–Yakarta, Bangkok–Ho Chi Minh, Bangkok–Hong Kong, Yakarta–
 
 ## Criterios de aceptación
 
-- [ ] `node --check mapa.js` termina con código 0.
-- [ ] `node --test` desde la raíz termina con código 0 y `fail 0`, e incluye tests de `mapa.js` que comprueban:
-  - [ ] Hay exactamente 48 ciudades en el mapa y sus nombres son únicos.
-  - [ ] El conjunto de ciudades del mapa coincide exactamente con las 48 ciudades (no eventos) del catálogo de `logica.js`.
-  - [ ] Cada posición cae dentro de los límites del mapa (0 ≤ x ≤ ancho, 0 ≤ y ≤ alto).
-  - [ ] No hay conexiones a ciudades inexistentes, ni de una ciudad consigo misma, ni duplicadas (A–B y B–A cuentan como la misma).
-  - [ ] Simetría: para toda ciudad A y todo vecino B de A, A está entre los vecinos de B.
-  - [ ] Cada ciudad tiene al menos una conexión.
-  - [ ] Hay 93 conexiones y exactamente 3 envolventes: San Francisco–Tokio, San Francisco–Manila, Los Ángeles–Sídney.
-  - [ ] Muestras de vecinos: Santiago solo tiene a Lima; Estambul tiene 6 vecinos; Hong Kong tiene 6 vecinos.
-- [ ] Las posiciones son geográficamente coherentes: un test comprueba que todas las ciudades azules y amarillas de América tienen x menor que Londres y que Sídney tiene la y mayor (más al sur) de las ciudades rojas.
-- [ ] `sw.js`: `FILES` incluye `'mapa.js'` y `CACHE` vale `'pandemic-v4'`.
-- [ ] `index.html` carga `mapa.js` y al abrir `http://localhost:48123` a 375x812 la consola no muestra errores y la app funciona como tras el ticket 01 (registrar una carta y deshacer).
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0.
+- [x] `node --check mapa.js` termina con código 0.
+- [x] `node --test` desde la raíz termina con código 0 y `fail 0`, e incluye tests de `mapa.js` que comprueban:
+  - [x] Hay exactamente 48 ciudades en el mapa y sus nombres son únicos.
+  - [x] El conjunto de ciudades del mapa coincide exactamente con las 48 ciudades (no eventos) del catálogo de `logica.js`.
+  - [x] Cada posición cae dentro de los límites del mapa (0 ≤ x ≤ ancho, 0 ≤ y ≤ alto).
+  - [x] No hay conexiones a ciudades inexistentes, ni de una ciudad consigo misma, ni duplicadas (A–B y B–A cuentan como la misma).
+  - [x] Simetría: para toda ciudad A y todo vecino B de A, A está entre los vecinos de B.
+  - [x] Cada ciudad tiene al menos una conexión.
+  - [x] Hay 93 conexiones y exactamente 3 envolventes: San Francisco–Tokio, San Francisco–Manila, Los Ángeles–Sídney.
+  - [x] Muestras de vecinos: Santiago solo tiene a Lima; Estambul tiene 6 vecinos; Hong Kong tiene 6 vecinos.
+- [x] Las posiciones son geográficamente coherentes: un test comprueba que todas las ciudades azules y amarillas de América tienen x menor que Londres y que Sídney tiene la y mayor (más al sur) de las ciudades rojas.
+- [x] `sw.js`: `FILES` incluye `'mapa.js'` y `CACHE` vale `'pandemic-v4'`.
+- [x] `index.html` carga `mapa.js` y al abrir `http://localhost:48123` a 375x812 la consola no muestra errores y la app funciona como tras el ticket 01 (registrar una carta y deshacer).
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0.

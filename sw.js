@@ -1,5 +1,5 @@
-const CACHE = 'pandemic-v3';
-const FILES = ['./', 'index.html', 'logica.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pandemic-v4';
+const FILES = ['./', 'index.html', 'logica.js', 'mapa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
