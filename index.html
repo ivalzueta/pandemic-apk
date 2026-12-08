@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#08141a">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pandemic Tracker</title>
+<style>
+:root{
+  --ground:#08141a; --s1:#0d1d25; --s2:#132933; --s3:#1a3644; --line:#223f4c; --grid:#ffffff09;
+  --tx:#eaf2f3; --mut:#8fa9b2; --dim:#5d7882;
+  --alarm:#ff6a3d; --amber:#ffb23e; --ok:#3ddc97; --focus:#6ec8ff;
+  --B:#3d8bff; --Y:#ffc933; --K:#98a4b1; --R:#ff3b5c; --E:#3ddc97;
+  --f-disp:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --nav:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--ground)}
+body{margin:0;color:var(--tx);font:15px/1.4 var(--f-body);min-height:100vh;
+  background:
+    radial-gradient(120% 60% at 50% -10%,#12343f 0%,transparent 60%),
+    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/44px 44px,
+    var(--ground);
+  background-attachment:fixed;
+  -webkit-user-select:none;user-select:none;overscroll-behavior-y:contain}
+::selection{background:#6ec8ff55;color:#fff}
+*{scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+::-webkit-scrollbar{height:6px;width:6px}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:9px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}
+.num{font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+
+/* ---- Cabecera ---- */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(var(--ground) 70%,transparent)}
+.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#ff7a4a,#e0382e);display:grid;place-items:center;color:#1a0904;box-shadow:0 2px 10px #ff6a3d40}
+.mark .ic{width:20px;height:20px;stroke-width:2}
+.brand h1{margin:0;font:700 19px/1 var(--f-disp);letter-spacing:.06em;text-transform:uppercase}
+.brand h1 small{display:block;margin-top:3px;font:500 11px/1 var(--f-body);letter-spacing:.14em;color:var(--mut)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;transition:transform .12s var(--ease),opacity .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn:disabled{opacity:.35}
+
+main{max-width:640px;margin:0 auto;padding:4px 14px calc(var(--nav) + 120px + env(safe-area-inset-bottom))}
+main.enter>*{animation:rise .42s var(--ease) both}
+main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}
+main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
+
+/* ---- Tira de tasa de infección ---- */
+.rate{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
+.rate>div{min-width:84px}
+.rate b{display:block;font:700 12px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.rate span{font-size:12px;color:var(--dim)}
+.rate ol{display:flex;flex:1;gap:5px;margin:0;padding:0;list-style:none}
+.rate li{flex:1;height:38px;border-radius:8px;display:grid;place-items:center;font:700 17px var(--f-disp);background:var(--s2);color:var(--dim);position:relative}
+.rate li.past{background:#3a2218;color:#c98a6c}
+.rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 3px #ff6a3d33;transform:translateY(-2px)}
+
+/* ---- Descarte (tira horizontal) ---- */
+.strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
+.strip{scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.strip .empty{color:var(--dim);font-size:13px;padding:10px 2px}
+.mini{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 11px;border-radius:20px;background:var(--s2);border:1px solid var(--line);font:600 14px var(--f-disp);letter-spacing:.01em;scroll-snap-align:start}
+
+/* ---- Aviso infección inicial ---- */
+.note{position:relative;margin-top:10px;padding:12px 14px 16px;border-radius:14px;background:#1a2c36;border:1px solid #2c5163;overflow:hidden}
+.note b{font:700 15px var(--f-disp);letter-spacing:.04em}
+.note span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.note i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--focus);transition:width .4s var(--ease)}
+
+/* ---- Filtro por color ---- */
+.filters{display:flex;gap:6px;margin:0 0 4px}
+.fl{flex:1;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--s1);display:flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--f-disp);letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.fl.on{background:var(--s3);color:var(--tx);border-color:#3b6377}
+.fl .cube{width:12px;height:12px}
+
+/* ---- Estratos del mazo ---- */
+.strata{position:relative;padding-left:24px;margin-top:10px}
+.strata::before{content:"";position:absolute;left:8px;top:14px;bottom:10px;width:2px;background:linear-gradient(var(--focus),var(--line) 18%,var(--line));border-radius:2px}
+.layer{position:relative;margin-bottom:18px}
+.layer::before{content:"";position:absolute;left:-23px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ground);border:2px solid var(--line)}
+.layer.top::before{border-color:var(--focus);background:var(--focus);box-shadow:0 0 0 4px #6ec8ff29}
+.layer .hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.layer .hd b{font:700 16px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
+.layer .hd span{font-size:12px;color:var(--mut)}
+.layer .hd .n{margin-left:auto;font:700 15px var(--f-disp);color:var(--tx)}
+.layer.pop{animation:layerIn .6s var(--ease) both}
+@keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---- Fichas de ciudad ---- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.cube{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);flex:none;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #00000040}
+.tile{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 11px;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:11px;font:600 15px/1.05 var(--f-disp);letter-spacing:.01em;overflow:hidden;transition:transform .14s var(--ease),background .2s,border-color .2s}
+.tile:active:not(:disabled){transform:scale(.95);background:var(--s3)}
+.tile:disabled{cursor:default}
+.tile .nm{flex:1;min-width:0}
+.tile .pp{font:700 13px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
+.tile .heat{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p)*100%);background:var(--mut);transition:width .5s var(--ease)}
+.tile.warm .heat{background:var(--amber)}.tile.warm .pp{color:var(--amber)}
+.tile.hot .heat{background:var(--alarm)}.tile.hot .pp{color:var(--alarm)}
+.tile.dim{opacity:.5;background:var(--s1)}
+.tile.seen{opacity:.32;text-decoration:line-through}
+.tile.sel{border-color:var(--focus);background:#17405a}
+.pop{animation:tilePop .55s var(--ease) both}
+@keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
+
+/* ---- Jugadores ---- */
+.gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
+.gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
+.gauge .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.gauge .gh span{font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.gauge .gh b{font:700 34px/1 var(--f-disp);color:var(--gc);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:5px;background:var(--s3);margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:var(--gc);border-radius:5px;transition:width .6s var(--ease)}
+.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
+.gauge p b{color:var(--tx);font-weight:600}
+.piles{display:flex;gap:6px;margin-top:12px}
+.pile{position:relative;flex:1;min-width:0;height:84px;border-radius:12px;border:1px solid var(--line);background:var(--s1);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pile .lvl{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:#6ec8ff1c;transition:height .5s var(--ease)}
+.pile b{position:relative;font:700 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.pile .ic{position:relative;width:18px;height:18px}
+.pile.out .ic{color:var(--alarm)}
+.pile.hid .ic{color:var(--dim)}
+.pile.cur{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.pile.done{opacity:.35}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:12px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend .ic{width:15px;height:15px}
+.sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 15px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
+.sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
+
+/* ---- Formulario de preparación ---- */
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.panel label.t{display:block;font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.seg{display:flex;gap:6px;margin-bottom:16px}
+.seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font:700 20px var(--f-disp);transition:transform .12s var(--ease),background .2s}
+.seg button:active{transform:scale(.96)}
+.seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
+.seg small{display:block;font:500 10.5px var(--f-body);letter-spacing:.02em;opacity:.85}
+.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--focus)}
+.plan{display:flex;gap:6px}
+.plan div{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--s2);font:700 20px var(--f-disp)}
+.plan div small{display:block;font:500 10px var(--f-body);color:var(--mut)}
+
+/* ---- Botones ---- */
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font:700 16px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4}
+.btn.alarm{background:var(--alarm);border-color:var(--alarm);color:#1c0a03;box-shadow:0 6px 18px #ff6a3d38}
+.btn.go{background:var(--focus);border-color:var(--focus);color:#06202e}
+.btn.ghost{background:transparent}
+.btn.warn{border-color:#7a3a22;color:#ff9a78;background:#2a150e}
+.btn+.btn{margin-top:8px}
+#dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px 14px 10px;background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
+#dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
+#dock .btn{margin:0}
+#dock .btn.sub{flex:1}#dock .btn.main{flex:1.2}
+#dock:empty{display:none}
+
+/* ---- Navegación ---- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0a1a21f2;border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--dim);font:600 11px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
+nav button.on{color:var(--tx)}
+nav button.on::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--alarm)}
+nav button .ic{transition:transform .25s var(--ease)}
+nav button.on .ic{transform:translateY(-1px) scale(1.08)}
+
+/* ---- Hojas y avisos ---- */
+#modal{position:fixed;inset:0;z-index:20;background:#02080bb3;display:none;align-items:flex-end;justify-content:center}
+#modal.show{display:flex}
+#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetIn .4s var(--ease)}
+#sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#sheet .shd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:var(--s1);padding:2px 0;z-index:1}
+#sheet h3{margin:0 0 4px;font:700 24px/1.1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
+#sheet h3.alarm{color:var(--alarm)}
+.steps{margin:12px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut);counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font:700 13px var(--f-disp);color:var(--tx)}
+.steps li b{color:var(--tx);font-weight:600}
+.big-ask{margin:14px 0 8px;font:700 16px var(--f-disp);letter-spacing:.04em;text-transform:uppercase}
+.result{margin:14px 0;padding:14px;border-radius:14px;background:#2a150e;border:1px solid #7a3a22}
+.result b{font:700 20px var(--f-disp)}
+.result p{margin:6px 0 0;color:#e0b5a3;font-size:14px}
+#flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,#ff6a3d00 20%,#ff6a3dbb 120%)}
+#flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#e9f1f3;color:#0a1a21;padding:6px 16px;border-radius:14px;font:600 14px var(--f-disp);letter-spacing:.02em;z-index:15;transition:.3s var(--ease);max-width:92%;white-space:nowrap;box-shadow:0 8px 28px #0008}
+#toast:has(button){padding-right:6px}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{border:0;background:#0a1a21;color:#fff;border-radius:10px;height:36px;padding:0 14px;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+
+/* ---- Partida ---- */
+.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);margin-top:10px}
+.rows details{border-top:1px solid var(--line)}.rows details:first-child{border-top:0}
+.rows summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 14px;font:700 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.rows summary::-webkit-details-marker{display:none}
+.rows summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mut)}
+.rows details[open] summary::after{content:"–"}
+.rows .body{padding:0 14px 16px;color:var(--mut);font-size:14px}
+.rows .body p{margin:0 0 10px}
+.rows .body b{color:var(--tx)}
+.stat3{display:flex;gap:8px;margin-top:10px}
+.stat3 div{flex:1;padding:12px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
+.stat3 b{display:block;font:700 26px/1 var(--f-disp)}
+.stat3 span{font-size:12px;color:var(--mut)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="2.5" r=".6"/><circle cx="12" cy="21.5" r=".6"/><circle cx="2.5" cy="12" r=".6"/><circle cx="21.5" cy="12" r=".6"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="5" width="11" height="15" rx="2.2"/><path d="M8 5l.8-1.2A2 2 0 0110.4 3H17a3.5 3.5 0 013.5 3.5V15a2 2 0 01-1.5 1.9"/><path d="M7 11h4M7 14h2.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
+</svg>
+
+<header>
+  <div class="brand">
+    <div class="mark"><svg class="ic"><use href="#i-virus"/></svg></div>
+    <h1>Pandemic<small>CONTROL DE MAZOS</small></h1>
+  </div>
+  <button class="icon-btn" id="undoBtn" data-a="undo" aria-label="Deshacer última acción"><svg class="ic"><use href="#i-undo"/></svg></button>
+</header>
+<main id="app"></main>
+<div id="dock"></div>
+<nav id="tabs">
+  <button data-a="tab" data-v="inf"><svg class="ic"><use href="#i-virus"/></svg>Infección</button>
+  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
+  <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
+</nav>
+<div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="flash"></div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- Datos del juego base ---------- */
+const COLORS = { B:{n:'Azul'}, Y:{n:'Amarillo'}, K:{n:'Negro'}, R:{n:'Rojo'}, E:{n:'Eventos'} };
+const CITY_DATA = {
+  B:['Atlanta','Chicago','Essen','Londres','Madrid','Milán','Montreal','Nueva York','París','San Francisco','San Petersburgo','Washington'],
+  Y:['Bogotá','Buenos Aires','Johannesburgo','Kinsasa','Lagos','Lima','Los Ángeles','México','Miami','Santiago','São Paulo','Jartum'],
+  K:['Argel','Bagdad','Bombay','Calcuta','Chennai','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
+  R:['Bangkok','Ho Chi Minh','Hong Kong','Manila','Osaka','Pekín','Seúl','Shanghái','Sídney','Taipéi','Tokio','Yakarta']
+};
+const EVENTS = ['Puente aéreo','Población resiliente','Subsidio del gobierno','Noche tranquila','Predicción'];
+const CITIES = [];
+for (const k of ['B','Y','K','R'])
+  [...CITY_DATA[k]].sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
+EVENTS.forEach(n=>CITIES.push({id:CITIES.length,name:n,col:'E',ev:true}));
+const N_CITIES = 48;
+const RATE = [2,2,2,3,3,4,4];
+const HAND = {2:4,3:3,4:2};
+const DIFF = {4:'Introductorio',5:'Normal',6:'Heroico'};
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const pct = q => Math.round(q*100)+'%';
+const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+
+/* ---------- Estado ---------- */
+const KEY = 'pandemic-tracker-v1';
+let S, H = [], tab = 'inf', flt = 'all', popId = null, popLayer = false, animTab = true;
+
+function fresh(){
+  return {
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null }
+  };
+}
+function load(){
+  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=j.S; H=j.H||[]; tab=j.tab||'inf'; return; } }catch(e){}
+  S = fresh();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H,tab})); }catch(e){} }
+function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
+function undo(){ if (!H.length) return; S = JSON.parse(H.pop()); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
+
+/* ---------- Lógica: infección ---------- */
+const rate = () => RATE[Math.min(S.inf.epi, 6)];
+function cleanGroups(){ S.inf.groups = S.inf.groups.filter(g=>g.length); }
+function drawInf(id){
+  const gs = S.inf.groups, gi = gs.findIndex(g=>g.includes(id));
+  if (gi<0) return;
+  gs[gi] = gs[gi].filter(x=>x!==id);
+  S.inf.discard.push(id); cleanGroups();
+}
+function applyEpidemicInf(id){
+  const I = S.inf;
+  if (id>=0){
+    const gi = I.groups.findIndex(g=>g.includes(id));
+    if (gi>=0) I.groups[gi] = I.groups[gi].filter(x=>x!==id);
+    I.discard.push(id); cleanGroups();
+  }
+  if (I.discard.length) I.groups.push(I.discard.slice());
+  I.discard = []; I.epi++;
+}
+function nextProb(){
+  const gs = S.inf.groups; let k = rate(); const p = {};
+  for (let i=gs.length-1; i>=0 && k>0; i--){
+    const g = gs[i], q = Math.min(1, k/g.length);
+    g.forEach(id=>p[id]=q); k -= g.length;
+  }
+  return p;
+}
+
+/* ---------- Lógica: jugadores ---------- */
+function planPiles(pl){
+  const total = N_CITIES + (pl.events?5:0) - HAND[pl.players]*pl.players;
+  const base = Math.floor(total/pl.epis), rem = total % pl.epis, cards = [];
+  for (let i=0;i<pl.epis;i++) cards.push(base + (i >= pl.epis-rem ? 1 : 0));
+  return { total, cards };
+}
+const curPile = () => S.pl.piles.findIndex(p=>p.n<p.size);
+const remaining = () => S.pl.piles.reduce((s,p)=>s+p.size-p.n,0);
+function probEpi(k){
+  let none = 1, left = k;
+  for (const p of S.pl.piles){
+    const r = p.size-p.n;
+    if (r<=0) continue; if (left<=0) break;
+    const t = Math.min(left,r);
+    if (!p.e) none *= (r-t)/r;
+    left -= t;
+  }
+  return 1-none;
+}
+function drawPlayer(cardId){
+  const i = curPile(); if (i<0) return;
+  S.pl.piles[i].n++;
+  if (cardId!=null) S.pl.drawn.push(cardId);
+}
+function doEpidemic(infId){
+  if (S.pl.piles){ const i = curPile(); if (i>=0){ S.pl.piles[i].n++; S.pl.piles[i].e = true; } }
+  applyEpidemicInf(infId);
+}
+
+/* ---------- Componentes ---------- */
+function tile(id, o={}){
+  const c = CITIES[id], p = o.p;
+  const heat = p==null ? '' : (p>=.66?'hot':p>=.34?'warm':'');
+  const act = o.a ? `data-a="${o.a}" data-id="${id}"` : 'disabled';
+  return `<button class="tile ${heat} ${o.cls||''}" style="--c:var(--${c.col});--p:${p||0}" ${act}>`
+    + `<i class="cube"></i><span class="nm">${c.name}</span>`
+    + (p!=null ? `<span class="pp">${pct(p)}</span><span class="heat"></span>` : '') + `</button>`;
+}
+function mini(id,a){
+  const c = CITIES[id];
+  return `<button class="mini ${id===popId?'pop':''}" style="--c:var(--${c.col})" data-a="${a}" data-id="${id}" aria-label="${c.name}, eliminar del juego"><i class="cube"></i>${c.name}</button>`;
+}
+
+/* ---------- Vistas ---------- */
+function viewInf(){
+  const I = S.inf, gs = I.groups, P = nextProb();
+  const inDeck = gs.reduce((s,g)=>s+g.length,0);
+  const ri = Math.min(I.epi,6);
+  let h = `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
+    <ol aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}">${r}</li>`).join('')}</ol></div>`;
+
+  const n = I.discard.length;
+  if (I.epi===0 && n<9 && gs.length===1){
+    const cubes = n<3?3:n<6?2:1;
+    h += `<div class="note"><b>Infección inicial · carta ${n+1} de 9</b><span>Roba una carta y coloca ${cubes} cubo${cubes>1?'s':''} en esa ciudad.</span><i style="--w:${n/9*100}%"></i></div>`;
+  }
+
+  h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
+    <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
+
+  h += `<h2>Mazo de infección<em>${inDeck} cartas</em></h2>
+    <div class="filters">
+      <button class="fl ${flt==='all'?'on':''}" data-a="flt" data-v="all">Todas</button>
+      ${['B','Y','K','R'].map(k=>`<button class="fl ${flt===k?'on':''}" style="--c:var(--${k})" data-a="flt" data-v="${k}" aria-label="${COLORS[k].n}"><i class="cube"></i></button>`).join('')}
+    </div>`;
+  if (!gs.length) h += `<p class="mut">El mazo está vacío.</p>`;
+  h += `<div class="strata">`;
+  for (let i=gs.length-1; i>=0; i--){
+    const g = gs[i], isTop = i===gs.length-1, isBottom = i===0;
+    let title, sub;
+    if (gs.length===1){ title='Mazo completo'; sub='cualquier carta puede salir'; }
+    else if (isTop){ title='Montón superior'; sub='salen primero'; }
+    else if (isBottom){ title='Fondo'; sub='de aquí sale la epidemia'; }
+    else { title='Intermedio'; sub=''; }
+    const list = [...g].sort((a,b)=>a-b).filter(id=>flt==='all'||CITIES[id].col===flt);
+    h += `<section class="layer ${isTop?'top':''} ${isTop&&popLayer?'pop':''}"><div class="hd"><b>${title}</b><span>${sub}</span><span class="n">${g.length}</span></div>
+      <div class="tiles">${list.map(id=>tile(id,{a:'draw',p:P[id]!=null?P[id]:null,cls:P[id]!=null?'':'dim'})).join('')}</div></section>`;
+  }
+  return h + `</div>`;
+}
+
+function cardGrid(mode){
+  const pl = S.pl;
+  const seen = new Set(mode==='setup' ? pl.dealt : [...pl.dealt,...pl.drawn]);
+  let h = '';
+  for (const k of ['B','Y','K','R','E']){
+    if (k==='E' && !pl.events) continue;
+    const list = CITIES.filter(c=>c.col===k);
+    const left = list.filter(c=>!seen.has(c.id)).length;
+    h += `<div class="sect"><i class="cube" style="--c:var(--${k})"></i>${COLORS[k].n}<span>${left} sin salir</span></div>
+      <div class="tiles">${list.map(c=>tile(c.id,{cls:seen.has(c.id)?(mode==='setup'?'sel':'seen'):'',a:mode==='setup'?'deal':'pcard'})).join('')}</div>`;
+  }
+  return h;
+}
+
+function viewPl(){
+  const pl = S.pl;
+  if (!pl.piles){
+    const plan = planPiles(pl);
+    return `<div class="panel">
+      <label class="t">Jugadores</label>
+      <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
+      <label class="t">Epidemias</label>
+      <div class="seg">${[4,5,6].map(n=>`<button class="${pl.epis===n?'on':''}" data-a="set" data-k="epis" data-v="${n}">${n}<small>${DIFF[n]}</small></button>`).join('')}</div>
+      <label class="check"><input type="checkbox" ${pl.events?'checked':''} data-a="toggleEv"> Incluir las 5 cartas de evento</label>
+    </div>
+    <h2>Montones resultantes<em>${plan.total} cartas tras repartir</em></h2>
+    <div class="plan">${plan.cards.map(c=>`<div>${c+1}<small>${c} + epidemia</small></div>`).join('')}</div>
+    <h2>Mano inicial<em>${pl.dealt.length}/${HAND[pl.players]*pl.players} · opcional</em></h2>
+    <p class="mut" style="margin:0 2px 4px;font-size:13px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
+    ${cardGrid('setup')}`;
+  }
+  const piles = pl.piles, ci = curPile(), rem = remaining();
+  let h = '';
+  if (ci<0){
+    h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span></div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
+  } else {
+    const p = piles[ci], r = p.size-p.n, p2 = probEpi(2), p1 = probEpi(1);
+    const lvl = p2>=.5?'hi':p2>=.2?'mid':'';
+    const msg = !p.e
+      ? `La epidemia de este montón sigue entre las <b>${r}</b> cartas restantes. Saldrá como muy tarde en <b>${r}</b> robos. Próxima carta: <b>${pct(p1)}</b>.`
+      : `La epidemia de este montón ya salió: los próximos <b>${r}</b> robos del montón son seguros.${p2>0?' Cruzas al siguiente montón en este turno.':''}`;
+    h += `<div class="gauge ${lvl}"><div class="gh"><span>Epidemia en el próximo turno</span><b>${pct(p2)}</b></div>
+      <div class="bar"><i style="--w:${p2*100}%"></i></div><p>${msg}</p></div>`;
+  }
+  h += `<div class="piles">${piles.map((p,i)=>{
+      const done = p.n>=p.size, left = p.size-p.n;
+      return `<div class="pile ${i===ci?'cur':''} ${done?'done':''} ${p.e?'out':'hid'}" style="--h:${(1-p.n/p.size)*100}%"><div class="lvl"></div><b>${left}</b>${ic(p.e?'virus':'q')}</div>`;
+    }).join('')}</div>
+    <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${rem} cartas · ${Math.floor(rem/2)} turnos</span></div>
+    <h2>Cartas de jugador<em>toca para registrar</em></h2>${cardGrid('play')}`;
+  return h;
+}
+
+function viewGame(){
+  const I = S.inf, pl = S.pl;
+  return `<div class="stat3">
+      <div><b class="num">${I.epi}</b><span>epidemias</span></div>
+      <div><b class="num">${rate()}</b><span>cartas de infección</span></div>
+      <div><b class="num">${pl.piles?remaining():'—'}</b><span>cartas de jugador</span></div></div>
+    <div class="rows">
+      <details><summary>Cómo funciona</summary><div class="body">
+        <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
+        <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
+        <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
+      <details><summary>Limitaciones</summary><div class="body">
+        <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
+    </div>
+    <h2>Zona de peligro</h2>
+    <button class="btn warn" data-a="resetPl">Reiniciar mazo de jugadores</button>
+    <button class="btn warn" data-a="newGame">Nueva partida</button>`;
+}
+
+function render(){
+  const app = $('#app');
+  app.innerHTML = tab==='inf' ? viewInf() : tab==='pl' ? viewPl() : viewGame();
+  app.className = animTab ? 'enter' : ''; animTab = false;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
+  $('#undoBtn').disabled = !H.length;
+  let d = '';
+  if (tab==='inf') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  else if (tab==='pl' && S.pl.piles){
+    const out = curPile()<0;
+    d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
+  } else if (tab==='pl') d = `<button class="btn go main" data-a="start">Preparar mazo y empezar</button>`;
+  $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
+  if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
+}
+
+/* ---------- Hojas y avisos ---------- */
+function openModal(html){ $('#sheet').innerHTML = html; $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); }
+let tt;
+function toast(m, withUndo){
+  const t = $('#toast');
+  t.innerHTML = `<span>${m}</span>${withUndo?'<button data-a="undo">Deshacer</button>':''}`;
+  t.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), withUndo?4200:2200);
+}
+function askEpidemic(){
+  const bottom = S.inf.groups[0] || [];
+  const r0 = rate(), r1 = RATE[Math.min(S.inf.epi+1,6)];
+  openModal(`<div class="shd"><h3 class="alarm">Epidemia</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>
+    <ol class="steps">
+      <li><span><b>Aumenta</b> la tasa de infección: ${r0===r1?`se mantiene en ${r1}`:`pasa de ${r0} a ${r1} cartas`}.</span></li>
+      <li><span><b>Infecta:</b> roba la carta del <b>fondo</b> del mazo y coloca 3 cubos.</span></li>
+      <li><span><b>Intensifica:</b> baraja el descarte y colócalo encima del mazo.</span></li>
+    </ol>
+    <div class="big-ask">¿Qué ciudad era la carta del fondo?</div>
+    ${bottom.length ? `<div class="tiles">${[...bottom].sort((a,b)=>a-b).map(id=>tile(id,{a:'epiPick'})).join('')}</div>` : '<p class="mut">No quedan cartas en el mazo.</p>'}
+    <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
+}
+
+/* ---------- Acciones ---------- */
+const ACT = {
+  tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
+  undo:()=>undo(),
+  close:()=>closeModal(),
+  flt:(id,v)=>{ flt=v; render(); },
+  draw:(id)=>{
+    const gs=S.inf.groups, top=gs[gs.length-1]||[], name=CITIES[id].name;
+    if (!top.includes(id) && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
+    popId = id; haptic(12); commit(()=>drawInf(id)); toast(`${name} al descarte`, true);
+  },
+  remove:(id)=>{
+    if (!confirm(`¿Eliminar ${CITIES[id].name} del juego (Población resiliente)?`)) return;
+    commit(()=>{ S.inf.discard = S.inf.discard.filter(x=>x!==id); S.inf.removed.push(id); });
+  },
+  epi:()=>{ if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
+  epiPick:(id)=>{
+    const name = id>=0 ? CITIES[id].name : '';
+    const shuffled = S.inf.discard.length + (id>=0?1:0);
+    popLayer = true;
+    commit(()=>doEpidemic(id));
+    const r1 = rate();
+    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    haptic([40,50,90]);
+    openModal(`<h3 class="alarm">Epidemia ${S.inf.epi}</h3>
+      <div class="result">${name?`<b>${name} infectada</b><p>Coloca 3 cubos.</p>`:'<b>Epidemia registrada</b>'}
+        <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
+      <button class="btn go" data-a="close">Seguir</button>`);
+  },
+  pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>drawPlayer(null)); },
+  pcard:(id)=>{
+    if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)) { toast('Esa carta ya había salido'); return; }
+    if (curPile()<0) { toast('El mazo de jugadores está agotado'); return; }
+    haptic(10); commit(()=>drawPlayer(id));
+  },
+  set:(id,v,el)=>{ S.pl[el.dataset.k] = +v; save(); render(); },
+  toggleEv:()=>{ S.pl.events = !S.pl.events; if (!S.pl.events) S.pl.dealt = S.pl.dealt.filter(i=>!CITIES[i].ev); save(); render(); },
+  deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
+  start:()=>{ animTab=true; commit(()=>{ const pl=S.pl, {cards}=planPiles(pl); pl.piles = cards.map(c=>({size:c+1,n:0,e:false})); pl.drawn = []; }); },
+  resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='inf'; animTab=true; save(); render(); }
+};
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const f = ACT[el.dataset.a];
+  if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
+});
+$('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
+
+load(); render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
