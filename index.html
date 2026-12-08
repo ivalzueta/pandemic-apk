@@ -111,23 +111,6 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .brotes .cnt{min-width:34px;text-align:center;font:700 26px/1 var(--f-disp)}
 .brotes .cnt small{font-size:14px;color:var(--dim)}
 
-/* ---- Curas: selector de tres estados por enfermedad (forma: aro discontinuo = sin cura, símbolo solo = curada, símbolo con aro doble = erradicada) ---- */
-.curas{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
-.curas .row{align-items:stretch}
-.curas .lb{display:flex;flex-direction:column;justify-content:center;color:var(--c)}
-.curas .lb svg{width:26px;height:26px;margin-bottom:3px}
-.curas .lb span{margin:0}
-.cseg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.cseg button{min-width:44px;min-height:52px;padding:4px 2px;border-radius:10px;border:1.5px solid var(--line);background:var(--s2);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11.5px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase}
-.cseg button span{color:var(--mut)}
-.cseg button svg{width:26px;height:26px;overflow:visible}
-.cseg .ring{fill:none;stroke:currentColor;stroke-width:1.6}
-.cseg .ring.dash{stroke-dasharray:2.5 3;stroke:var(--dim)}
-.cseg .sym-dim{opacity:.3}
-.cseg button[aria-pressed="true"]{background:var(--s3);border-color:var(--tx);box-shadow:inset 0 -3px 0 var(--tx)}
-.cseg button[aria-pressed="true"] span{color:var(--tx)}
-.result.win{background:#0e2a20;border-color:#2a7a58}
-.result.win p{color:#a9e3cb}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -605,18 +588,6 @@ window.addEventListener('orientationchange', onResize);
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
-const CURE_LABEL = { none:'Sin cura', cured:'Curada', eradicated:'Erradicada' };
-const CURE_RINGS = {
-  none:'<circle class="ring dash" cx="12" cy="12" r="13"/>',
-  cured:'',
-  eradicated:'<circle class="ring" cx="12" cy="12" r="13.5"/><circle class="ring" cx="12" cy="12" r="11.2"/>'
-};
-function cureRow(k, cur){
-  const btn = st => `<button type="button" data-a="cure" data-k="${k}" data-v="${st}" aria-pressed="${cur===st}" aria-label="${COLORS[k].n}: ${CURE_LABEL[st]}">
-      <svg viewBox="-3 -3 30 30" aria-hidden="true">${CURE_RINGS[st]}<use class="${st==='none'?'sym-dim':''}" href="#d-${k}" width="24" height="24"/></svg><span>${CURE_LABEL[st]}</span></button>`;
-  return `<div class="row" role="group" aria-label="Cura ${COLORS[k].n}" style="--c:var(--${k})"><div class="lb"><svg aria-hidden="true"><use href="#d-${k}"/></svg><b>${COLORS[k].n}</b></div>
-    <div class="cseg">${['none','cured','eradicated'].map(btn).join('')}</div></div>`;
-}
 
 function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
@@ -632,7 +603,7 @@ function viewBoard(){
         <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
         <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
       </div></div>
-    <div class="curas" role="group" aria-label="Curas">${Logica.DISEASES.map(k=>cureRow(k, S.board.cures[k])).join('')}</div></div>`;
+    </div>`;
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -835,18 +806,6 @@ const ACT = {
     const r = Logica.changeOutbreaks(S, -1);
     if (r.state.board.outbreaks===S.board.outbreaks) return;
     haptic(8); commit(()=>{ S = r.state; });
-  },
-  cure:(_,v,el)=>{
-    const k = el.dataset.k;
-    if (S.board.cures[k]===v) return;
-    const antes = Logica.allCured(S);
-    haptic(10); commit(()=>{ S = Logica.setCure(S, k, v); });
-    if (!antes && Logica.allCured(S)){
-      haptic([40,30,80]);
-      openModal(`<div class="shd"><h3 class="ok">Victoria</h3><button class="icon-btn" data-a="close" aria-label="Cerrar">${ic('x')}</button></div>
-        <div class="result win"><b>Las 4 enfermedades curadas</b><p>Habéis descubierto la cura de las cuatro enfermedades: la partida está ganada. Puedes cerrar este aviso y corregir las curas si te has equivocado.</p></div>
-        <button class="btn ghost" data-a="close">Cerrar</button>`);
-    }
   },
   pdraw:()=>{
     if (curPile()<0) return;
