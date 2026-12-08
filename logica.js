@@ -1,0 +1,188 @@
+/* Lógica pura del juego (sin DOM). Script clásico: en Node se exporta con
+   module.exports; en el navegador se publica en globalThis.Logica.
+   Las funciones de acción reciben un estado y devuelven uno nuevo, sin mutar el de entrada. */
+(function () {
+'use strict';
+
+/* ---------- Catálogo ---------- */
+const CITY_DATA = {
+  B:['Atlanta','Chicago','Essen','Londres','Madrid','Milán','Montreal','Nueva York','París','San Francisco','San Petersburgo','Washington'],
+  Y:['Bogotá','Buenos Aires','Johannesburgo','Kinsasa','Lagos','Lima','Los Ángeles','México','Miami','Santiago','São Paulo','Jartum'],
+  K:['Argel','Bagdad','Bombay','Calcuta','Chennai','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
+  R:['Bangkok','Ho Chi Minh','Hong Kong','Manila','Osaka','Pekín','Seúl','Shanghái','Sídney','Taipéi','Tokio','Yakarta']
+};
+const EVENTS = ['Puente aéreo','Población resiliente','Subsidio del gobierno','Noche tranquila','Predicción'];
+const CITIES = [];
+for (const k of ['B','Y','K','R'])
+  [...CITY_DATA[k]].sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
+EVENTS.forEach(n=>CITIES.push({id:CITIES.length,name:n,col:'E',ev:true}));
+const N_CITIES = 48;
+const RATE = [2,2,2,3,3,4,4];
+const HAND = {2:4,3:3,4:2};
+
+const clone = s => JSON.parse(JSON.stringify(s));
+
+function fresh(){
+  return {
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null },
+    board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } }
+  };
+}
+
+/* Rellena los campos nuevos que falten (partidas e instantáneas antiguas) sin tocar el resto.
+   No muta la entrada. */
+const MAX_OUTBREAKS = 8;
+const DISEASES = ['B','Y','K','R'];
+const CURE_STATES = ['none','cured','eradicated'];
+const clampOutbreaks = n => Math.max(0, Math.min(MAX_OUTBREAKS, n));
+function normalize(state){
+  const S = clone(state), o = S.board && S.board.outbreaks, c = (S.board && S.board.cures) || {};
+  const cures = {};
+  for (const k of DISEASES) cures[k] = CURE_STATES.includes(c[k]) ? c[k] : 'none';
+  S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
+  return S;
+}
+
+/* Curas: estado 'none' | 'cured' | 'eradicated' por enfermedad. Se puede pasar de cualquiera a cualquiera. */
+function setCure(state, disease, value){
+  const S = normalize(state);
+  if (DISEASES.includes(disease) && CURE_STATES.includes(value)) S.board.cures[disease] = value;
+  return S;
+}
+
+/* true si las cuatro enfermedades están curadas o erradicadas (erradicada cuenta como curada). */
+function allCured(state){
+  const c = normalize(state).board.cures;
+  return DISEASES.every(k=>c[k]!=='none');
+}
+
+/* Sube o baja los brotes (delta +1/-1) acotados a 0..8. Devuelve { state, reachedEight }:
+   reachedEight solo es true si este cambio ha pasado de 7 a 8. */
+function changeOutbreaks(state, delta){
+  const S = normalize(state), prev = S.board.outbreaks;
+  S.board.outbreaks = clampOutbreaks(prev + delta);
+  return { state: S, reachedEight: prev<MAX_OUTBREAKS && S.board.outbreaks===MAX_OUTBREAKS };
+}
+
+/* Casilla de la pista de tasa (0..6), saturada en la última. */
+const rateIndex = epi => Math.max(0, Math.min(epi, RATE.length-1));
+
+/* ---------- Infección ---------- */
+const infectionRate = epi => RATE[rateIndex(epi)];
+
+function nextProb(inf){
+  const gs = inf.groups; let k = infectionRate(inf.epi); const p = {};
+  for (let i=gs.length-1; i>=0 && k>0; i--){
+    const g = gs[i], q = Math.min(1, k/g.length);
+    g.forEach(id=>p[id]=q); k -= g.length;
+  }
+  return p;
+}
+
+/* Resumen de los estratos del mazo de infección, del montón superior al fondo:
+   { nombre, cartas, porColor:{B,Y,K,R}, superior }. No muta la entrada. */
+function nombreEstrato(i, total){
+  if (total===1) return 'Mazo completo';
+  if (i===total-1) return 'Montón superior';
+  if (i===0) return 'Fondo';
+  return 'Intermedio';
+}
+
+function resumenEstratos(inf){
+  const gs = inf.groups, out = [];
+  for (let i=gs.length-1; i>=0; i--){
+    const porColor = { B:0, Y:0, K:0, R:0 };
+    gs[i].forEach(id=>{ porColor[CITIES[id].col]++; });
+    out.push({ nombre: nombreEstrato(i, gs.length), cartas: gs[i].length, porColor, superior: i===gs.length-1 });
+  }
+  return out;
+}
+
+/* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
+   pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
+function cityState(inf, id){
+  if (inf.removed.includes(id)) return 'removed';
+  if (inf.discard.includes(id)) return 'discard';
+  const gi = inf.groups.findIndex(g=>g.includes(id));
+  if (gi<0) return null;
+  return gi===inf.groups.length-1 ? 'top' : 'deck';
+}
+
+function drawInfection(state, id){
+  const S = clone(state), gs = S.inf.groups, gi = gs.findIndex(g=>g.includes(id));
+  if (gi<0) return S;
+  gs[gi] = gs[gi].filter(x=>x!==id);
+  S.inf.discard.push(id);
+  S.inf.groups = gs.filter(g=>g.length);
+  return S;
+}
+
+function removeFromGame(state, id){
+  const S = clone(state);
+  if (!S.inf.discard.includes(id)) return S;
+  S.inf.discard = S.inf.discard.filter(x=>x!==id);
+  S.inf.removed.push(id);
+  return S;
+}
+
+/* Epidemia: marca el montón de jugadores (si hay) y baraja el descarte encima. */
+function epidemic(state, id){
+  const S = clone(state), I = S.inf;
+  if (S.pl.piles){ const i = currentPile(S.pl); if (i>=0){ S.pl.piles[i].n++; S.pl.piles[i].e = true; } }
+  if (id>=0){
+    const gi = I.groups.findIndex(g=>g.includes(id));
+    if (gi>=0) I.groups[gi] = I.groups[gi].filter(x=>x!==id);
+    I.discard.push(id); I.groups = I.groups.filter(g=>g.length);
+  }
+  if (I.discard.length) I.groups.push(I.discard.slice());
+  I.discard = []; I.epi++;
+  return S;
+}
+
+/* ---------- Jugadores ---------- */
+function planPiles(pl){
+  const total = N_CITIES + (pl.events?5:0) - HAND[pl.players]*pl.players;
+  const base = Math.floor(total/pl.epis), rem = total % pl.epis, cards = [];
+  for (let i=0;i<pl.epis;i++) cards.push(base + (i >= pl.epis-rem ? 1 : 0));
+  return { total, cards };
+}
+
+function startPlayerDeck(state){
+  const S = clone(state), pl = S.pl, {cards} = planPiles(pl);
+  pl.piles = cards.map(c=>({size:c+1,n:0,e:false}));
+  pl.drawn = [];
+  return S;
+}
+
+const currentPile = pl => pl.piles.findIndex(p=>p.n<p.size);
+const remainingPlayerCards = pl => pl.piles.reduce((s,p)=>s+p.size-p.n,0);
+
+function probEpidemic(pl, k){
+  let none = 1, left = k;
+  for (const p of pl.piles){
+    const r = p.size-p.n;
+    if (r<=0) continue;
+    if (left<=0) break;
+    const t = Math.min(left,r);
+    if (!p.e) none *= (r-t)/r;
+    left -= t;
+  }
+  return 1-none;
+}
+
+function drawPlayer(state, cardId){
+  const S = clone(state), i = S.pl.piles ? currentPile(S.pl) : -1;
+  if (i<0) return S;
+  S.pl.piles[i].n++;
+  if (cardId!=null) S.pl.drawn.push(cardId);
+  return S;
+}
+
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
+  removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
+  probEpidemic, drawPlayer };
+
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else globalThis.Logica = api;
+})();

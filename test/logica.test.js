@@ -1,0 +1,351 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const L = require('../logica.js');
+
+const J = x => JSON.stringify(x);
+const total = S => S.inf.groups.flat().length + S.inf.discard.length + S.inf.removed.length;
+function invariante(S){
+  const ids = [...S.inf.groups.flat(), ...S.inf.discard, ...S.inf.removed];
+  assert.equal(ids.length, 48);
+  assert.equal(new Set(ids).size, 48);
+}
+// Ciudades de prueba por nombre para no depender de IDs concretos
+const id = n => L.CITIES.find(c => c.name === n).id;
+
+test('catálogo: 48 ciudades por color y nombre, 5 eventos', () => {
+  assert.equal(L.N_CITIES, 48);
+  assert.equal(L.CITIES.length, 53);
+  assert.equal(L.CITIES[0].name, 'Atlanta');
+  assert.equal(L.CITIES[0].col, 'B');
+  assert.equal(L.CITIES[48].name, 'Puente aéreo');
+  assert.deepEqual(L.EVENTS.length, 5);
+  assert.deepEqual(L.RATE, [2,2,2,3,3,4,4]);
+  assert.deepEqual(L.HAND, {2:4,3:3,4:2});
+});
+
+test('fresh: 48 cartas en un estrato, descarte y eliminadas vacíos, epi 0', () => {
+  const S = L.fresh();
+  assert.equal(S.inf.groups.length, 1);
+  assert.equal(S.inf.groups[0].length, 48);
+  assert.deepEqual(S.inf.discard, []);
+  assert.deepEqual(S.inf.removed, []);
+  assert.equal(S.inf.epi, 0);
+  assert.equal(S.pl.piles, null);
+  invariante(S);
+});
+
+test('infectionRate: 2,2,2,3,3,4,4 y satura', () => {
+  assert.deepEqual([0,1,2,3,4,5,6].map(L.infectionRate), [2,2,2,3,3,4,4]);
+  for (const e of [7,8,20]) assert.equal(L.infectionRate(e), 4);
+});
+
+test('nextProb: estado inicial da 2/48 a cada ciudad', () => {
+  const P = L.nextProb(L.fresh().inf);
+  assert.equal(Object.keys(P).length, 48);
+  for (let i = 0; i < 48; i++) assert.equal(P[i], 2/48);
+});
+
+test('drawInfection: mueve la carta al descarte; carta ausente no hace nada', () => {
+  const S = L.fresh();
+  const T = L.drawInfection(S, 5);
+  assert.deepEqual(T.inf.discard, [5]);
+  assert.equal(T.inf.groups[0].length, 47);
+  assert.ok(!T.inf.groups[0].includes(5));
+  assert.equal(J(L.drawInfection(T, 5)), J(T));
+  invariante(T);
+});
+
+test('removeFromGame: del descarte a eliminadas', () => {
+  const S = L.drawInfection(L.fresh(), 7);
+  const T = L.removeFromGame(S, 7);
+  assert.deepEqual(T.inf.discard, []);
+  assert.deepEqual(T.inf.removed, [7]);
+  assert.equal(J(L.removeFromGame(T, 7)), J(T));
+  invariante(T);
+});
+
+test('epidemic: tras 3 robos y epidemia, montón superior de 4 al 50 %', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  assert.equal(S.inf.epi, 1);
+  assert.deepEqual(S.inf.discard, []);
+  const top = S.inf.groups[S.inf.groups.length - 1];
+  assert.equal(top.length, 4);
+  assert.deepEqual([...top].sort((a, b) => a - b), [0, 1, 2, 47]);
+  const P = L.nextProb(S.inf);
+  for (const c of top) assert.equal(P[c], 0.5);
+  for (let i = 0; i < 48; i++) if (!top.includes(i)) assert.ok(!P[i]);
+  invariante(S);
+});
+
+test('epidemic: sin ciudad (-1) con mazo y descarte vacíos solo sube la tasa', () => {
+  let S = L.fresh();
+  S.inf.groups = []; S.inf.discard = [];
+  S = L.epidemic(S, -1);
+  assert.equal(S.inf.epi, 1);
+  assert.deepEqual(S.inf.groups, []);
+});
+
+test('epidemic: marca el montón de jugadores si existe', () => {
+  let S = L.startPlayerDeck(L.fresh());
+  S = L.epidemic(S, 3);
+  assert.equal(S.pl.piles[0].n, 1);
+  assert.equal(S.pl.piles[0].e, true);
+  assert.equal(L.remainingPlayerCards(S.pl), 49);
+});
+
+test('planPiles: 4 jugadores/5 epis/eventos y 2 jugadores/4 epis/eventos', () => {
+  const a = L.planPiles({ players: 4, epis: 5, events: true });
+  assert.equal(a.total, 45); assert.deepEqual(a.cards, [9,9,9,9,9]);
+  const b = L.planPiles({ players: 2, epis: 4, events: true });
+  assert.equal(b.total, 45); assert.deepEqual(b.cards, [11,11,11,12]);
+  assert.equal(L.planPiles({ players: 4, epis: 5, events: false }).total, 40);
+});
+
+test('startPlayerDeck: 5 montones de 10 con 4 jugadores y 5 epidemias', () => {
+  const S = L.startPlayerDeck(L.fresh());
+  assert.equal(S.pl.piles.length, 5);
+  for (const p of S.pl.piles) assert.deepEqual(p, { size: 10, n: 0, e: false });
+  assert.deepEqual(S.pl.drawn, []);
+});
+
+test('currentPile y remainingPlayerCards', () => {
+  let S = L.startPlayerDeck(L.fresh());
+  assert.equal(L.currentPile(S.pl), 0);
+  assert.equal(L.remainingPlayerCards(S.pl), 50);
+  S = L.drawPlayer(S, null);
+  assert.equal(L.remainingPlayerCards(S.pl), 49);
+  S.pl.piles[0].n = 10;
+  assert.equal(L.currentPile(S.pl), 1);
+  S.pl.piles.forEach(p => p.n = p.size);
+  assert.equal(L.currentPile(S.pl), -1);
+});
+
+test('drawPlayer: descuenta del montón actual, registra carta; agotado no hace nada', () => {
+  let S = L.startPlayerDeck(L.fresh());
+  S = L.drawPlayer(S, 12);
+  assert.equal(S.pl.piles[0].n, 1);
+  assert.deepEqual(S.pl.drawn, [12]);
+  S = L.drawPlayer(S, null);
+  assert.equal(S.pl.piles[0].n, 2);
+  assert.deepEqual(S.pl.drawn, [12]);
+  S.pl.piles.forEach(p => p.n = p.size);
+  assert.equal(J(L.drawPlayer(S, 3)), J(S));
+});
+
+test('probEpidemic: 0 si la epidemia salió y no se cruza; 1 si quedan <=k con epidemia oculta', () => {
+  const pl = { piles: [{ size: 10, n: 2, e: true }, { size: 10, n: 0, e: false }] };
+  assert.equal(L.probEpidemic(pl, 2), 0);
+  assert.equal(L.probEpidemic(pl, 1), 0);
+  const q = { piles: [{ size: 10, n: 9, e: false }, { size: 10, n: 0, e: false }] };
+  assert.equal(L.probEpidemic(q, 1), 1);
+  assert.equal(L.probEpidemic(q, 2), 1);
+  const r = { piles: [{ size: 10, n: 0, e: false }] };
+  assert.equal(L.probEpidemic(r, 1), 1 - 9/10);
+});
+
+test('cityState: en fresh() todas las ciudades están en el montón superior', () => {
+  const S = L.fresh();
+  for (let i = 0; i < 48; i++) assert.equal(L.cityState(S.inf, i), 'top');
+});
+
+test('cityState: robada pasa a discard y eliminada a removed', () => {
+  const S = L.drawInfection(L.fresh(), 0);
+  assert.equal(L.cityState(S.inf, 0), 'discard');
+  assert.equal(L.cityState(S.inf, 1), 'top');
+  const T = L.removeFromGame(S, 0);
+  assert.equal(L.cityState(T.inf, 0), 'removed');
+});
+
+test('cityState: tras 3 robos y una epidemia, las ciudades del estrato inferior son deck', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  for (const i of [0, 1, 2, 47]) assert.equal(L.cityState(S.inf, i), 'top');
+  for (let i = 3; i < 47; i++) assert.equal(L.cityState(S.inf, i), 'deck');
+});
+
+test('cityState: una ciudad desconocida o un evento no tiene estado (null)', () => {
+  const S = L.fresh();
+  assert.equal(L.cityState(S.inf, 48), null);
+  assert.equal(L.cityState(S.inf, -1), null);
+});
+
+test('invariante: secuencia de robos, eliminaciones y epidemias', () => {
+  let S = L.fresh();
+  const pasos = [
+    s => L.drawInfection(s, id('Madrid')),
+    s => L.drawInfection(s, id('Tokio')),
+    s => L.drawInfection(s, id('Lima')),
+    s => L.removeFromGame(s, id('Tokio')),
+    s => L.epidemic(s, S0bottom(s)),
+    s => L.drawInfection(s, s.inf.groups[s.inf.groups.length - 1][0]),
+    s => L.epidemic(s, S0bottom(s)),
+    s => L.epidemic(s, -1),
+  ];
+  function S0bottom(s){ return s.inf.groups[0][0]; }
+  for (const f of pasos){ S = f(S); invariante(S); assert.equal(total(S), 48); }
+  assert.equal(S.inf.epi, 3);
+});
+
+test('ninguna acción muta el estado de entrada', () => {
+  const base = L.startPlayerDeck(L.drawInfection(L.drawInfection(L.fresh(), 4), 9));
+  const acciones = [
+    s => L.drawInfection(s, 10),
+    s => L.removeFromGame(s, 4),
+    s => L.epidemic(s, 20),
+    s => L.epidemic(s, -1),
+    s => L.startPlayerDeck(s),
+    s => L.drawPlayer(s, 7),
+    s => L.drawPlayer(s, null),
+  ];
+  for (const f of acciones){
+    const antes = J(base);
+    const out = f(base);
+    assert.equal(J(base), antes);
+    assert.notEqual(out, base);
+  }
+});
+
+/* ---------- resumenEstratos ---------- */
+const sumaColor = e => e.porColor.B + e.porColor.Y + e.porColor.K + e.porColor.R;
+
+test('resumenEstratos: fresh() es un solo estrato «Mazo completo» con 48 cartas y 12 por color', () => {
+  const r = L.resumenEstratos(L.fresh().inf);
+  assert.equal(r.length, 1);
+  assert.deepEqual(r[0], { nombre: 'Mazo completo', cartas: 48, porColor: { B: 12, Y: 12, K: 12, R: 12 }, superior: true });
+});
+
+test('resumenEstratos: tras 3 robos y una epidemia, «Montón superior» (4) y «Fondo» (44), en ese orden', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  const r = L.resumenEstratos(S.inf);
+  assert.deepEqual(r.map(e => [e.nombre, e.cartas, e.superior]), [['Montón superior', 4, true], ['Fondo', 44, false]]);
+  for (const e of r) assert.equal(sumaColor(e), e.cartas);
+  // 0, 1, 2 son azules (Atlanta, Chicago, Essen) y 47 es rojo (Yakarta)
+  assert.deepEqual(r[0].porColor, { B: 3, Y: 0, K: 0, R: 1 });
+});
+
+test('resumenEstratos: tras dos epidemias con robos intermedios aparece «Intermedio»', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  for (const i of [3, 4]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  const r = L.resumenEstratos(S.inf);
+  assert.deepEqual(r.map(e => e.nombre), ['Montón superior', 'Intermedio', 'Fondo']);
+  assert.equal(r.filter(e => e.superior).length, 1);
+  assert.equal(r[0].superior, true);
+  assert.equal(r.reduce((s, e) => s + e.cartas, 0), S.inf.groups.flat().length);
+  for (const e of r) assert.equal(sumaColor(e), e.cartas);
+});
+
+test('resumenEstratos: con cuatro estratos solo el primero es Fondo y el último Montón superior', () => {
+  const inf = { groups: [[0], [12], [24], [36]], discard: [], removed: [], epi: 3 };
+  assert.deepEqual(L.resumenEstratos(inf).map(e => e.nombre), ['Montón superior', 'Intermedio', 'Intermedio', 'Fondo']);
+});
+
+test('resumenEstratos: mazo vacío devuelve lista vacía y no muta la entrada', () => {
+  const vacio = { groups: [], discard: [], removed: [], epi: 0 };
+  assert.deepEqual(L.resumenEstratos(vacio), []);
+  const inf = L.epidemic(L.drawInfection(L.fresh(), 5), 20).inf;
+  const antes = J(inf);
+  L.resumenEstratos(inf);
+  assert.equal(J(inf), antes);
+});
+
+/* ---------- Marcadores: brotes y pista de tasa ---------- */
+const brotes = s => s.board.outbreaks;
+const conBrotes = n => { const s = L.fresh(); s.board.outbreaks = n; return s; };
+
+test('brotes: subir desde 0 da 1; bajar desde 0 se queda en 0; subir desde 8 se queda en 8', () => {
+  assert.equal(brotes(L.changeOutbreaks(L.fresh(), 1).state), 1);
+  assert.equal(brotes(L.changeOutbreaks(L.fresh(), -1).state), 0);
+  assert.equal(brotes(L.changeOutbreaks(conBrotes(8), 1).state), 8);
+});
+
+test('brotes: reachedEight solo al pasar de 7 a 8, también al volver a subir', () => {
+  const a = L.changeOutbreaks(conBrotes(7), 1);
+  assert.equal(brotes(a.state), 8); assert.equal(a.reachedEight, true);
+  const b = L.changeOutbreaks(a.state, -1);
+  assert.equal(brotes(b.state), 7); assert.equal(b.reachedEight, false);
+  assert.equal(L.changeOutbreaks(b.state, 1).reachedEight, true);
+  const c = L.changeOutbreaks(conBrotes(8), 1);
+  assert.equal(brotes(c.state), 8); assert.equal(c.reachedEight, false);
+});
+
+test('brotes: no muta el estado de entrada', () => {
+  const s = conBrotes(3), copia = JSON.stringify(s);
+  L.changeOutbreaks(s, 1);
+  assert.equal(JSON.stringify(s), copia);
+});
+
+test('rateIndex: 0..8 epidemias da 0,1,2,3,4,5,6,6,6', () => {
+  assert.deepEqual([0,1,2,3,4,5,6,7,8].map(L.rateIndex), [0,1,2,3,4,5,6,6,6]);
+});
+
+test('normalize: sin el campo nuevo da 0 brotes y conserva inf y pl idénticos', () => {
+  const viejo = L.drawInfection(L.fresh(), 3); delete viejo.board;
+  const n = L.normalize(viejo);
+  assert.equal(brotes(n), 0);
+  assert.deepEqual(n.inf, viejo.inf); assert.deepEqual(n.pl, viejo.pl);
+  assert.equal(viejo.board, undefined);
+});
+
+test('normalize: conserva 5 brotes', () => {
+  assert.equal(brotes(L.normalize(conBrotes(5))), 5);
+});
+
+/* ---- Curas ---- */
+const curas = s => s.board.cures;
+const NONE4 = { B:'none', Y:'none', K:'none', R:'none' };
+
+test('curas: el estado inicial es none en las cuatro', () => {
+  assert.deepEqual(curas(L.fresh()), NONE4);
+});
+
+test('curas: de none a eradicated directamente, y de vuelta a none', () => {
+  const a = L.setCure(L.fresh(), 'B', 'eradicated');
+  assert.deepEqual(curas(a), { ...NONE4, B:'eradicated' });
+  assert.deepEqual(curas(L.setCure(a, 'B', 'none')), NONE4);
+});
+
+test('curas: fijar el mismo estado no cambia el estado; no muta la entrada', () => {
+  const s = L.setCure(L.fresh(), 'K', 'cured'), copia = JSON.stringify(s);
+  assert.deepEqual(L.setCure(s, 'K', 'cured'), s);
+  L.setCure(s, 'Y', 'eradicated');
+  assert.equal(JSON.stringify(s), copia);
+});
+
+test('curas: valores o enfermedades inválidos se ignoran', () => {
+  const s = L.fresh();
+  assert.deepEqual(L.setCure(s, 'B', 'x'), s);
+  assert.deepEqual(L.setCure(s, 'Z', 'cured'), s);
+});
+
+test('curas: allCured falso con tres, verdadero con cuatro mezclando cured/eradicated', () => {
+  let s = L.fresh();
+  assert.equal(L.allCured(s), false);
+  s = L.setCure(L.setCure(L.setCure(s, 'B', 'cured'), 'Y', 'eradicated'), 'K', 'cured');
+  assert.equal(L.allCured(s), false);
+  s = L.setCure(s, 'R', 'eradicated');
+  assert.equal(L.allCured(s), true);
+});
+
+test('curas: normalize de un estado sin curas da las cuatro en none y conserva brotes, inf y pl', () => {
+  const viejo = L.drawInfection(L.fresh(), 3); viejo.board = { outbreaks: 5 };
+  const n = L.normalize(viejo);
+  assert.deepEqual(curas(n), NONE4);
+  assert.equal(brotes(n), 5);
+  assert.deepEqual(n.inf, viejo.inf); assert.deepEqual(n.pl, viejo.pl);
+  const sinBoard = L.fresh(); delete sinBoard.board;
+  assert.deepEqual(curas(L.normalize(sinBoard)), NONE4);
+});
+
+test('curas: normalize conserva las existentes y sanea las inválidas', () => {
+  const s = L.fresh(); s.board.cures = { B:'cured', K:'eradicated', R:'raro' };
+  assert.deepEqual(curas(L.normalize(s)), { B:'cured', Y:'none', K:'eradicated', R:'none' });
+});

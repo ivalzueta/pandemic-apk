@@ -1,22 +1,26 @@
-const CACHE = 'pandemic-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pandemic-v13';
+const FILES = ['./', 'index.html', 'logica.js', 'mapa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
-// Red primero (para ver cambios), caché si no hay conexión.
+// Red primero (para ver cambios), caché si no hay conexión. Se salta la caché HTTP
+// del navegador para no mezclar archivos de versiones distintas.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: 'no-cache' }).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
-      return r;
+      // El navegador no debe reutilizar la copia sin preguntar de nuevo al service worker.
+      const h = new Headers(r.headers);
+      h.set('Cache-Control', 'no-cache');
+      return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
     }).catch(() => caches.match(e.request))
   );
 });
