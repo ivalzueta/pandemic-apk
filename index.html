@@ -252,24 +252,12 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 <div id="flash"></div>
 <div id="toast" role="status"></div>
 
+<script src="logica.js"></script>
 <script>
 'use strict';
 /* ---------- Datos del juego base ---------- */
 const COLORS = { B:{n:'Azul'}, Y:{n:'Amarillo'}, K:{n:'Negro'}, R:{n:'Rojo'}, E:{n:'Eventos'} };
-const CITY_DATA = {
-  B:['Atlanta','Chicago','Essen','Londres','Madrid','Milán','Montreal','Nueva York','París','San Francisco','San Petersburgo','Washington'],
-  Y:['Bogotá','Buenos Aires','Johannesburgo','Kinsasa','Lagos','Lima','Los Ángeles','México','Miami','Santiago','São Paulo','Jartum'],
-  K:['Argel','Bagdad','Bombay','Calcuta','Chennai','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
-  R:['Bangkok','Ho Chi Minh','Hong Kong','Manila','Osaka','Pekín','Seúl','Shanghái','Sídney','Taipéi','Tokio','Yakarta']
-};
-const EVENTS = ['Puente aéreo','Población resiliente','Subsidio del gobierno','Noche tranquila','Predicción'];
-const CITIES = [];
-for (const k of ['B','Y','K','R'])
-  [...CITY_DATA[k]].sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
-EVENTS.forEach(n=>CITIES.push({id:CITIES.length,name:n,col:'E',ev:true}));
-const N_CITIES = 48;
-const RATE = [2,2,2,3,3,4,4];
-const HAND = {2:4,3:3,4:2};
+const { CITIES, N_CITIES, RATE, HAND, EVENTS } = Logica;
 const DIFF = {4:'Introductorio',5:'Normal',6:'Heroico'};
 
 /* ---------- Utilidades ---------- */
@@ -282,12 +270,7 @@ const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){
 const KEY = 'pandemic-tracker-v1';
 let S, H = [], tab = 'inf', flt = 'all', popId = null, popLayer = false, animTab = true;
 
-function fresh(){
-  return {
-    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
-    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null }
-  };
-}
+const fresh = () => Logica.fresh();
 function load(){
   try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=j.S; H=j.H||[]; tab=j.tab||'inf'; return; } }catch(e){}
   S = fresh();
@@ -296,63 +279,10 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H,tab})); }cat
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
 function undo(){ if (!H.length) return; S = JSON.parse(H.pop()); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
 
-/* ---------- Lógica: infección ---------- */
-const rate = () => RATE[Math.min(S.inf.epi, 6)];
-function cleanGroups(){ S.inf.groups = S.inf.groups.filter(g=>g.length); }
-function drawInf(id){
-  const gs = S.inf.groups, gi = gs.findIndex(g=>g.includes(id));
-  if (gi<0) return;
-  gs[gi] = gs[gi].filter(x=>x!==id);
-  S.inf.discard.push(id); cleanGroups();
-}
-function applyEpidemicInf(id){
-  const I = S.inf;
-  if (id>=0){
-    const gi = I.groups.findIndex(g=>g.includes(id));
-    if (gi>=0) I.groups[gi] = I.groups[gi].filter(x=>x!==id);
-    I.discard.push(id); cleanGroups();
-  }
-  if (I.discard.length) I.groups.push(I.discard.slice());
-  I.discard = []; I.epi++;
-}
-function nextProb(){
-  const gs = S.inf.groups; let k = rate(); const p = {};
-  for (let i=gs.length-1; i>=0 && k>0; i--){
-    const g = gs[i], q = Math.min(1, k/g.length);
-    g.forEach(id=>p[id]=q); k -= g.length;
-  }
-  return p;
-}
-
-/* ---------- Lógica: jugadores ---------- */
-function planPiles(pl){
-  const total = N_CITIES + (pl.events?5:0) - HAND[pl.players]*pl.players;
-  const base = Math.floor(total/pl.epis), rem = total % pl.epis, cards = [];
-  for (let i=0;i<pl.epis;i++) cards.push(base + (i >= pl.epis-rem ? 1 : 0));
-  return { total, cards };
-}
-const curPile = () => S.pl.piles.findIndex(p=>p.n<p.size);
-const remaining = () => S.pl.piles.reduce((s,p)=>s+p.size-p.n,0);
-function probEpi(k){
-  let none = 1, left = k;
-  for (const p of S.pl.piles){
-    const r = p.size-p.n;
-    if (r<=0) continue; if (left<=0) break;
-    const t = Math.min(left,r);
-    if (!p.e) none *= (r-t)/r;
-    left -= t;
-  }
-  return 1-none;
-}
-function drawPlayer(cardId){
-  const i = curPile(); if (i<0) return;
-  S.pl.piles[i].n++;
-  if (cardId!=null) S.pl.drawn.push(cardId);
-}
-function doEpidemic(infId){
-  if (S.pl.piles){ const i = curPile(); if (i>=0){ S.pl.piles[i].n++; S.pl.piles[i].e = true; } }
-  applyEpidemicInf(infId);
-}
+/* ---------- Consultas de lógica (reglas en logica.js) ---------- */
+const rate = () => Logica.infectionRate(S.inf.epi);
+const curPile = () => Logica.currentPile(S.pl);
+const remaining = () => Logica.remainingPlayerCards(S.pl);
 
 /* ---------- Componentes ---------- */
 function tile(id, o={}){
@@ -370,7 +300,7 @@ function mini(id,a){
 
 /* ---------- Vistas ---------- */
 function viewInf(){
-  const I = S.inf, gs = I.groups, P = nextProb();
+  const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
   const ri = Math.min(I.epi,6);
   let h = `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
@@ -423,7 +353,7 @@ function cardGrid(mode){
 function viewPl(){
   const pl = S.pl;
   if (!pl.piles){
-    const plan = planPiles(pl);
+    const plan = Logica.planPiles(pl);
     return `<div class="panel">
       <label class="t">Jugadores</label>
       <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
@@ -442,7 +372,7 @@ function viewPl(){
   if (ci<0){
     h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span></div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
   } else {
-    const p = piles[ci], r = p.size-p.n, p2 = probEpi(2), p1 = probEpi(1);
+    const p = piles[ci], r = p.size-p.n, p2 = Logica.probEpidemic(pl,2), p1 = Logica.probEpidemic(pl,1);
     const lvl = p2>=.5?'hi':p2>=.2?'mid':'';
     const msg = !p.e
       ? `La epidemia de este montón sigue entre las <b>${r}</b> cartas restantes. Saldrá como muy tarde en <b>${r}</b> robos. Próxima carta: <b>${pct(p1)}</b>.`
@@ -505,7 +435,7 @@ function toast(m, withUndo){
 }
 function askEpidemic(){
   const bottom = S.inf.groups[0] || [];
-  const r0 = rate(), r1 = RATE[Math.min(S.inf.epi+1,6)];
+  const r0 = rate(), r1 = Logica.infectionRate(S.inf.epi+1);
   openModal(`<div class="shd"><h3 class="alarm">Epidemia</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>
     <ol class="steps">
       <li><span><b>Aumenta</b> la tasa de infección: ${r0===r1?`se mantiene en ${r1}`:`pasa de ${r0} a ${r1} cartas`}.</span></li>
@@ -526,18 +456,18 @@ const ACT = {
   draw:(id)=>{
     const gs=S.inf.groups, top=gs[gs.length-1]||[], name=CITIES[id].name;
     if (!top.includes(id) && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
-    popId = id; haptic(12); commit(()=>drawInf(id)); toast(`${name} al descarte`, true);
+    popId = id; haptic(12); commit(()=>{ S = Logica.drawInfection(S, id); }); toast(`${name} al descarte`, true);
   },
   remove:(id)=>{
     if (!confirm(`¿Eliminar ${CITIES[id].name} del juego (Población resiliente)?`)) return;
-    commit(()=>{ S.inf.discard = S.inf.discard.filter(x=>x!==id); S.inf.removed.push(id); });
+    commit(()=>{ S = Logica.removeFromGame(S, id); });
   },
   epi:()=>{ if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
   epiPick:(id)=>{
     const name = id>=0 ? CITIES[id].name : '';
     const shuffled = S.inf.discard.length + (id>=0?1:0);
     popLayer = true;
-    commit(()=>doEpidemic(id));
+    commit(()=>{ S = Logica.epidemic(S, id); });
     const r1 = rate();
     const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     haptic([40,50,90]);
@@ -546,16 +476,16 @@ const ACT = {
         <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
       <button class="btn go" data-a="close">Seguir</button>`);
   },
-  pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>drawPlayer(null)); },
+  pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>{ S = Logica.drawPlayer(S, null); }); },
   pcard:(id)=>{
     if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)) { toast('Esa carta ya había salido'); return; }
     if (curPile()<0) { toast('El mazo de jugadores está agotado'); return; }
-    haptic(10); commit(()=>drawPlayer(id));
+    haptic(10); commit(()=>{ S = Logica.drawPlayer(S, id); });
   },
   set:(id,v,el)=>{ S.pl[el.dataset.k] = +v; save(); render(); },
   toggleEv:()=>{ S.pl.events = !S.pl.events; if (!S.pl.events) S.pl.dealt = S.pl.dealt.filter(i=>!CITIES[i].ev); save(); render(); },
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
-  start:()=>{ animTab=true; commit(()=>{ const pl=S.pl, {cards}=planPiles(pl); pl.piles = cards.map(c=>({size:c+1,n:0,e:false})); pl.drawn = []; }); },
+  start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
   newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='inf'; animTab=true; save(); render(); }
 };

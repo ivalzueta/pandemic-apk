@@ -1,0 +1,120 @@
+/* Lógica pura del juego (sin DOM). Script clásico: en Node se exporta con
+   module.exports; en el navegador se publica en globalThis.Logica.
+   Las funciones de acción reciben un estado y devuelven uno nuevo, sin mutar el de entrada. */
+(function () {
+'use strict';
+
+/* ---------- Catálogo ---------- */
+const CITY_DATA = {
+  B:['Atlanta','Chicago','Essen','Londres','Madrid','Milán','Montreal','Nueva York','París','San Francisco','San Petersburgo','Washington'],
+  Y:['Bogotá','Buenos Aires','Johannesburgo','Kinsasa','Lagos','Lima','Los Ángeles','México','Miami','Santiago','São Paulo','Jartum'],
+  K:['Argel','Bagdad','Bombay','Calcuta','Chennai','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
+  R:['Bangkok','Ho Chi Minh','Hong Kong','Manila','Osaka','Pekín','Seúl','Shanghái','Sídney','Taipéi','Tokio','Yakarta']
+};
+const EVENTS = ['Puente aéreo','Población resiliente','Subsidio del gobierno','Noche tranquila','Predicción'];
+const CITIES = [];
+for (const k of ['B','Y','K','R'])
+  [...CITY_DATA[k]].sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
+EVENTS.forEach(n=>CITIES.push({id:CITIES.length,name:n,col:'E',ev:true}));
+const N_CITIES = 48;
+const RATE = [2,2,2,3,3,4,4];
+const HAND = {2:4,3:3,4:2};
+
+const clone = s => JSON.parse(JSON.stringify(s));
+
+function fresh(){
+  return {
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null }
+  };
+}
+
+/* ---------- Infección ---------- */
+const infectionRate = epi => RATE[Math.min(epi, 6)];
+
+function nextProb(inf){
+  const gs = inf.groups; let k = infectionRate(inf.epi); const p = {};
+  for (let i=gs.length-1; i>=0 && k>0; i--){
+    const g = gs[i], q = Math.min(1, k/g.length);
+    g.forEach(id=>p[id]=q); k -= g.length;
+  }
+  return p;
+}
+
+function drawInfection(state, id){
+  const S = clone(state), gs = S.inf.groups, gi = gs.findIndex(g=>g.includes(id));
+  if (gi<0) return S;
+  gs[gi] = gs[gi].filter(x=>x!==id);
+  S.inf.discard.push(id);
+  S.inf.groups = gs.filter(g=>g.length);
+  return S;
+}
+
+function removeFromGame(state, id){
+  const S = clone(state);
+  if (!S.inf.discard.includes(id)) return S;
+  S.inf.discard = S.inf.discard.filter(x=>x!==id);
+  S.inf.removed.push(id);
+  return S;
+}
+
+/* Epidemia: marca el montón de jugadores (si hay) y baraja el descarte encima. */
+function epidemic(state, id){
+  const S = clone(state), I = S.inf;
+  if (S.pl.piles){ const i = currentPile(S.pl); if (i>=0){ S.pl.piles[i].n++; S.pl.piles[i].e = true; } }
+  if (id>=0){
+    const gi = I.groups.findIndex(g=>g.includes(id));
+    if (gi>=0) I.groups[gi] = I.groups[gi].filter(x=>x!==id);
+    I.discard.push(id); I.groups = I.groups.filter(g=>g.length);
+  }
+  if (I.discard.length) I.groups.push(I.discard.slice());
+  I.discard = []; I.epi++;
+  return S;
+}
+
+/* ---------- Jugadores ---------- */
+function planPiles(pl){
+  const total = N_CITIES + (pl.events?5:0) - HAND[pl.players]*pl.players;
+  const base = Math.floor(total/pl.epis), rem = total % pl.epis, cards = [];
+  for (let i=0;i<pl.epis;i++) cards.push(base + (i >= pl.epis-rem ? 1 : 0));
+  return { total, cards };
+}
+
+function startPlayerDeck(state){
+  const S = clone(state), pl = S.pl, {cards} = planPiles(pl);
+  pl.piles = cards.map(c=>({size:c+1,n:0,e:false}));
+  pl.drawn = [];
+  return S;
+}
+
+const currentPile = pl => pl.piles.findIndex(p=>p.n<p.size);
+const remainingPlayerCards = pl => pl.piles.reduce((s,p)=>s+p.size-p.n,0);
+
+function probEpidemic(pl, k){
+  let none = 1, left = k;
+  for (const p of pl.piles){
+    const r = p.size-p.n;
+    if (r<=0) continue;
+    if (left<=0) break;
+    const t = Math.min(left,r);
+    if (!p.e) none *= (r-t)/r;
+    left -= t;
+  }
+  return 1-none;
+}
+
+function drawPlayer(state, cardId){
+  const S = clone(state), i = S.pl.piles ? currentPile(S.pl) : -1;
+  if (i<0) return S;
+  S.pl.piles[i].n++;
+  if (cardId!=null) S.pl.drawn.push(cardId);
+  return S;
+}
+
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, drawInfection,
+  removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
+  probEpidemic, drawPlayer };
+
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else globalThis.Logica = api;
+})();

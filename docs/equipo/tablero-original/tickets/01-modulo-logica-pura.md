@@ -4,7 +4,7 @@
 
 **Bloqueado por:** ninguno (puede empezar ya).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Decisión de forma (justificación)
 
@@ -33,19 +33,19 @@ drawPlayer(state, cardId|null)  -> estado
 
 ## Criterios de aceptación
 
-- [ ] `node --check logica.js` termina con código 0.
-- [ ] `node --test` desde la raíz del repo termina con código 0 y reporta `fail 0` y al menos un test por cada función de la interfaz.
-- [ ] Hay tests que comprueban, como mínimo:
-  - [ ] `fresh()` tiene 48 cartas en un único estrato, descarte y eliminadas vacíos, `epi` 0.
-  - [ ] `nextProb` en estado inicial da 2/48 a cada una de las 48 ciudades.
-  - [ ] Tras robar 3 ciudades y lanzar una epidemia con una ciudad del fondo, el montón superior tiene 4 cartas, cada una con probabilidad 0,5, y el resto 0 (no aparecen o valen 0).
-  - [ ] `infectionRate` devuelve 2,2,2,3,3,4,4 para 0..6 epidemias y 4 para 7, 8 y 20.
-  - [ ] `planPiles` con 4 jugadores, 5 epidemias y eventos da `total` 45 y montones `[9,9,9,9,9]`; con 2 jugadores, 4 epidemias y eventos da `total` 45 y `[11,11,11,12]`.
-  - [ ] `probEpidemic` devuelve 0 si la epidemia del montón actual ya salió y no se cruza de montón en k cartas, y 1 si quedan k o menos cartas en un montón con la epidemia oculta.
-  - [ ] Invariante: tras cualquier secuencia de robos, eliminaciones y epidemias de los tests, cartas en estratos + descarte + eliminadas = 48, sin IDs repetidos.
-  - [ ] Ninguna función de acción muta el estado que recibe (se compara el JSON de entrada antes y después).
-- [ ] `index.html` no contiene ya las funciones de reglas duplicadas (`nextProb`, `drawInf`, `applyEpidemicInf`, `planPiles`, `probEpi`, `drawPlayer`, `doEpidemic`): `grep -nE "function (nextProb|drawInf|applyEpidemicInf|planPiles|probEpi|drawPlayer|doEpidemic)\b" index.html` no devuelve nada.
-- [ ] `sw.js`: `FILES` incluye `'logica.js'` y `CACHE` vale `'pandemic-v3'`.
-- [ ] Prueba de humo en navegador a 375x812 (`python3 -m http.server 48123`, abrir `http://localhost:48123`): con `S=fresh();H=[];save();render()` en consola, registrar 3 ciudades tocando sus fichas, lanzar Epidemia eligiendo una ciudad del fondo, comprobar que el montón superior muestra 4 ciudades al 50 %, pulsar deshacer y comprobar que vuelve al estado previo a la epidemia. La consola no muestra errores en todo el recorrido.
-- [ ] Pestaña Jugadores: «Preparar mazo y empezar» con 4 jugadores y 5 epidemias crea 5 montones de 10 cartas (9 + epidemia); «Robar» descuenta 1 del primero.
-- [ ] Build, lint y tests pasan: no hay build ni linter en el proyecto; `node --check` de cada `.js` y `node --test` terminan con código 0.
+- [x] `node --check logica.js` termina con código 0.
+- [x] `node --test` desde la raíz del repo termina con código 0 y reporta `fail 0` y al menos un test por cada función de la interfaz.
+- [x] Hay tests que comprueban, como mínimo:
+  - [x] `fresh()` tiene 48 cartas en un único estrato, descarte y eliminadas vacíos, `epi` 0.
+  - [x] `nextProb` en estado inicial da 2/48 a cada una de las 48 ciudades.
+  - [x] Tras robar 3 ciudades y lanzar una epidemia con una ciudad del fondo, el montón superior tiene 4 cartas, cada una con probabilidad 0,5, y el resto 0 (no aparecen o valen 0).
+  - [x] `infectionRate` devuelve 2,2,2,3,3,4,4 para 0..6 epidemias y 4 para 7, 8 y 20.
+  - [x] `planPiles` con 4 jugadores, 5 epidemias y eventos da `total` 45 y montones `[9,9,9,9,9]`; con 2 jugadores, 4 epidemias y eventos da `total` 45 y `[11,11,11,12]`.
+  - [x] `probEpidemic` devuelve 0 si la epidemia del montón actual ya salió y no se cruza de montón en k cartas, y 1 si quedan k o menos cartas en un montón con la epidemia oculta.
+  - [x] Invariante: tras cualquier secuencia de robos, eliminaciones y epidemias de los tests, cartas en estratos + descarte + eliminadas = 48, sin IDs repetidos.
+  - [x] Ninguna función de acción muta el estado que recibe (se compara el JSON de entrada antes y después).
+- [x] `index.html` no contiene ya las funciones de reglas duplicadas (`nextProb`, `drawInf`, `applyEpidemicInf`, `planPiles`, `probEpi`, `drawPlayer`, `doEpidemic`): `grep -nE "function (nextProb|drawInf|applyEpidemicInf|planPiles|probEpi|drawPlayer|doEpidemic)\b" index.html` no devuelve nada.
+- [x] `sw.js`: `FILES` incluye `'logica.js'` y `CACHE` vale `'pandemic-v3'`.
+- [x] Prueba de humo en navegador a 375x812 (`python3 -m http.server 48123`, abrir `http://localhost:48123`): con `S=fresh();H=[];save();render()` en consola, registrar 3 ciudades tocando sus fichas, lanzar Epidemia eligiendo una ciudad del fondo, comprobar que el montón superior muestra 4 ciudades al 50 %, pulsar deshacer y comprobar que vuelve al estado previo a la epidemia. La consola no muestra errores en todo el recorrido.
+- [x] Pestaña Jugadores: «Preparar mazo y empezar» con 4 jugadores y 5 epidemias crea 5 montones de 10 cartas (9 + epidemia); «Robar» descuenta 1 del primero.
+- [x] Build, lint y tests pasan: no hay build ni linter en el proyecto; `node --check` de cada `.js` y `node --test` terminan con código 0.
