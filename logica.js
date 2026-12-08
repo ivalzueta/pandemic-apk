@@ -26,18 +26,35 @@ function fresh(){
   return {
     inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
     pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null },
-    board:{ outbreaks:0 }
+    board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } }
   };
 }
 
 /* Rellena los campos nuevos que falten (partidas e instantáneas antiguas) sin tocar el resto.
    No muta la entrada. */
 const MAX_OUTBREAKS = 8;
+const DISEASES = ['B','Y','K','R'];
+const CURE_STATES = ['none','cured','eradicated'];
 const clampOutbreaks = n => Math.max(0, Math.min(MAX_OUTBREAKS, n));
 function normalize(state){
-  const S = clone(state), o = S.board && S.board.outbreaks;
-  S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0 });
+  const S = clone(state), o = S.board && S.board.outbreaks, c = (S.board && S.board.cures) || {};
+  const cures = {};
+  for (const k of DISEASES) cures[k] = CURE_STATES.includes(c[k]) ? c[k] : 'none';
+  S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
   return S;
+}
+
+/* Curas: estado 'none' | 'cured' | 'eradicated' por enfermedad. Se puede pasar de cualquiera a cualquiera. */
+function setCure(state, disease, value){
+  const S = normalize(state);
+  if (DISEASES.includes(disease) && CURE_STATES.includes(value)) S.board.cures[disease] = value;
+  return S;
+}
+
+/* true si las cuatro enfermedades están curadas o erradicadas (erradicada cuenta como curada). */
+function allCured(state){
+  const c = normalize(state).board.cures;
+  return DISEASES.every(k=>c[k]!=='none');
 }
 
 /* Sube o baja los brotes (delta +1/-1) acotados a 0..8. Devuelve { state, reachedEight }:
@@ -162,7 +179,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 

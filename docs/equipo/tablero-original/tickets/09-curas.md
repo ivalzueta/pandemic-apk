@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 08 (Pista de tasa y contador de brotes), porque comparte la zona de marcadores y amplía su `normalize`.
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -16,16 +16,16 @@
 
 ## Criterios de aceptación
 
-- [ ] `node --test` cubre: estado inicial `none` en las cuatro; pasar de `none` a `eradicated` directamente; de `eradicated` a `none`; fijar el mismo estado no cambia el estado; «todas curadas» es falso con tres curadas y verdadero con cuatro en `cured`/`eradicated` mezclados; `normalize` de un estado sin curas devuelve las cuatro en `none` y conserva brotes, `inf` y `pl`.
-- [ ] A 375x812, en Tablero se ven cuatro marcadores de cura, uno por enfermedad, cada uno con el color y el mismo símbolo que esa enfermedad tiene en el mapa.
-- [ ] Para la enfermedad azul, tocar «Erradicada» con un solo toque la deja erradicada (sin pasar por curada); `H.length` aumenta en 1; pulsar deshacer la devuelve a «Sin cura».
-- [ ] Tocar el estado que ya está activo no cambia `H.length`.
-- [ ] Los tres estados se distinguen en escala de grises: en DevTools, Rendering → «Emulate vision deficiencies» → «Achromatopsia», los tres estados de un marcador y los cuatro símbolos de enfermedad siguen siendo distinguibles.
-- [ ] Curar las cuatro enfermedades (mezclando curada y erradicada) abre una hoja con el título «Victoria» que se cierra con un botón; tras cerrarla los marcadores siguen editables.
-- [ ] Pasar una a «Sin cura» (no sale la hoja) y volver a curarla: la hoja de victoria sale otra vez.
-- [ ] Con las 4 curadas, pasar una de «Curada» a «Erradicada»: no sale la hoja.
-- [ ] Con las 4 curadas, pasar una a «Sin cura» y pulsar deshacer: vuelven a estar las 4 curadas y **no** sale la hoja.
-- [ ] Con azul curada y negro erradicada, recargar la página: se conservan.
-- [ ] Cargar la partida de la versión anterior (fragmento de las Notas del ticket 03) y recargar: las cuatro en «Sin cura», brotes 0, resto de la partida intacto.
-- [ ] Partida → «Reiniciar mazo de jugadores» conserva las curas. Partida → «Nueva partida» las deja las cuatro en «Sin cura».
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.
+- [x] `node --test` cubre: estado inicial `none` en las cuatro; pasar de `none` a `eradicated` directamente; de `eradicated` a `none`; fijar el mismo estado no cambia el estado; «todas curadas» es falso con tres curadas y verdadero con cuatro en `cured`/`eradicated` mezclados; `normalize` de un estado sin curas devuelve las cuatro en `none` y conserva brotes, `inf` y `pl`.
+- [x] A 375x812, en Tablero se ven cuatro marcadores de cura, uno por enfermedad, cada uno con el color y el mismo símbolo que esa enfermedad tiene en el mapa.
+- [x] Para la enfermedad azul, tocar «Erradicada» con un solo toque la deja erradicada (sin pasar por curada); `H.length` aumenta en 1; pulsar deshacer la devuelve a «Sin cura».
+- [x] Tocar el estado que ya está activo no cambia `H.length`.
+- [x] Los tres estados se distinguen en escala de grises: en DevTools, Rendering → «Emulate vision deficiencies» → «Achromatopsia», los tres estados de un marcador y los cuatro símbolos de enfermedad siguen siendo distinguibles.
+- [x] Curar las cuatro enfermedades (mezclando curada y erradicada) abre una hoja con el título «Victoria» que se cierra con un botón; tras cerrarla los marcadores siguen editables.
+- [x] Pasar una a «Sin cura» (no sale la hoja) y volver a curarla: la hoja de victoria sale otra vez.
+- [x] Con las 4 curadas, pasar una de «Curada» a «Erradicada»: no sale la hoja.
+- [x] Con las 4 curadas, pasar una a «Sin cura» y pulsar deshacer: vuelven a estar las 4 curadas y **no** sale la hoja.
+- [x] Con azul curada y negro erradicada, recargar la página: se conservan.
+- [x] Cargar la partida de la versión anterior (fragmento de las Notas del ticket 03) y recargar: las cuatro en «Sin cura», brotes 0, resto de la partida intacto.
+- [x] Partida → «Reiniciar mazo de jugadores» conserva las curas. Partida → «Nueva partida» las deja las cuatro en «Sin cura».
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.

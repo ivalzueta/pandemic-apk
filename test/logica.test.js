@@ -298,3 +298,54 @@ test('normalize: sin el campo nuevo da 0 brotes y conserva inf y pl idénticos',
 test('normalize: conserva 5 brotes', () => {
   assert.equal(brotes(L.normalize(conBrotes(5))), 5);
 });
+
+/* ---- Curas ---- */
+const curas = s => s.board.cures;
+const NONE4 = { B:'none', Y:'none', K:'none', R:'none' };
+
+test('curas: el estado inicial es none en las cuatro', () => {
+  assert.deepEqual(curas(L.fresh()), NONE4);
+});
+
+test('curas: de none a eradicated directamente, y de vuelta a none', () => {
+  const a = L.setCure(L.fresh(), 'B', 'eradicated');
+  assert.deepEqual(curas(a), { ...NONE4, B:'eradicated' });
+  assert.deepEqual(curas(L.setCure(a, 'B', 'none')), NONE4);
+});
+
+test('curas: fijar el mismo estado no cambia el estado; no muta la entrada', () => {
+  const s = L.setCure(L.fresh(), 'K', 'cured'), copia = JSON.stringify(s);
+  assert.deepEqual(L.setCure(s, 'K', 'cured'), s);
+  L.setCure(s, 'Y', 'eradicated');
+  assert.equal(JSON.stringify(s), copia);
+});
+
+test('curas: valores o enfermedades inválidos se ignoran', () => {
+  const s = L.fresh();
+  assert.deepEqual(L.setCure(s, 'B', 'x'), s);
+  assert.deepEqual(L.setCure(s, 'Z', 'cured'), s);
+});
+
+test('curas: allCured falso con tres, verdadero con cuatro mezclando cured/eradicated', () => {
+  let s = L.fresh();
+  assert.equal(L.allCured(s), false);
+  s = L.setCure(L.setCure(L.setCure(s, 'B', 'cured'), 'Y', 'eradicated'), 'K', 'cured');
+  assert.equal(L.allCured(s), false);
+  s = L.setCure(s, 'R', 'eradicated');
+  assert.equal(L.allCured(s), true);
+});
+
+test('curas: normalize de un estado sin curas da las cuatro en none y conserva brotes, inf y pl', () => {
+  const viejo = L.drawInfection(L.fresh(), 3); viejo.board = { outbreaks: 5 };
+  const n = L.normalize(viejo);
+  assert.deepEqual(curas(n), NONE4);
+  assert.equal(brotes(n), 5);
+  assert.deepEqual(n.inf, viejo.inf); assert.deepEqual(n.pl, viejo.pl);
+  const sinBoard = L.fresh(); delete sinBoard.board;
+  assert.deepEqual(curas(L.normalize(sinBoard)), NONE4);
+});
+
+test('curas: normalize conserva las existentes y sanea las inválidas', () => {
+  const s = L.fresh(); s.board.cures = { B:'cured', K:'eradicated', R:'raro' };
+  assert.deepEqual(curas(L.normalize(s)), { B:'cured', Y:'none', K:'eradicated', R:'none' });
+});
