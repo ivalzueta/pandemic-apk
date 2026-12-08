@@ -67,6 +67,19 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .land{fill:#1c3d48;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
 .map .lake{fill:#0a2129;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
 .map .links{fill:none;stroke:#d6e8ec;stroke-opacity:.5;stroke-width:1;stroke-linecap:round}
+/* Ciudades: anillo = probabilidad (alta/media/baja/nula), forma = estado (descarte: atenuada con marca; eliminada: más atenuada con aspa) */
+.map .city{cursor:pointer}
+.map .hit{fill:transparent}
+.map .ring{fill:none;vector-effect:non-scaling-stroke}
+.map .lv-hi .ring{stroke:var(--alarm);stroke-width:3px}
+.map .lv-mid .ring{stroke:var(--amber);stroke-width:2.25px}
+.map .lv-low .ring{stroke:var(--mut);stroke-width:1.5px}
+.map .lv-none .ring{stroke:var(--dim);stroke-width:1px;stroke-dasharray:1.5 2.5;stroke-opacity:.7}
+.map .st-discard .sym{opacity:.4}
+.map .st-removed .sym{opacity:.22}
+.map .mark{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
+.map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
 
 /* ---- Tira de tasa de infección ---- */
 .rate{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
@@ -319,27 +332,42 @@ function mini(id,a){
 /* ---------- Mapa del tablero (arte propio en SVG) ---------- */
 const LAND = 'M39 61L67 51L111 57L144 56L181 60L222 61L239 50L272 58L278 72L292 78L322 83L331 94L344 106L333 119L317 125L306 133L294 138L289 147L290 153L275 164L278 179L272 175L267 167L253 167L239 168L231 178L229 189L236 199L247 199L258 190L256 206L269 208L268 221L279 225L285 228L278 229L269 226L261 218L244 210L233 206L208 196L194 186L181 168L175 160L165 154L156 138L156 122L154 115L144 108L131 97L119 88L94 82L78 86L61 93L44 99L61 88L50 83L42 76ZM297 33L333 22L417 19L444 28L450 42L439 56L411 61L383 83L367 81L353 67L347 53L317 39ZM433 68L450 65L463 69L450 74L438 73ZM264 189L278 186L294 194L285 195ZM285 228L300 217L322 221L333 226L356 236L361 250L378 257L403 265L403 275L392 289L390 300L386 311L375 315L365 324L358 336L350 346L340 347L342 357L328 358L319 367L318 375L313 381L308 392L310 397L303 400L294 394L290 378L296 361L296 353L301 336L305 301L289 289L279 272L275 263L278 253L282 244ZM483 151L497 151L508 148L528 147L531 157L542 161L556 165L556 160L569 161L582 164L590 163L590 167L597 183L603 197L608 206L619 215L622 219L642 217L642 222L633 236L617 253L610 264L613 279L613 292L597 306L599 317L590 329L578 342L556 347L551 344L547 331L540 313L533 297L538 281L533 264L525 253L526 240L517 238L506 233L492 236L479 238L467 231L458 219L451 209L456 197L453 192L464 174L474 165L474 158ZM637 283L640 293L631 319L622 318L621 308L624 295ZM475 131L476 147L484 150L494 148L500 143L508 134L511 129L519 129L525 127L529 131L535 135L544 144L546 139L551 139L542 133L534 126L538 123L543 128L554 135L557 142L563 149L567 144L564 138L572 137L574 143L578 148L589 149L600 149L599 157L596 163L590 167L597 168L600 175L608 190L619 214L625 214L644 207L656 200L665 188L657 182L656 177L650 183L643 182L640 178L633 168L639 167L647 175L658 178L672 180L686 181L696 192L703 197L707 211L713 227L717 226L722 221L723 207L728 204L740 194L742 190L747 189L754 188L761 200L763 206L771 204L774 214L774 226L779 232L781 242L788 246L789 246L788 239L785 233L779 213L786 215L792 226L796 224L803 218L803 207L796 200L800 190L808 190L817 188L825 185L832 178L839 167L836 161L832 153L840 146L828 144L826 142L838 137L839 142L847 140L851 146L851 154L859 152L860 147L856 142L861 136L867 131L876 128L885 119L890 107L881 100L892 86L914 85L931 86L933 108L950 94L953 83L972 83L992 76L1000 69L1000 58L972 56L944 57L917 51L889 49L861 53L833 47L814 45L792 34L778 39L744 40L722 46L694 47L686 58L667 58L653 61L625 60L614 65L597 58L583 56L569 53L553 56L539 61L528 75L514 79L515 88L522 89L531 86L533 93L544 94L551 83L549 76L560 68L569 68L561 78L560 82L578 82L564 85L558 92L558 97L539 100L528 100L524 96L524 92L522 101L513 104L510 108L504 109L495 112L487 116L496 121L496 129ZM0 69L22 71L31 67L14 63L0 58ZM484 111L504 108L505 104L500 101L494 95L495 90L491 87L486 87L483 93L487 98L492 102L486 106ZM483 105L483 100L479 97L472 100L473 106ZM861 163L865 158L875 157L881 154L889 153L892 144L893 135L889 135L886 144L878 149L868 151L863 156ZM892 134L904 130L893 124L889 131ZM834 188L838 182L838 180L833 185ZM833 199L840 199L839 206L844 214L838 212L835 210L833 206ZM839 228L851 231L850 224L844 225ZM765 235L772 239L789 254L794 266L783 261L774 250ZM793 269L818 272L818 274L794 271ZM803 246L825 231L831 236L828 247L822 261L807 258ZM832 265L835 249L847 246L836 253L840 264ZM864 253L892 257L910 267L918 279L900 272L892 275L883 273L872 260ZM815 311L817 324L819 344L828 347L843 344L864 338L876 347L883 346L890 356L907 358L917 354L926 329L925 319L906 303L904 292L896 280L893 286L893 297L889 299L878 292L881 284L868 282L860 292L850 289L839 299L836 304ZM902 363L912 364L911 370L906 371ZM980 346L996 354L991 361L986 365L980 363L985 356ZM979 363L984 366L975 374L969 380L963 378L967 372ZM722 223L727 229L726 233L722 232Z';
 const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L243 92ZM578 136L579 129L583 124L593 126L601 124L606 119L610 119L615 133L600 135L592 133ZM631 125L647 121L649 133L650 146L636 146L638 138L631 131Z';
-let mapCache = '';
-function boardMap(){
-  if (mapCache) return mapCache;
+/* La parte fija del mapa (fondo, tierra, conexiones) se cachea; las ciudades se dibujan en cada
+   render porque su anillo (probabilidad) y su marca (estado) cambian con la partida. */
+let mapBase = '';
+const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
+const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
+const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
+function boardMap(P){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
-  let grat = '';
-  for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
-  for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
-  const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
-  const HALF = 12;   // mitad del lado del símbolo de cada ciudad
-  const cities = CITIES.slice(0, N_CITIES).map(c=>{
-    const p = pos[c.name];
-    return `<g data-city="${c.id}" style="color:var(--${c.col})"><title>${c.name}</title><use href="#d-${c.col}" x="${p.x-HALF}" y="${p.y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>`;
-  }).join('');
-  return mapCache = `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
-    <rect class="sea" width="${W}" height="${MH}"/>
+  if (!mapBase){
+    let grat = '';
+    for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
+    for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
+    const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
+    mapBase = `<rect class="sea" width="${W}" height="${MH}"/>
     <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
     <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>
-    <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>
-    <g>${cities}</g></svg></div>`;
+    <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>`;
+  }
+  const HALF = 12, RING = 16;   // mitad del lado del símbolo y radio del anillo de cada ciudad
+  const cities = CITIES.slice(0, N_CITIES).map(c=>{
+    const { x, y } = pos[c.name];
+    const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
+    const live = st==='top' || st==='deck';
+    let mark = '';
+    if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
+    else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
+    return `<g class="city st-${st} ${live?'lv-'+lv:''}" data-city="${c.id}" data-state="${st}" data-level="${live?lv:''}" data-a="draw" data-id="${c.id}" style="color:var(--${c.col})">`
+      + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
+      + `<circle class="hit" cx="${x}" cy="${y}" r="${RING}"/>`
+      + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
+      + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}</g>`;
+  }).join('');
+  return `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
+    ${mapBase}<g>${cities}</g></svg></div>`;
 }
 
 /* ---------- Vistas ---------- */
@@ -347,7 +375,7 @@ function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
   const ri = Math.min(I.epi,6);
-  let h = boardMap() + `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
+  let h = boardMap(P) + `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
     <ol aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}">${r}</li>`).join('')}</ol></div>`;
 
   const n = I.discard.length;
@@ -498,8 +526,11 @@ const ACT = {
   close:()=>closeModal(),
   flt:(id,v)=>{ flt=v; render(); },
   draw:(id)=>{
-    const gs=S.inf.groups, top=gs[gs.length-1]||[], name=CITIES[id].name;
-    if (!top.includes(id) && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
+    const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
+    if (!st) return;
+    if (st==='discard'){ toast(`${name} ya está en el descarte`); return; }
+    if (st==='removed'){ toast(`${name} está eliminada del juego`); return; }
+    if (st==='deck' && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
     popId = id; haptic(12); commit(()=>{ S = Logica.drawInfection(S, id); }); toast(`${name} al descarte`, true);
   },
   remove:(id)=>{

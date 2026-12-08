@@ -3,7 +3,7 @@
 - Rama: feat/tablero-original (repo local, sin remoto).
 - Fase actual: 3 (construir).
 - Aprobación (a): concedida por el usuario («Ok») para la spec y los 11 tickets.
-- Simplificador: el usuario eligió «Sí, solo este ticket» en el 01 (se vuelve a preguntar en cada ticket). En el 01 no cambió nada. En el 02: «No, solo este ticket». En el 03: «Sí, solo este ticket» (cambios menores).
+- Simplificador: el usuario eligió «Sí, solo este ticket» en el 01 (se vuelve a preguntar en cada ticket). En el 01 no cambió nada. En el 02: «No, solo este ticket». En el 03: «Sí, solo este ticket» (cambios menores). Desde el 04: «Sí, en todos los tickets» (no volver a preguntar).
 - Atribución de commits: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Tickets
@@ -13,8 +13,9 @@
 | 01 | hecho | revisor APROBADO, verificador PASA |
 | 02 | hecho | sin simplificador; revisor APROBADO, verificador PASA; 93 conexiones contrastadas con pandemic.graphml |
 | 03 | hecho | simplificado; revisor APROBADO, verificador PASA |
-| 04 | en curso | |
-| 05-11 | pendiente | |
+| 04 | hecho | simplificado; revisor APROBADO, verificador PASA |
+| 05 | en curso | |
+| 06-11 | pendiente | |
 
 ## Mejoras no bloqueantes
 
@@ -25,8 +26,11 @@
 - 02: `CITIES`/`LINKS` de mapa.js se exportan mutables (un `Object.freeze` sería barato); `neighbors()` recorre las 93 conexiones en cada llamada; `RAW_LINKS` mezcla dos formas.
 - 03: `ACT.tab` sigue llamando a `save()` aunque ya no se guarda `tab`; el path `LAND` necesita un comentario sobre su origen (trazado propio simplificado) para la revisión de arte del 11; mapa.js mezcla datos con presentación (NUDGE, segments).
 - 03: `boardMap()` reconstruye el mapa de posiciones por nombre que `segments()` ya tiene en `POS`.
+- 04: `probLevel` repite los umbrales de `tile()` (puede resolverse al quitar las fichas en el 05); `pos` se recalcula en cada render; los `<g>` de ciudad no son enfocables por teclado (fuera de alcance).
+- 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar
 
 - 02 → 03/06/07: las posiciones son geográficas reales y hay 29 pares de ciudades a menos de 29 unidades (Nueva York–Washington 9.7, Londres–París 10.1, Osaka–Tokio 12). A 1x se solapan y a 4x pueden no llegar a 44 px. Si los criterios de 03/07 fallan por esto, se pueden estilizar las posiciones en mapa.js (el ticket 02 lo permite) sin romper sus tests. También queda un tercio del alto del lienzo sin ciudades (y entre 84 y 346 de 500).
 - 03 → 06/07: el desarrollador desplazó 32 ciudades (máx. 13 unidades) y ya no se solapan a 375 px, pero a 4x los centros quedan a ~37 px: el 06/07 necesitará un área táctil mayor que el marcador para llegar a 44 px.
+- 04 → 06/07: medido a 375x812, el área de toque (.hit) es de 11 px, hay 40 pares de ciudades que se solapan y la distancia mínima entre centros es 9,1 px; en el solape gana la ciudad dibujada después. A 1x las marcas de descarte y aspa son apenas distinguibles a simple vista. `ACT.draw` tarda 1–3 ms. `render()` regenera el SVG con innerHTML, así que el estado de zoom del 06 debe vivir fuera del DOM.

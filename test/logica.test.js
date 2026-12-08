@@ -146,6 +146,33 @@ test('probEpidemic: 0 si la epidemia salió y no se cruza; 1 si quedan <=k con e
   assert.equal(L.probEpidemic(r, 1), 1 - 9/10);
 });
 
+test('cityState: en fresh() todas las ciudades están en el montón superior', () => {
+  const S = L.fresh();
+  for (let i = 0; i < 48; i++) assert.equal(L.cityState(S.inf, i), 'top');
+});
+
+test('cityState: robada pasa a discard y eliminada a removed', () => {
+  const S = L.drawInfection(L.fresh(), 0);
+  assert.equal(L.cityState(S.inf, 0), 'discard');
+  assert.equal(L.cityState(S.inf, 1), 'top');
+  const T = L.removeFromGame(S, 0);
+  assert.equal(L.cityState(T.inf, 0), 'removed');
+});
+
+test('cityState: tras 3 robos y una epidemia, las ciudades del estrato inferior son deck', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  for (const i of [0, 1, 2, 47]) assert.equal(L.cityState(S.inf, i), 'top');
+  for (let i = 3; i < 47; i++) assert.equal(L.cityState(S.inf, i), 'deck');
+});
+
+test('cityState: una ciudad desconocida o un evento no tiene estado (null)', () => {
+  const S = L.fresh();
+  assert.equal(L.cityState(S.inf, 48), null);
+  assert.equal(L.cityState(S.inf, -1), null);
+});
+
 test('invariante: secuencia de robos, eliminaciones y epidemias', () => {
   let S = L.fresh();
   const pasos = [

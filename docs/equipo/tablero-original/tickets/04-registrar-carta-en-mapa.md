@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 03 (Pestaña Tablero con el mapa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -17,15 +17,15 @@
 
 ## Criterios de aceptación
 
-- [ ] `node --test` cubre la consulta de estado: en `fresh()` todas las ciudades son `top`; tras robar el ID 0 es `discard`; tras eliminarlo es `removed`; tras robar 3 cartas y una epidemia, una ciudad que no estaba en el descarte es `deck`.
-- [ ] A 375x812, con `S=fresh();H=[];save();render()`: tocar Atlanta en el mapa la registra sin confirmación, aparece el aviso «Atlanta al descarte» con botón «Deshacer», Atlanta queda marcada como descarte en el mapa y aparece en la tira de descarte. `H.length` vale 1.
-- [ ] Pulsar «Deshacer» en ese aviso devuelve Atlanta al estado de mazo en el mapa y `H.length` vale 0.
-- [ ] Desde estado limpio, todas las ciudades muestran el anillo de nivel bajo (2/48 ≈ 4 %).
-- [ ] Desde estado limpio, tocar 3 ciudades y lanzar Epidemia eligiendo una del fondo: el mapa muestra exactamente 4 ciudades con anillo de nivel medio (50 %) y las otras 44 como nulas, sin recargar.
-- [ ] A continuación, tocar 2 de esas 4 ciudades: las 2 restantes muestran el anillo de nivel alto (100 %).
-- [ ] Tocar en ese momento una de las 44 ciudades nulas abre una confirmación con el texto «… no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?»; al cancelar no cambia nada y `H.length` no varía; al aceptar se registra.
-- [ ] Tocar una ciudad en el descarte muestra el aviso «<Ciudad> ya está en el descarte» y `H.length` no varía.
-- [ ] Eliminar una carta desde la tira de descarte (confirmando) y tocar esa ciudad en el mapa: muestra «<Ciudad> está eliminada del juego», `H.length` no varía, y su marca en el mapa es distinta de la de descarte.
-- [ ] En partida recién empezada, tras tocar 1 ciudad el aviso dice «Infección inicial · carta 2 de 9» y «coloca 3 cubos»; tras tocar 6, «carta 7 de 9» y «coloca 1 cubo».
-- [ ] Recargar la página tras registrar cartas: el mapa muestra los mismos estados.
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] `node --test` cubre la consulta de estado: en `fresh()` todas las ciudades son `top`; tras robar el ID 0 es `discard`; tras eliminarlo es `removed`; tras robar 3 cartas y una epidemia, una ciudad que no estaba en el descarte es `deck`.
+- [x] A 375x812, con `S=fresh();H=[];save();render()`: tocar Atlanta en el mapa la registra sin confirmación, aparece el aviso «Atlanta al descarte» con botón «Deshacer», Atlanta queda marcada como descarte en el mapa y aparece en la tira de descarte. `H.length` vale 1.
+- [x] Pulsar «Deshacer» en ese aviso devuelve Atlanta al estado de mazo en el mapa y `H.length` vale 0.
+- [x] Desde estado limpio, todas las ciudades muestran el anillo de nivel bajo (2/48 ≈ 4 %).
+- [x] Desde estado limpio, tocar 3 ciudades y lanzar Epidemia eligiendo una del fondo: el mapa muestra exactamente 4 ciudades con anillo de nivel medio (50 %) y las otras 44 como nulas, sin recargar.
+- [x] A continuación, tocar 2 de esas 4 ciudades: las 2 restantes muestran el anillo de nivel alto (100 %).
+- [x] Tocar en ese momento una de las 44 ciudades nulas abre una confirmación con el texto «… no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?»; al cancelar no cambia nada y `H.length` no varía; al aceptar se registra.
+- [x] Tocar una ciudad en el descarte muestra el aviso «<Ciudad> ya está en el descarte» y `H.length` no varía.
+- [x] Eliminar una carta desde la tira de descarte (confirmando) y tocar esa ciudad en el mapa: muestra «<Ciudad> está eliminada del juego», `H.length` no varía, y su marca en el mapa es distinta de la de descarte.
+- [x] En partida recién empezada, tras tocar 1 ciudad el aviso dice «Infección inicial · carta 2 de 9» y «coloca 3 cubos»; tras tocar 6, «carta 7 de 9» y «coloca 1 cubo».
+- [x] Recargar la página tras registrar cartas: el mapa muestra los mismos estados.
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.

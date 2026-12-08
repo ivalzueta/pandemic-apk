@@ -41,6 +41,16 @@ function nextProb(inf){
   return p;
 }
 
+/* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
+   pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
+function cityState(inf, id){
+  if (inf.removed.includes(id)) return 'removed';
+  if (inf.discard.includes(id)) return 'discard';
+  const gi = inf.groups.findIndex(g=>g.includes(id));
+  if (gi<0) return null;
+  return gi===inf.groups.length-1 ? 'top' : 'deck';
+}
+
 function drawInfection(state, id){
   const S = clone(state), gs = S.inf.groups, gi = gs.findIndex(g=>g.includes(id));
   if (gi<0) return S;
@@ -111,7 +121,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, drawInfection,
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 
