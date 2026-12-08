@@ -4,7 +4,7 @@
 
 **Bloqueado por:** Ninguno (puede empezar ya).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -19,15 +19,15 @@
 
 ## Criterios de aceptación
 
-- [ ] A 375x812, desde `S=fresh();H=[];save();render()`, Jugadores con 4 jugadores, 5 epidemias y eventos → «Preparar mazo y empezar»: se ven 5 montones `[data-pile]`, cada uno con «10» cartas en grande (número de al menos 24 px de alto de letra) y epidemia `oculta`; el primero es `data-estado="actual"` y se distingue visualmente de los otros 4 (`pendiente`).
-- [ ] Se ve la línea de probabilidad con «Epidemia en este turno» y «20%», y el total «50 cartas».
-- [ ] No hay cuadrícula: `document.querySelectorAll('#app .tile').length` devuelve 0, no aparece el texto «toca para registrar» y `ACT.pcard` es `undefined`.
-- [ ] El botón «Robar» mide al menos 44x44 px.
-- [ ] Pulsar «Robar» una vez: no se abre ninguna hoja (`#modal` sin la clase `show`), el montón actual pasa a «9», el total a «49», la línea a «22%» (1 − 7/9) y `H.length` sube en 1. Pulsar Deshacer: vuelve a «10», «50 cartas» y «20%».
-- [ ] Pulsar «Robar» 3 veces y lanzar Epidemia desde el dock eligiendo la carta del fondo: el montón actual muestra la epidemia como `salida` (icono y texto o `aria-label`), le quedan 6 cartas y la línea muestra «0%». El Tablero refleja la epidemia (tasa a 1 epidemia y nuevo montón superior en la lista de infección). Deshacer devuelve el montón a `oculta` con 7 cartas.
-- [ ] Robar hasta terminar el primer montón: ese montón pasa a `data-estado="hecho"` con aspecto distinto (atenuado o tachado) y el siguiente es `actual`.
-- [ ] Mazo agotado (en consola: `S.pl.piles.forEach(p=>{p.n=p.size;p.e=true});save();render()`): se ve «Mazo agotado» con su explicación, el total «0 cartas», y «Robar» y «Epidemia» están desactivados; no hay errores en consola.
-- [ ] Cargar la partida B del ticket 03 y recargar: en Jugadores el primer montón muestra 6 cartas con la epidemia `salida` y `JSON.stringify(S.pl.drawn)==='[7,12,49]'` (no se pierden las cartas apuntadas).
-- [ ] La preparación (antes de empezar) sigue igual, con la mano inicial opcional en fichas.
-- [ ] `sw.js` tiene `CACHE` una versión por encima del valor previo al ticket y `FILES` sin cambios.
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] A 375x812, desde `S=fresh();H=[];save();render()`, Jugadores con 4 jugadores, 5 epidemias y eventos → «Preparar mazo y empezar»: se ven 5 montones `[data-pile]`, cada uno con «10» cartas en grande (número de al menos 24 px de alto de letra) y epidemia `oculta`; el primero es `data-estado="actual"` y se distingue visualmente de los otros 4 (`pendiente`).
+- [x] Se ve la línea de probabilidad con «Epidemia en este turno» y «20%», y el total «50 cartas».
+- [x] No hay cuadrícula: `document.querySelectorAll('#app .tile').length` devuelve 0, no aparece el texto «toca para registrar» y `ACT.pcard` es `undefined`.
+- [x] El botón «Robar» mide al menos 44x44 px.
+- [x] Pulsar «Robar» una vez: no se abre ninguna hoja (`#modal` sin la clase `show`), el montón actual pasa a «9», el total a «49», la línea a «22%» (1 − 7/9) y `H.length` sube en 1. Pulsar Deshacer: vuelve a «10», «50 cartas» y «20%».
+- [x] Pulsar «Robar» 3 veces y lanzar Epidemia desde el dock eligiendo la carta del fondo: el montón actual muestra la epidemia como `salida` (icono y texto o `aria-label`), le quedan 6 cartas y la línea muestra «0%». El Tablero refleja la epidemia (tasa a 1 epidemia y nuevo montón superior en la lista de infección). Deshacer devuelve el montón a `oculta` con 7 cartas.
+- [x] Robar hasta terminar el primer montón: ese montón pasa a `data-estado="hecho"` con aspecto distinto (atenuado o tachado) y el siguiente es `actual`.
+- [x] Mazo agotado (en consola: `S.pl.piles.forEach(p=>{p.n=p.size;p.e=true});save();render()`): se ve «Mazo agotado» con su explicación, el total «0 cartas», y «Robar» y «Epidemia» están desactivados; no hay errores en consola.
+- [x] Cargar la partida B del ticket 03 y recargar: en Jugadores el primer montón muestra 6 cartas con la epidemia `salida` y `JSON.stringify(S.pl.drawn)==='[7,12,49]'` (no se pierden las cartas apuntadas).
+- [x] La preparación (antes de empezar) sigue igual, con la mano inicial opcional en fichas.
+- [x] `sw.js` tiene `CACHE` una versión por encima del valor previo al ticket y `FILES` sin cambios.
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
