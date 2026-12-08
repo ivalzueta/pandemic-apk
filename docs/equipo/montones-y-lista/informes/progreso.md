@@ -1,6 +1,6 @@
 # Progreso: montones-y-lista
 
-- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 02 en curso.
+- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 03 en curso.
 - Rama: feat/montones-y-lista, creada desde feat/tablero-original (f4b36f4).
 - Simplificador: «Sí, en todos los tickets» (respuesta del usuario en el ticket 01).
 - Modelo y esfuerzo: los decide el jefe de proyecto por encargo.
@@ -8,8 +8,8 @@
 | Ticket | Estado | Notas |
 |---|---|---|
 | 01 Lista de infección | hecho | simplificador sin cambios; revisor APROBADO; verificador PASA |
-| 02 Registrar desde la lista | en curso | |
-| 03 Modo de juego | pendiente | |
+| 02 Registrar desde la lista | hecho | 1 vuelta de corrección (ancla del scroll por índice `data-g`, no por nombre); revisor APROBADO; verificador PASA |
+| 03 Modo de juego | en curso | |
 | 04 Montones en grande | pendiente | |
 | 05 Cartas que quedan | pendiente | |
 | 06 Robar eligiendo carta | pendiente | |
@@ -22,7 +22,12 @@
 - 01 (revisor): `viewBoard` llama a `resumenEstratos` y a `listaInfeccion` y las empareja por índice (`resumen[j]`); hay dos `resumenEstratos` y dos `nextProb` por render. Mejor que `listaInfeccion` devuelva también `cartas` y `porColor` y quitar el emparejamiento. `listaInfeccion` depende del orden interno de `resumenEstratos` (`groups[length-1-j]`). `m` y `e` nombran el mismo montón. CONTEXTO dice «va por `pandemic-v13`» (lo actualiza el jefe de proyecto al cierre).
 - 01 (verificador): a 375x812 la página mide 2313 px de alto con la lista completa; ningún nombre se corta (el nombre tiene 99 px). La plantilla de `viewBoard` es larga (simplificador: extraer `filaCarta` y `seccionMonton` si crece).
 
+- 01 (verificador, mediciones): render con 48 filas 2,7 ms y `ACT.draw` 3 ms a 375x812. Nombre al 0% con contraste ~4,7:1 (bien) y el «0%» ~2,7:1 (bajo, intencional para «nula»).
+- 02 (revisor y verificador): tras pulsar Intro en una fila el foco cae a `body` (se pierde la tabulación); la fila no anuncia el color (`aria-label`). Con la página en el scroll máximo, un toque que acorta el documento no se puede compensar (el montón se mueve hasta ~144 px; inevitable con `scrollBy`). `ancla.a` no se usa; la línea del selector de ancla es densa. Toque pendiente del mapa que vacía el superior en la misma ventana: sin compensación (sin salto erróneo).
+
 ## Riesgos
+
+- Para el ticket 07: a 812x375 las columnas miden 138,5 px y el nombre 80 px; «Johannesburgo» se parte a mitad de palabra (última letra en otra línea, por `overflow-wrap:anywhere`) y «San Petersburgo» en dos líneas. No se recorta (fila de 44 px), pero se ve mal.
 
 - Entre 04 y 06, en Apuntando, Robar avanza sin pedir carta (estado intermedio aceptado).
 - `normalize` pasa a tocar `pl`: proteger el caso de `pl` ausente.

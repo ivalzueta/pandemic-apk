@@ -153,7 +153,7 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .stratum.top .cols span{background:#0d2c3e}
 .stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-top:10px}
-.fila{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 13px/1.05 var(--f-disp);letter-spacing:.01em}
+.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 13px/1.05 var(--f-disp);letter-spacing:.01em}
 .stratum.top .fila{background:#0d2c3e}
 .fila svg{width:16px;height:16px;flex:none;color:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -608,10 +608,10 @@ function viewBoard(){
   h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
   const resumen = Logica.resumenEstratos(I);
-  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}">
+  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${gs.length-1-j}">
       <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
       <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
-      <div class="lista">${m.cartas.map(c=>`<div class="fila" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></div>`).join('')}</div></section>`; }).join('');
+      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
   return h + `</div>`;
 }
 
@@ -807,9 +807,25 @@ document.addEventListener('click', e=>{
   // En el mapa, los toques con puntero los resuelve el gestor de gestos (toque, doble toque,
   // arrastre, pellizco); aquí solo llegan los clics sin puntero (teclado, lector de pantalla).
   if (e.detail && el.closest('.map svg')) return;
+  // Desde la lista, render() reescribe #app y lo de encima puede cambiar de alto (aviso inicial,
+  // tira de descarte): se ancla un montón y se compensa el desplazamiento. Se mide antes de
+  // flushPending(), que también puede repintar. El montón se identifica por su índice en groups
+  // contado desde el fondo (data-g), no por el nombre, que se repite y cambia al vaciarse grupos.
+  const m = el.closest('.lista')?.closest('[data-g]');
+  let ancla = null;
+  if (m){
+    const g = +m.dataset.g, q = x => document.querySelector(`[data-g="${x}"]`);
+    const sel = m.querySelectorAll('.fila').length>1 ? [g,g] : q(g-1) ? [g-1,g-1] : q(g+1) ? [g+1,g] : null;
+    const a = sel ? q(sel[0]) : document.querySelector('.deck');
+    ancla = { a, g:sel?sel[1]:null, top:a.getBoundingClientRect().top };
+  }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
+  if (ancla){
+    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g}"]`) : document.querySelector('.deck');
+    if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
+  }
 });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
