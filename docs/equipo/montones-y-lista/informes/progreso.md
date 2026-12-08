@@ -1,6 +1,6 @@
 # Progreso: montones-y-lista
 
-- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 06 en curso.
+- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Ticket 07 en curso.
 - Rama: feat/montones-y-lista, creada desde feat/tablero-original (f4b36f4).
 - Simplificador: «Sí, en todos los tickets» (respuesta del usuario en el ticket 01).
 - Modelo y esfuerzo: los decide el jefe de proyecto por encargo.
@@ -12,8 +12,8 @@
 | 03 Modo de juego | hecho | simplificador sin cambios; revisor APROBADO; verificador PASA |
 | 04 Montones en grande | hecho | simplificador quitó `.tile.seen`; revisor APROBADO; verificador PASA |
 | 05 Cartas que quedan | hecho | simplificador unificó helpers; revisor APROBADO; verificador PASA |
-| 06 Robar eligiendo carta | en curso | |
-| 07 Diseño adaptable | pendiente | |
+| 06 Robar eligiendo carta | hecho | simplificador renombró variable; revisor APROBADO; verificador PASA |
+| 07 Diseño adaptable | en curso | |
 | 08 Cierre | pendiente | |
 | 09 Prueba en tablet | pendiente | |
 
@@ -27,6 +27,7 @@
 - 03 (revisor): dos `MODOS` con forma distinta (ids en logica.js, objetos en index.html); la etiqueta usa `MODOS.find(...).n` y rompería el render con un modo inválido en memoria (mejor `resolveModo`); el `.seg.modo` no tiene `role="group"`. Deshacer justo después de cambiar el modo devuelve el modo anterior (igual que jugadores y epidemias; esperado).
 - 04 (revisor y verificador): la leyenda «epidemia ya salió / aún oculta» repite lo que ya dice cada montón; `aria-label` dice «1 cartas» en singular; `.gauge .tot` y `.gauge .gf` duplican regla; con mazo agotado el total sale «0 CARTAS» en mayúsculas (hereda de `.gh`); con 6 epidemias a 375 «MONTÓN n» se parte en dos líneas (sin recorte).
 - 05 (revisor y verificador): `cartasPendientes` lanza si `dealt`/`drawn` son número u objeto (igual que el código previo; `normalize` no los sanea); la lista de solo lectura usa `<button disabled>` (el lector la anuncia como botones no disponibles; las cabeceras `.sect` no etiquetan su `section`); falta un test que fije el orden de eventos del catálogo [48..52]; las fichas de solo lectura apenas se distinguen de botones activos (sin atenuación); la lista alarga la página a 375x812 hasta 2243 px.
+- 06 (revisor y verificador): un doble toque rápido en una carta de la hoja apunta solo una, pero el segundo toque cae en Robar y **reabre la hoja**; el «+» (`::after`) probablemente entra en el nombre accesible (no comprobado con lector); `openModal` no mueve el foco ni pone `aria-labelledby` (todas las hojas, preexistente); `ACT.elegir` no valida id ni modo (solo alcanzable por consola); con mazo agotado `elegir` sale en silencio (inalcanzable); la tecla atrás de Android sale de la app con una hoja abierta (preexistente); `o.a`/`o.dato`/`o.lista` podrían ser un solo parámetro; `#sheet` conserva el contenido viejo oculto.
 
 ## Riesgos
 

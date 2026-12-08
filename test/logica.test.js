@@ -504,3 +504,14 @@ test('pendientes: no muta la entrada', () => {
   L.cartasPendientes(pl);
   assert.equal(J(pl), antes);
 });
+
+test('robar eligiendo carta: baja el montón, saca la carta de pendientes y no muta el original', () => {
+  const S0 = L.startPlayerDeck(L.fresh());
+  const antes = J(S0);
+  const S1 = L.drawPlayer(S0, 12);
+  assert.equal(J(S0), antes);
+  assert.equal(S1.pl.piles[0].n, S0.pl.piles[0].n + 1);
+  const ids = L.cartasPendientes(S1.pl).colores.flatMap(g => g.ids);
+  assert.ok(!ids.includes(12));
+  assert.equal(ids.length, L.cartasPendientes(S0.pl).colores.flatMap(g => g.ids).length - 1);
+});

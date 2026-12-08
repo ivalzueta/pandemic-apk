@@ -186,6 +186,9 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 /* ---- Jugadores ---- */
 .pend .ev{margin-top:18px;padding-top:6px;border-top:1px dashed var(--line)}
 .pend .tile:disabled{color:var(--tx)}
+.pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
+.pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
+#sheet .pend .sect:first-child{margin-top:8px}
 .gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
 .gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
@@ -641,14 +644,15 @@ function cardGrid(){
 
 const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
-   o.a: acción de cada carta (sin ella, solo lectura). Reutilizable (ticket 06). */
+   o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
+   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»). Lo reutiliza la hoja del ticket 06. */
 function listaPendientes(pl, o={}){
   const P = Logica.cartasPendientes(pl);
   const grupos = P.colores.map(g=>({ k:g.col, ...g }));
   if (P.eventos) grupos.push({ k:'E', ...P.eventos });
-  return `<div class="pend" data-lista="pendientes">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
+  return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
       <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
-      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
+      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
 }
 
 function viewPl(){
@@ -751,6 +755,14 @@ function askEpidemic(){
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
+function askPlayerCard(){
+  const P = Logica.cartasPendientes(S.pl);
+  const hay = P.colores.some(g=>g.quedan) || (P.eventos && P.eventos.quedan);
+  openModal(`<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
+    + (hay ? listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir'}) : '<p class="mut">No quedan cartas por apuntar.</p>')
+    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`);
+}
+
 /* ---------- Acciones ---------- */
 const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
@@ -811,7 +823,19 @@ const ACT = {
         <button class="btn ghost" data-a="close">Cerrar</button>`);
     }
   },
-  pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>{ S = Logica.drawPlayer(S, null); }); },
+  pdraw:()=>{
+    if (curPile()<0) return;
+    haptic(10);
+    if (S.pl.modo==='apuntando'){ askPlayerCard(); return; }
+    commit(()=>{ S = Logica.drawPlayer(S, null); });
+  },
+  elegir:(id)=>{
+    if (id==null || !S.pl.piles || curPile()<0) return;
+    if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)){ closeModal(); toast(`${CITIES[id].name} ya había salido`); return; }
+    closeModal(); haptic(12);
+    commit(()=>{ S = Logica.drawPlayer(S, id); });
+    toast(`${CITIES[id].name} robada`, true);
+  },
   modo:(id,v)=>{ if (!Logica.MODOS.includes(v) || S.pl.piles) return; S.pl.modo = v; save(); render(); },
   set:(id,v,el)=>{ S.pl[el.dataset.k] = +v; save(); render(); },
   toggleEv:()=>{ S.pl.events = !S.pl.events; if (!S.pl.events) S.pl.dealt = S.pl.dealt.filter(i=>!CITIES[i].ev); save(); render(); },
