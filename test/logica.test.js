@@ -362,7 +362,7 @@ test('listaInfeccion: fresh() es un solo montón «Mazo completo» con 48 cartas
   assert.equal(r.length, 1);
   assert.equal(r[0].nombre, 'Mazo completo');
   assert.equal(r[0].superior, true);
-  assert.deepEqual(r[0].cartas.map(c => c.id), Array.from({ length: 48 }, (_, i) => i));
+  assert.deepEqual(r[0].cartas.map(c => c.id).sort((a, b) => a - b), Array.from({ length: 48 }, (_, i) => i));
   assert.ok(r[0].cartas.every(c => c.p === 2/48));
   assert.deepEqual(r[0].cartas[0], { id: 0, col: 'B', p: 2/48 });
 });
@@ -391,7 +391,7 @@ test('listaInfeccion: sin descarte ni eliminadas, cada carta una vez y suma igua
   for (const x of [...S.inf.discard, ...S.inf.removed]) assert.ok(!ids.includes(x));
 });
 
-test('listaInfeccion: p coincide con nextProb (0 si no está) y los IDs de cada montón crecen', () => {
+test('listaInfeccion: p coincide con nextProb (0 si no está) y cada montón va ordenado por color y nombre', () => {
   let S = conEpidemia();
   for (const i of [5, 6]) S = L.drawInfection(S, i);
   S = L.epidemic(S, S.inf.groups[0][0]);
@@ -399,7 +399,7 @@ test('listaInfeccion: p coincide con nextProb (0 si no está) y los IDs de cada 
   for (const m of L.listaInfeccion(S.inf)){
     for (const c of m.cartas) assert.equal(c.p, P[c.id] || 0);
     const ids = m.cartas.map(c => c.id);
-    assert.deepEqual(ids, [...ids].sort((a, b) => a - b));
+    assert.deepEqual(ids, [...ids].sort(L.ordenVista));
   }
 });
 
@@ -514,4 +514,16 @@ test('robar eligiendo carta: baja el montón, saca la carta de pendientes y no m
   const ids = L.cartasPendientes(S1.pl).colores.flatMap(g => g.ids);
   assert.ok(!ids.includes(12));
   assert.equal(ids.length, L.cartasPendientes(S0.pl).colores.flatMap(g => g.ids).length - 1);
+});
+
+test('ids de carta fijos: Madrás conserva el id 28 y el resto no se mueve', () => {
+  const esperado = ["Atlanta","Chicago","Essen","Londres","Madrid","Milán","Montreal","Nueva York","París","San Francisco","San Petersburgo","Washington","Bogotá","Buenos Aires","Jartum","Johannesburgo","Kinsasa","Lagos","Lima","Los Ángeles","México","Miami","Santiago","São Paulo","Argel","Bagdad","Bombay","Calcuta","Madrás","Delhi","El Cairo","Estambul","Karachi","Moscú","Riad","Teherán","Bangkok","Ho Chi Minh","Hong Kong","Manila","Osaka","Pekín","Seúl","Shanghái","Sídney","Taipéi","Tokio","Yakarta","Puente aéreo","Población resiliente","Subsidio del gobierno","Noche tranquila","Predicción"];
+  assert.deepEqual(L.CITIES.map(c=>c.name), esperado);
+  assert.equal(L.CITIES[28].name, 'Madrás');
+});
+test('presentación: Madrás va después de Karachi en la lista de infección', () => {
+  const lista = L.listaInfeccion(L.fresh().inf);
+  const k = lista[0].cartas.filter(c=>c.col==='K').map(c=>L.CITIES[c.id].name);
+  assert.ok(k.indexOf('Madrás') > k.indexOf('Karachi'));
+  assert.deepEqual(k, [...k].sort((a,b)=>a.localeCompare(b,'es')));
 });

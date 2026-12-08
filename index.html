@@ -630,7 +630,7 @@ function cardGrid(){
   let h = '';
   for (const k of ['B','Y','K','R','E']){
     if (k==='E' && !pl.events) continue;
-    const list = CITIES.filter(c=>c.col===k);
+    const list = CITIES.filter(c=>c.col===k).sort((a,b)=>Logica.ordenVista(a.id,b.id));
     const left = list.filter(c=>!seen.has(c.id)).length;
     h += `<div class="sect"><i class="cube" style="--c:var(--${k})"></i>${COLORS[k].n}<span>${left} sin salir</span></div>
       <div class="tiles">${list.map(c=>tile(c.id,{cls:seen.has(c.id)?'sel':'',a:'deal'})).join('')}</div>`;
@@ -747,7 +747,7 @@ function askEpidemic(){
       <li><span><b>Intensifica:</b> baraja el descarte y colócalo encima del mazo.</span></li>
     </ol>
     <div class="big-ask">¿Qué ciudad era la carta del fondo?</div>
-    ${bottom.length ? `<div class="tiles">${[...bottom].sort((a,b)=>a-b).map(id=>tile(id,{a:'epiPick'})).join('')}</div>` : '<p class="mut">No quedan cartas en el mazo.</p>'}
+    ${bottom.length ? `<div class="tiles">${[...bottom].sort(Logica.ordenVista).map(id=>tile(id,{a:'epiPick'})).join('')}</div>` : '<p class="mut">No quedan cartas en el mazo.</p>'}
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
