@@ -349,3 +349,71 @@ test('curas: normalize conserva las existentes y sanea las inválidas', () => {
   const s = L.fresh(); s.board.cures = { B:'cured', K:'eradicated', R:'raro' };
   assert.deepEqual(curas(L.normalize(s)), { B:'cured', Y:'none', K:'eradicated', R:'none' });
 });
+
+/* ---------- listaInfeccion ---------- */
+function conEpidemia(){
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  return L.epidemic(S, 47);
+}
+
+test('listaInfeccion: fresh() es un solo montón «Mazo completo» con 48 cartas, IDs 0..47 y p = 2/48', () => {
+  const r = L.listaInfeccion(L.fresh().inf);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].nombre, 'Mazo completo');
+  assert.equal(r[0].superior, true);
+  assert.deepEqual(r[0].cartas.map(c => c.id), Array.from({ length: 48 }, (_, i) => i));
+  assert.ok(r[0].cartas.every(c => c.p === 2/48));
+  assert.deepEqual(r[0].cartas[0], { id: 0, col: 'B', p: 2/48 });
+});
+
+test('listaInfeccion: tras 3 robos y una epidemia, «Montón superior» (4, p = 0.5) y «Fondo» (44, p = 0)', () => {
+  const r = L.listaInfeccion(conEpidemia().inf);
+  assert.deepEqual(r.map(m => [m.nombre, m.cartas.length, m.superior]), [['Montón superior', 4, true], ['Fondo', 44, false]]);
+  assert.ok(r[0].cartas.every(c => c.p === 0.5));
+  assert.ok(r[1].cartas.every(c => c.p === 0));
+});
+
+test('listaInfeccion: tras robar 2 de las 4 del montón superior, las 2 restantes tienen p = 1', () => {
+  let S = conEpidemia();
+  S = L.drawInfection(S, 0); S = L.drawInfection(S, 1);
+  const r = L.listaInfeccion(S.inf);
+  assert.equal(r[0].cartas.length, 2);
+  assert.ok(r[0].cartas.every(c => c.p === 1));
+});
+
+test('listaInfeccion: sin descarte ni eliminadas, cada carta una vez y suma igual al mazo', () => {
+  let S = conEpidemia();
+  S = L.drawInfection(S, 3); S = L.drawInfection(S, 4); S = L.removeFromGame(S, 4);
+  const r = L.listaInfeccion(S.inf), ids = r.flatMap(m => m.cartas.map(c => c.id));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids.length, S.inf.groups.flat().length);
+  for (const x of [...S.inf.discard, ...S.inf.removed]) assert.ok(!ids.includes(x));
+});
+
+test('listaInfeccion: p coincide con nextProb (0 si no está) y los IDs de cada montón crecen', () => {
+  let S = conEpidemia();
+  for (const i of [5, 6]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  const P = L.nextProb(S.inf);
+  for (const m of L.listaInfeccion(S.inf)){
+    for (const c of m.cartas) assert.equal(c.p, P[c.id] || 0);
+    const ids = m.cartas.map(c => c.id);
+    assert.deepEqual(ids, [...ids].sort((a, b) => a - b));
+  }
+});
+
+test('listaInfeccion: mismos nombres y orden que resumenEstratos', () => {
+  let S = conEpidemia();
+  for (const i of [5, 6]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  assert.deepEqual(L.listaInfeccion(S.inf).map(m => [m.nombre, m.cartas.length, m.superior]),
+    L.resumenEstratos(S.inf).map(e => [e.nombre, e.cartas, e.superior]));
+});
+
+test('listaInfeccion: con el mazo vacío devuelve [] y no muta la entrada', () => {
+  assert.deepEqual(L.listaInfeccion({ groups: [], discard: [], removed: [], epi: 0 }), []);
+  const inf = conEpidemia().inf, antes = J(inf);
+  L.listaInfeccion(inf);
+  assert.equal(J(inf), antes);
+});

@@ -152,6 +152,17 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
 .stratum.top .cols span{background:#0d2c3e}
 .stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-top:10px}
+.fila{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 13px/1.05 var(--f-disp);letter-spacing:.01em}
+.stratum.top .fila{background:#0d2c3e}
+.fila svg{width:16px;height:16px;flex:none;color:var(--c)}
+.fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.fila .pp{font:700 12px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
+.fila[data-level=mid] .pp{color:var(--amber)}
+.fila[data-level=hi] .pp{color:var(--alarm)}
+.fila[data-level=hi]{border-color:var(--alarm)}
+.fila[data-level=mid]{border-color:var(--amber)}
+.fila[data-level=none]{opacity:.5;background:var(--s1);border-style:dashed}
 .stratum.pop{animation:layerIn .6s var(--ease) both}
 .deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
 @keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
@@ -594,11 +605,13 @@ function viewBoard(){
   h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
     <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
 
-  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck">`;
+  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
-  h += Logica.resumenEstratos(I).map(e=>`<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}">
+  const resumen = Logica.resumenEstratos(I);
+  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}">
       <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
-      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div></section>`).join('');
+      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
+      <div class="lista">${m.cartas.map(c=>`<div class="fila" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></div>`).join('')}</div></section>`; }).join('');
   return h + `</div>`;
 }
 

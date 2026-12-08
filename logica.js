@@ -99,6 +99,18 @@ function resumenEstratos(inf){
   return out;
 }
 
+/* Lista de infección: por montón (superior primero, mismos nombres y orden que resumenEstratos),
+   sus cartas ordenadas por ID (color y nombre) con su probabilidad de salir en el próximo robo
+   (la de nextProb; 0 si no sale). Solo las cartas del mazo. No muta la entrada. */
+function listaInfeccion(inf){
+  const P = nextProb(inf);
+  return resumenEstratos(inf).map((e, j) => {
+    const g = inf.groups[inf.groups.length-1-j];
+    return { nombre: e.nombre, superior: e.superior,
+      cartas: [...g].sort((a,b)=>a-b).map(id => ({ id, col: CITIES[id].col, p: P[id] || 0 })) };
+  });
+}
+
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
    pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
 function cityState(inf, id){
@@ -179,7 +191,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 
