@@ -164,8 +164,30 @@ function dobleToque(v, p){
   return limitarEncuadre({ k, x: W / 2 - mx * k, y: H / 2 - my * k });
 }
 
+/* Legibilidad por zoom y área táctil. A partir de ZOOM_ETIQUETAS se ven nombre y porcentaje.
+   El área táctil de una ciudad tiene R_ANILLO unidades de radio y, con zoom, crece lo justo para
+   medir TACTIL_PX en pantalla (diámetro). Las áreas vecinas se solapan: manda el centro más cercano. */
+const ZOOM_ETIQUETAS = 2, R_ANILLO = 16, TACTIL_PX = 46;
+/* Radio del área táctil en unidades del mapa. pxPorUnidad: píxeles de pantalla por unidad a 1x. */
+function radioTactil(k, pxPorUnidad){
+  if (k < ZOOM_ETIQUETAS) return R_ANILLO;
+  return Math.max(R_ANILLO, TACTIL_PX / 2 / (pxPorUnidad * k));
+}
+/* Nombre de la ciudad cuyo centro está más cerca del punto `p` (unidades del contenedor, como
+   en `encuadre`), dentro de `radio` unidades del mapa; null si ninguna llega. */
+function ciudadMasCercana(v, p, radio, ciudades = CITIES){
+  const mx = (p.x - v.x) / v.k, my = (p.y - v.y) / v.k;
+  let mejor = null, dMin = radio;
+  for (const c of ciudades){
+    const d = Math.hypot(c.x - mx, c.y - my);
+    if (d <= dMin){ mejor = c.name; dMin = d; }
+  }
+  return mejor;
+}
+
 const api = { W, H, CITIES, LINKS, neighbors, segments,
-  ZOOM_MIN, ZOOM_MAX, ENCUADRE_INICIAL, limitarEncuadre, desplazar, pellizcar, dobleToque };
+  ZOOM_MIN, ZOOM_MAX, ENCUADRE_INICIAL, limitarEncuadre, desplazar, pellizcar, dobleToque,
+  ZOOM_ETIQUETAS, R_ANILLO, TACTIL_PX, radioTactil, ciudadMasCercana };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Mapa = api;

@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 06 (Zoom y desplazamiento del mapa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -15,12 +15,12 @@
 
 ## Criterios de aceptación
 
-- [ ] A 375x812 y zoom 1x: ninguna ciudad muestra nombre ni porcentaje (no hay texto visible dentro del mapa).
-- [ ] A zoom 2x o más: cada ciudad visible en el encuadre muestra su nombre en español tal como en el catálogo (por ejemplo «Ho Chi Minh», «São Paulo», «Sídney») y, si está en el mazo, su porcentaje.
-- [ ] Desde estado limpio, a 2x, Madrid muestra «4%»; tras registrar 3 ciudades y una epidemia, cada una de las 4 ciudades del montón superior, desplazando el mapa hasta ella, muestra «50%» y una ciudad del fondo no muestra porcentaje o muestra «0%».
-- [ ] Al volver a 1x (doble toque a 4x o botón «Ver todo») las etiquetas desaparecen.
-- [ ] A 2x, en consola, para cada elemento `[data-city]` visible el área táctil mide al menos 44 px de ancho y de alto en pantalla: `[...document.querySelectorAll('[data-city]')].map(e=>e.getBoundingClientRect()).every(r=>r.width>=44&&r.height>=44)` devuelve `true`. El elemento `[data-city]` incluye el área táctil (es el que recibe el toque).
-- [ ] A 4x sobre Europa, tocar París registra París y no Londres ni Essen; tocar Essen registra Essen.
-- [ ] A 4x sobre el sudeste asiático, tocar Hong Kong registra Hong Kong y no Taipéi ni Manila.
-- [ ] Las etiquetas no tapan el símbolo de enfermedad ni el anillo de su propia ciudad.
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.
+- [x] A 375x812 y zoom 1x: ninguna ciudad muestra nombre ni porcentaje (no hay texto visible dentro del mapa).
+- [x] A zoom 2x o más: cada ciudad visible en el encuadre muestra su nombre en español tal como en el catálogo (por ejemplo «Ho Chi Minh», «São Paulo», «Sídney») y, si está en el mazo, su porcentaje.
+- [x] Desde estado limpio, a 2x, Madrid muestra «4%»; tras registrar 3 ciudades y una epidemia, cada una de las 4 ciudades del montón superior, desplazando el mapa hasta ella, muestra «50%» y una ciudad del fondo no muestra porcentaje o muestra «0%».
+- [x] Al volver a 1x (doble toque a 4x o botón «Ver todo») las etiquetas desaparecen.
+- [x] A 2x, en consola, para cada elemento `[data-city]` visible el área táctil mide al menos 44 px de ancho y de alto en pantalla: `[...document.querySelectorAll('[data-city]')].map(e=>e.getBoundingClientRect()).every(r=>r.width>=44&&r.height>=44)` devuelve `true`. El elemento `[data-city]` incluye el área táctil (es el que recibe el toque).
+- [x] A 4x sobre Europa, tocar París registra París y no Londres ni Essen; tocar Essen registra Essen.
+- [x] A 4x sobre el sudeste asiático, tocar Hong Kong registra Hong Kong y no Taipéi ni Manila.
+- [x] Las etiquetas no tapan el símbolo de enfermedad ni el anillo de su propia ciudad.
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.

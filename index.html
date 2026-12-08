@@ -71,7 +71,14 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .links{fill:none;stroke:#d6e8ec;stroke-opacity:.5;stroke-width:1;stroke-linecap:round}
 /* Ciudades: anillo = probabilidad (alta/media/baja/nula), forma = estado (descarte: atenuada con marca; eliminada: más atenuada con aspa) */
 .map .city{cursor:pointer}
-.map .hit{fill:transparent}
+.map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
+/* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
+.map .lbl{display:none;pointer-events:none}
+.map.zl .lbl{display:block}
+.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#0a2129;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
+.map .lbl .pc{font-weight:700;fill:var(--mut);transform:translateY(calc(13px*var(--u,1)))}
+.map .lv-hi .pc{fill:var(--alarm)}
+.map .lv-mid .pc{fill:var(--amber)}
 .map .ring{fill:none;vector-effect:non-scaling-stroke}
 .map .lv-hi .ring{stroke:var(--alarm);stroke-width:3px}
 .map .lv-mid .ring{stroke:var(--amber);stroke-width:2.25px}
@@ -358,11 +365,14 @@ function boardMap(P){
     let mark = '';
     if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
     else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
+    const q = P[c.id];
+    const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text>${c.name}</text>`
+      + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
     return `<g class="city st-${st} ${live?'lv-'+lv:''}" data-city="${c.id}" data-state="${st}" data-level="${live?lv:''}" data-a="draw" data-id="${c.id}" style="color:var(--${c.col})">`
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
       + `<circle class="hit" cx="${x}" cy="${y}" r="${RING}"/>`
       + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
-      + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}</g>`;
+      + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
   return `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
     <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${fitBtn()}</div>`;
@@ -379,19 +389,28 @@ const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
 const fitBtn = () => VIEW.k > 1 ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
 let vpFrame = 0;
+/* Pinta el encuadre en el DOM actual sin render(): transformación, «Ver todo», y lo que depende
+   del zoom: --u (unidades del mapa por píxel, contraescala de las etiquetas), --hs (escala del
+   área táctil para medir 44 px) y la clase zl (etiquetas visibles). */
+function paintView(){
+  const map = $('#app .map'); if (!map) return;
+  const svg = map.querySelector('svg'), k = VIEW.k;
+  const ppu = svg.clientWidth / Mapa.W || 1;   // píxeles por unidad del mapa a 1x
+  map.querySelector('.vp').setAttribute('transform', vpTransform());
+  map.style.setProperty('--u', (1/(ppu*k)).toFixed(4));
+  map.style.setProperty('--hs', (Mapa.radioTactil(k, ppu)/Mapa.R_ANILLO).toFixed(3));
+  map.classList.toggle('zl', k >= Mapa.ZOOM_ETIQUETAS);
+  const b = map.querySelector('.fit');
+  if (k > 1 && !b) map.insertAdjacentHTML('beforeend', fitBtn());
+  else if (k <= 1 && b) b.remove();
+}
 function applyView(){
   if (vpFrame) return;
-  vpFrame = requestAnimationFrame(()=>{
-    vpFrame = 0;
-    const map = $('#app .map'); if (!map) return;
-    map.querySelector('.vp').setAttribute('transform', vpTransform());
-    const b = map.querySelector('.fit');
-    if (VIEW.k > 1 && !b) map.insertAdjacentHTML('beforeend', fitBtn());
-    else if (VIEW.k <= 1 && b) b.remove();
-  });
+  vpFrame = requestAnimationFrame(()=>{ vpFrame = 0; paintView(); });
 }
 function setView(v){ VIEW = v; applyView(); }
 
+const ID_BY_NAME = Object.fromEntries(CITIES.map(c=>[c.name, c.id]));
 const G = { pts:new Map(), tap:false, x0:0, y0:0, city:null, pinch:null, last:null, pending:null, rect:null };
 /* Punto de pantalla -> unidades del contenedor del mapa (viewBox). */
 function toMapUnits(cx, cy){
@@ -428,8 +447,9 @@ $('#app').addEventListener('pointerdown', e=>{
     const p = G.pending;
     if (p && Math.hypot(e.clientX-p.x, e.clientY-p.y) > TAP_NEAR) flushPending();
     else if (p) clearTimeout(p.timer);
-    const c = e.target.closest('[data-city]');
-    Object.assign(G, { tap:true, x0:e.clientX, y0:e.clientY, city:c ? +c.dataset.city : null, pinch:null, last:{ x:e.clientX, y:e.clientY } });
+    // La ciudad tocada es la de centro más cercano al punto (las áreas táctiles se solapan con zoom).
+    const nom = Mapa.ciudadMasCercana(VIEW, toMapUnits(e.clientX, e.clientY), Mapa.radioTactil(VIEW.k, G.rect.width/Mapa.W));
+    Object.assign(G, { tap:true, x0:e.clientX, y0:e.clientY, city:nom!=null ? ID_BY_NAME[nom] : null, pinch:null, last:{ x:e.clientX, y:e.clientY } });
   } else {
     G.tap = false;
     if (G.pts.size===2) startPinch();
@@ -580,6 +600,7 @@ function render(){
   app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : viewGame();
   app.className = animTab ? 'enter' : ''; animTab = false;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
+  paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
   if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
