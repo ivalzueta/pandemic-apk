@@ -25,12 +25,34 @@ const clone = s => JSON.parse(JSON.stringify(s));
 function fresh(){
   return {
     inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
-    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null }
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null },
+    board:{ outbreaks:0 }
   };
 }
 
+/* Rellena los campos nuevos que falten (partidas e instantáneas antiguas) sin tocar el resto.
+   No muta la entrada. */
+const MAX_OUTBREAKS = 8;
+const clampOutbreaks = n => Math.max(0, Math.min(MAX_OUTBREAKS, n));
+function normalize(state){
+  const S = clone(state), o = S.board && S.board.outbreaks;
+  S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0 });
+  return S;
+}
+
+/* Sube o baja los brotes (delta +1/-1) acotados a 0..8. Devuelve { state, reachedEight }:
+   reachedEight solo es true si este cambio ha pasado de 7 a 8. */
+function changeOutbreaks(state, delta){
+  const S = normalize(state), prev = S.board.outbreaks;
+  S.board.outbreaks = clampOutbreaks(prev + delta);
+  return { state: S, reachedEight: prev<MAX_OUTBREAKS && S.board.outbreaks===MAX_OUTBREAKS };
+}
+
+/* Casilla de la pista de tasa (0..6), saturada en la última. */
+const rateIndex = epi => Math.max(0, Math.min(epi, RATE.length-1));
+
 /* ---------- Infección ---------- */
-const infectionRate = epi => RATE[Math.min(epi, 6)];
+const infectionRate = epi => RATE[rateIndex(epi)];
 
 function nextProb(inf){
   const gs = inf.groups; let k = infectionRate(inf.epi); const p = {};
@@ -140,7 +162,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 

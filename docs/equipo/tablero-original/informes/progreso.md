@@ -17,8 +17,9 @@
 | 05 | hecho | simplificado; revisor APROBADO, verificador PASA |
 | 06 | hecho | simplificador sin cambios; 1 vuelta de corrección (punteros huérfanos y toque pendiente antes de otra acción); revisor APROBADO, verificador PASA (pellizco solo simulado; fluidez sin CPU 4x) |
 | 07 | hecho | simplificado (mínimo); revisor APROBADO, verificador PASA (9/9; área táctil ≥46 px a 2x-4x) |
-| 08 | en curso | |
-| 09-11 | pendiente | |
+| 08 | hecho | simplificado; revisor APROBADO, verificador PASA (14/14) |
+| 09 | en curso | |
+| 10-11 | pendiente | |
 
 ## Mejoras no bloqueantes
 
@@ -34,6 +35,7 @@
 - 06: el doble toque lleva el punto tocado al centro de la vista (lectura literal del ticket), no lo deja bajo el dedo. Nombres `G`/`p` poco claros y mezcla de idiomas (`VIEW`/`setView` frente a `encuadre`). El segundo toque del doble toque no tiene límite de duración. Con tres dedos el pellizco puede saltar. Ctrl+rueda o pellizco de trackpad en escritorio siguen haciendo zoom de página (fuera de alcance).
 - 06 (corrección): el listener `lostpointercapture` no se dispara nunca (no hay `setPointerCapture`); un ratón huérfano arrastra sin botón hasta el siguiente `pointerdown` (comprobar `e.buttons===0`). `resetGesture` descarta el toque pendiente al ocultar la app (decisión consciente, convendría comentarla). La purga de 5 s puede convertir en arrastre un pellizco con el primer dedo quieto más de 5 s (subir a ~30 s). Un clic de teclado en el mapa dentro de los 300 ms de un toque se registra antes que ese toque. Falta prueba en dispositivo táctil real (pellizco, `visibilitychange` real, pulsación larga en Android).
 - 07: radio del anillo duplicado (`RING` en index.html y `R_ANILLO` en mapa.js; `--hs` depende de que coincidan); píxeles por unidad calculados de dos formas (`clientWidth` y `getBoundingClientRect`); comentario «44 px» frente a `TACTIL_PX=46` (margen por redondeo, sin explicar); tests de `ciudadMasCercana` solo en centros exactos (falta toque desplazado hacia la vecina); `applyView` reescribe `--u`/`--hs` en cada frame aunque no cambien; `ciudadMasCercana` devuelve nombre y se traduce con `ID_BY_NAME`. A 2x las etiquetas de Europa se solapan y algunas cuestan de leer (a 4x casi no). La caja del texto roza el anillo 1 px a 2x (la tinta no). «Ver todo» no respondió una vez de tres en la herramienta (no reproducible).
+- 08: los botones − y + escriben el `<svg>` a mano en vez de `ic('minus')`/`ic('plus')` (pierden `aria-hidden`); `outUp`/`outDown` repiten el bloque de comparar y `commit`; `normalize` pone a 0 valores no enteros (p. ej. "4"); `reachedEight` también da true con delta +2 desde 6 (la interfaz solo usa ±1); la plantilla de `viewBoard` es larga. Los 8 círculos de brotes miden unos 10 px de diámetro (legibles pero pequeños).
 - 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar
@@ -42,3 +44,4 @@
 - 03 → 06/07: el desarrollador desplazó 32 ciudades (máx. 13 unidades) y ya no se solapan a 375 px, pero a 4x los centros quedan a ~37 px: el 06/07 necesitará un área táctil mayor que el marcador para llegar a 44 px.
 - 04 → 06/07: medido a 375x812, el área de toque (.hit) es de 11 px, hay 40 pares de ciudades que se solapan y la distancia mínima entre centros es 9,1 px; en el solape gana la ciudad dibujada después. A 1x las marcas de descarte y aspa son apenas distinguibles a simple vista. `ACT.draw` tarda 1–3 ms. `render()` regenera el SVG con innerHTML, así que el estado de zoom del 06 debe vivir fuera del DOM.
 - 07 → 10: no hay listener de `resize`/`orientationchange`; tras rotar, `--u` (tamaño de etiquetas) y `--hs` (área táctil) quedan desfasados hasta el siguiente render o gesto. El 10 debe llamar al repintado de la vista en `resize`. La historia 86 («en cualquier tamaño … al menos 44 px») choca con la nota del 07 que excluye 1x.
+- 08 → 11: en la vista previa, con `pandemic-v10` ya cacheado, la primera carga sirvió un `logica.js` antiguo junto a un index.html nuevo y la app quedó en blanco («Logica.rateIndex is not a function»). Se resolvió desregistrando el SW y vaciando cachés. El 11 (offline) debe comprobar que una instalación con la versión anterior se actualiza sin mezclar archivos de versiones distintas (caché HTTP y SW).

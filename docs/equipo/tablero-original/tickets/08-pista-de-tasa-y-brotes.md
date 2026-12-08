@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 03 (Pestaña Tablero con el mapa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -19,17 +19,17 @@
 
 ## Criterios de aceptación
 
-- [ ] `node --test` cubre: subir desde 0 da 1; bajar desde 0 se queda en 0; subir desde 8 se queda en 8; subir de 7 a 8 indica «ha llegado a 8»; bajar de 8 a 7 y volver a subir lo indica otra vez; subir de 8 (se queda en 8) no lo indica; índice de tasa para 0..8 epidemias es 0,1,2,3,4,5,6,6,6; `normalize` de un estado sin el campo nuevo devuelve brotes 0 y conserva `inf` y `pl` idénticos; `normalize` de un estado con 5 brotes los conserva.
-- [ ] A 375x812, en Tablero se ven la pista con siete casillas con los números 2, 2, 2, 3, 3, 4, 4 y el contador de brotes, sin desplazar la página más allá del mapa.
-- [ ] Desde estado limpio la primera casilla está marcada como actual. Tras 1 epidemia la actual es la segunda y la primera aparece como superada (aspecto distinto de las que quedan). Tras 7 epidemias (en consola `S.inf.epi=7;save();render()`) la actual es la última y las seis anteriores superadas; con `S.inf.epi=9` sigue en la última, sin errores.
-- [ ] Lanzar una epidemia por el flujo normal mueve la pista una casilla; pulsar deshacer la devuelve a la anterior.
-- [ ] Pulsar «subir» brotes 3 veces muestra 3 y `H.length` aumenta en 3; pulsar deshacer muestra 2.
-- [ ] Con 0 brotes, el botón «bajar» está deshabilitado o no hace nada y `H.length` no varía. Con 8, «subir» igual.
-- [ ] Subir de 7 a 8 abre una hoja con el título «Derrota» y un texto que menciona los 8 brotes, que se cierra con un botón; tras cerrarla el contador sigue en 8 y se puede bajar a 7. Volver a subir a 8 muestra la hoja otra vez.
-- [ ] Con la hoja de derrota abierta y cerrada, deshacer devuelve el contador a 7.
-- [ ] Con 8 brotes, bajar a 7 y pulsar deshacer: el contador vuelve a 8 y **no** se muestra la hoja de derrota.
-- [ ] Con 4 brotes, recargar la página: el contador muestra 4.
-- [ ] Cargar la partida de la versión anterior (fragmento de las Notas del ticket 03) y recargar: el contador muestra 0, la pista marca la segunda casilla (1 epidemia) y el resto de la partida está intacto.
-- [ ] En consola, `H.push(JSON.stringify({inf:S.inf,pl:S.pl}));save();render()` y pulsar deshacer: el contador muestra 0 y no hay errores (instantánea antigua sin el campo).
-- [ ] Partida → «Reiniciar mazo de jugadores» con 4 brotes: siguen 4. Partida → «Nueva partida»: brotes 0 y pista en la primera casilla.
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.
+- [x] `node --test` cubre: subir desde 0 da 1; bajar desde 0 se queda en 0; subir desde 8 se queda en 8; subir de 7 a 8 indica «ha llegado a 8»; bajar de 8 a 7 y volver a subir lo indica otra vez; subir de 8 (se queda en 8) no lo indica; índice de tasa para 0..8 epidemias es 0,1,2,3,4,5,6,6,6; `normalize` de un estado sin el campo nuevo devuelve brotes 0 y conserva `inf` y `pl` idénticos; `normalize` de un estado con 5 brotes los conserva.
+- [x] A 375x812, en Tablero se ven la pista con siete casillas con los números 2, 2, 2, 3, 3, 4, 4 y el contador de brotes, sin desplazar la página más allá del mapa.
+- [x] Desde estado limpio la primera casilla está marcada como actual. Tras 1 epidemia la actual es la segunda y la primera aparece como superada (aspecto distinto de las que quedan). Tras 7 epidemias (en consola `S.inf.epi=7;save();render()`) la actual es la última y las seis anteriores superadas; con `S.inf.epi=9` sigue en la última, sin errores.
+- [x] Lanzar una epidemia por el flujo normal mueve la pista una casilla; pulsar deshacer la devuelve a la anterior.
+- [x] Pulsar «subir» brotes 3 veces muestra 3 y `H.length` aumenta en 3; pulsar deshacer muestra 2.
+- [x] Con 0 brotes, el botón «bajar» está deshabilitado o no hace nada y `H.length` no varía. Con 8, «subir» igual.
+- [x] Subir de 7 a 8 abre una hoja con el título «Derrota» y un texto que menciona los 8 brotes, que se cierra con un botón; tras cerrarla el contador sigue en 8 y se puede bajar a 7. Volver a subir a 8 muestra la hoja otra vez.
+- [x] Con la hoja de derrota abierta y cerrada, deshacer devuelve el contador a 7.
+- [x] Con 8 brotes, bajar a 7 y pulsar deshacer: el contador vuelve a 8 y **no** se muestra la hoja de derrota.
+- [x] Con 4 brotes, recargar la página: el contador muestra 4.
+- [x] Cargar la partida de la versión anterior (fragmento de las Notas del ticket 03) y recargar: el contador muestra 0, la pista marca la segunda casilla (1 epidemia) y el resto de la partida está intacto.
+- [x] En consola, `H.push(JSON.stringify({inf:S.inf,pl:S.pl}));save();render()` y pulsar deshacer: el contador muestra 0 y no hay errores (instantánea antigua sin el campo).
+- [x] Partida → «Reiniciar mazo de jugadores» con 4 brotes: siguen 4. Partida → «Nueva partida»: brotes 0 y pista en la primera casilla.
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.

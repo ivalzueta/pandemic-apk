@@ -90,15 +90,26 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
 
-/* ---- Tira de tasa de infección ---- */
-.rate{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
-.rate>div{min-width:84px}
-.rate b{display:block;font:700 12px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.rate span{font-size:12px;color:var(--dim)}
-.rate ol{display:flex;flex:1;gap:5px;margin:0;padding:0;list-style:none}
-.rate li{flex:1;height:38px;border-radius:8px;display:grid;place-items:center;font:700 17px var(--f-disp);background:var(--s2);color:var(--dim);position:relative}
-.rate li.past{background:#3a2218;color:#c98a6c}
+/* ---- Marcadores del tablero: pista de tasa y brotes ---- */
+.marc{display:grid;gap:10px;padding:10px 12px;margin:0 0 4px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
+.marc .row{display:flex;align-items:center;gap:10px}
+.marc .lb{flex:none;width:68px}
+.marc .lb b{display:block;font:700 12px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.marc .lb span{display:block;margin-top:3px;font-size:12px;color:var(--dim)}
+.rate{display:flex;flex:1;min-width:0;gap:5px;margin:0;padding:0;list-style:none}
+.rate li{flex:1;min-width:0;height:44px;border-radius:8px;display:grid;place-items:center;font:700 17px var(--f-disp);background:var(--s2);color:var(--dim);position:relative}
+.rate li .ic{position:absolute;inset:0;width:100%;height:100%;stroke:#c98a6c;stroke-width:1.5;fill:none;opacity:.8}
+.rate li.past{background:#3a2218;color:#8a6050}
+.rate li.past span{text-decoration:line-through}
 .rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 3px #ff6a3d33;transform:translateY(-2px)}
+.rate li.now::after{content:"";position:absolute;bottom:3px;width:14px;height:3px;border-radius:2px;background:#1c0a03}
+.brotes{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.brotes .pips{flex:1 1 0;width:0;min-width:0;height:22px}
+.brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1.5}
+.brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
+.brotes.max .pip.on{fill:var(--R)}
+.brotes .cnt{min-width:34px;text-align:center;font:700 26px/1 var(--f-disp)}
+.brotes .cnt small{font-size:14px;color:var(--dim)}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -257,6 +268,7 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
   <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
@@ -308,12 +320,12 @@ let S, H = [], tab = 'board', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
-  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=j.S; H=j.H||[]; return; } }catch(e){}
+  try{ const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.S){ S=Logica.normalize(j.S); H=j.H||[]; return; } }catch(e){}
   S = fresh();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H})); }catch(e){} }
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
-function undo(){ if (!H.length) return; S = JSON.parse(H.pop()); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
+function undo(){ if (!H.length) return; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
 
 /* ---------- Consultas de lógica (reglas en logica.js) ---------- */
 const rate = () => Logica.infectionRate(S.inf.epi);
@@ -502,9 +514,17 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  const ri = Math.min(I.epi,6);
-  let h = boardMap(P) + `<div class="rate"><div><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
-    <ol aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}">${r}</li>`).join('')}</ol></div>`;
+  const ri = Logica.rateIndex(I.epi), ob = S.board.outbreaks, MX = Logica.MAX_OUTBREAKS;
+  let h = boardMap(P) + `<div class="marc">
+    <div class="row"><div class="lb"><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
+      <ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol></div>
+    <div class="row"><div class="lb"><b>Brotes</b><span>de ${MX}</span></div>
+      <div class="brotes ${ob===MX?'max':''}">
+        <svg class="pips" viewBox="0 0 160 22" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<circle class="pip ${i<ob?'on':''}" cx="${10+i*20}" cy="11" r="8"/>`).join('')}</svg>
+        <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
+        <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
+        <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div></div></div>`;
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -666,6 +686,22 @@ const ACT = {
       <div class="result">${name?`<b>${name} infectada</b><p>Coloca 3 cubos.</p>`:'<b>Epidemia registrada</b>'}
         <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
       <button class="btn go" data-a="close">Seguir</button>`);
+  },
+  outUp:()=>{
+    const r = Logica.changeOutbreaks(S, 1);
+    if (r.state.board.outbreaks===S.board.outbreaks) return;
+    haptic(10); commit(()=>{ S = r.state; });
+    if (r.reachedEight){
+      haptic([60,40,120]);
+      openModal(`<div class="shd"><h3 class="alarm">Derrota</h3><button class="icon-btn" data-a="close" aria-label="Cerrar">${ic('x')}</button></div>
+        <div class="result"><b>8 brotes</b><p>Se han producido 8 brotes: la partida está perdida. Puedes cerrar este aviso y bajar el contador si te has equivocado.</p></div>
+        <button class="btn ghost" data-a="close">Cerrar</button>`);
+    }
+  },
+  outDown:()=>{
+    const r = Logica.changeOutbreaks(S, -1);
+    if (r.state.board.outbreaks===S.board.outbreaks) return;
+    haptic(8); commit(()=>{ S = r.state; });
   },
   pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>{ S = Logica.drawPlayer(S, null); }); },
   pcard:(id)=>{

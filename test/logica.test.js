@@ -256,3 +256,45 @@ test('resumenEstratos: mazo vacío devuelve lista vacía y no muta la entrada', 
   L.resumenEstratos(inf);
   assert.equal(J(inf), antes);
 });
+
+/* ---------- Marcadores: brotes y pista de tasa ---------- */
+const brotes = s => s.board.outbreaks;
+const conBrotes = n => { const s = L.fresh(); s.board.outbreaks = n; return s; };
+
+test('brotes: subir desde 0 da 1; bajar desde 0 se queda en 0; subir desde 8 se queda en 8', () => {
+  assert.equal(brotes(L.changeOutbreaks(L.fresh(), 1).state), 1);
+  assert.equal(brotes(L.changeOutbreaks(L.fresh(), -1).state), 0);
+  assert.equal(brotes(L.changeOutbreaks(conBrotes(8), 1).state), 8);
+});
+
+test('brotes: reachedEight solo al pasar de 7 a 8, también al volver a subir', () => {
+  const a = L.changeOutbreaks(conBrotes(7), 1);
+  assert.equal(brotes(a.state), 8); assert.equal(a.reachedEight, true);
+  const b = L.changeOutbreaks(a.state, -1);
+  assert.equal(brotes(b.state), 7); assert.equal(b.reachedEight, false);
+  assert.equal(L.changeOutbreaks(b.state, 1).reachedEight, true);
+  const c = L.changeOutbreaks(conBrotes(8), 1);
+  assert.equal(brotes(c.state), 8); assert.equal(c.reachedEight, false);
+});
+
+test('brotes: no muta el estado de entrada', () => {
+  const s = conBrotes(3), copia = JSON.stringify(s);
+  L.changeOutbreaks(s, 1);
+  assert.equal(JSON.stringify(s), copia);
+});
+
+test('rateIndex: 0..8 epidemias da 0,1,2,3,4,5,6,6,6', () => {
+  assert.deepEqual([0,1,2,3,4,5,6,7,8].map(L.rateIndex), [0,1,2,3,4,5,6,6,6]);
+});
+
+test('normalize: sin el campo nuevo da 0 brotes y conserva inf y pl idénticos', () => {
+  const viejo = L.drawInfection(L.fresh(), 3); delete viejo.board;
+  const n = L.normalize(viejo);
+  assert.equal(brotes(n), 0);
+  assert.deepEqual(n.inf, viejo.inf); assert.deepEqual(n.pl, viejo.pl);
+  assert.equal(viejo.board, undefined);
+});
+
+test('normalize: conserva 5 brotes', () => {
+  assert.equal(brotes(L.normalize(conBrotes(5))), 5);
+});
