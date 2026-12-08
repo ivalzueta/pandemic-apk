@@ -152,12 +152,12 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
 .stratum.top .cols span{background:#0d2c3e}
 .stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-top:10px}
-.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 13px/1.05 var(--f-disp);letter-spacing:.01em}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:10px}
+.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 15px/1.1 var(--f-disp);letter-spacing:.01em}
 .stratum.top .fila{background:#0d2c3e}
-.fila svg{width:16px;height:16px;flex:none;color:var(--c)}
+.fila svg{width:18px;height:18px;flex:none;color:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.fila .pp{font:700 12px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
+.fila .pp{font:700 13px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
 .fila[data-level=mid] .pp{color:var(--amber)}
 .fila[data-level=hi] .pp{color:var(--alarm)}
 .fila[data-level=hi]{border-color:var(--alarm)}
@@ -320,6 +320,31 @@ main.board{max-width:none}
   main.board>.map{grid-column:1;grid-row:1 / span 99;position:sticky;top:var(--hdr);margin:0}
   main.board .strip{margin-left:0;padding-left:0}
   #dock.board{left:calc(var(--padl) + var(--mapw) + 12px);padding-left:0}
+}
+
+/* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
+@media (min-width:900px){
+  .fila{font-size:16px;min-height:48px}
+  .fila .pp{font-size:14px}
+  .stratum .hd{font-size:18px}
+}
+/* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
+   el dock de Jugadores se estrecha para tapar menos. */
+@media (orientation:landscape) and (max-height:540px){
+  .modotag{margin:0 2px 6px}
+  .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+  .gauge .gh{gap:12px}
+  .gauge .gh b{font-size:28px}
+  .gauge .bar{margin:0}
+  .gauge p{grid-column:2 / -1;margin:0!important}
+  .gauge .gf{white-space:nowrap}
+  .piles{margin-top:8px}
+  .pile{height:100px;gap:2px}
+  .pile b{font-size:36px}
+  .pile .ic{width:18px;height:18px}
+  .legend{margin-top:6px}
+  #dock:not(.board){padding-top:12px;padding-bottom:8px}
+  #dock:not(.board) .btn{min-height:46px}
 }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
