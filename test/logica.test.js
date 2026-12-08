@@ -417,3 +417,39 @@ test('listaInfeccion: con el mazo vacío devuelve [] y no muta la entrada', () =
   L.listaInfeccion(inf);
   assert.equal(J(inf), antes);
 });
+
+/* ---- Modo de juego ---- */
+const plModo = (modo, drawn) => ({ players:4, epis:5, events:true, dealt:[1], drawn, piles:null, modo });
+test('modo: ausente o inválido se decide por las cartas registradas', () => {
+  for (const m of [undefined, null, '', 'otro']){
+    assert.equal(L.resolveModo(plModo(m, [7])), 'apuntando');
+    assert.equal(L.resolveModo(plModo(m, [])), 'sinApuntar');
+  }
+  const sinCampo = plModo(undefined, [3]); delete sinCampo.modo;
+  assert.equal(L.resolveModo(sinCampo), 'apuntando');
+});
+test('modo: un valor válido se respeta aunque no cuadre con drawn', () => {
+  assert.equal(L.resolveModo(plModo('apuntando', [])), 'apuntando');
+  assert.equal(L.resolveModo(plModo('sinApuntar', [7])), 'sinApuntar');
+});
+test('modo: una partida nueva empieza en sinApuntar', () => {
+  assert.equal(L.fresh().pl.modo, 'sinApuntar');
+});
+test('modo: normalize rellena pl.modo, deja el resto de pl idéntico y no muta', () => {
+  const s = L.fresh(); s.pl.drawn = [7,12]; s.pl.dealt = [1,2]; s.pl.piles = [{size:10,n:4,e:true}]; delete s.pl.modo;
+  const antes = J(s), pl0 = J(s.pl);
+  const n = L.normalize(s);
+  assert.equal(J(s), antes);
+  assert.equal(n.pl.modo, 'apuntando');
+  const { modo, ...resto } = n.pl;
+  const { modo:_, ...resto0 } = JSON.parse(pl0);
+  assert.equal(J(resto), J(resto0));
+  const v = L.fresh(); delete v.pl.modo;
+  assert.equal(L.normalize(v).pl.modo, 'sinApuntar');
+});
+test('modo: normalize no falla sin pl ni con pl incompleto', () => {
+  assert.doesNotThrow(() => L.normalize({}));
+  assert.equal(L.normalize({}).pl, undefined);
+  assert.equal(L.normalize({ pl:{} }).pl.modo, 'sinApuntar');
+  assert.equal(L.normalize({ pl:{ drawn:'x' } }).pl.modo, 'sinApuntar');
+});

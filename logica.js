@@ -25,7 +25,7 @@ const clone = s => JSON.parse(JSON.stringify(s));
 function fresh(){
   return {
     inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
-    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null },
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'sinApuntar' },
     board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } }
   };
 }
@@ -36,11 +36,19 @@ const MAX_OUTBREAKS = 8;
 const DISEASES = ['B','Y','K','R'];
 const CURE_STATES = ['none','cured','eradicated'];
 const clampOutbreaks = n => Math.max(0, Math.min(MAX_OUTBREAKS, n));
+const MODOS = ['sinApuntar','apuntando'];
+/* Modo de juego de una configuración de jugadores. Válido se respeta; ausente o desconocido:
+   'apuntando' si ya hay cartas registradas, 'sinApuntar' si no. */
+function resolveModo(pl){
+  if (pl && MODOS.includes(pl.modo)) return pl.modo;
+  return pl && Array.isArray(pl.drawn) && pl.drawn.length ? 'apuntando' : 'sinApuntar';
+}
 function normalize(state){
   const S = clone(state), o = S.board && S.board.outbreaks, c = (S.board && S.board.cures) || {};
   const cures = {};
   for (const k of DISEASES) cures[k] = CURE_STATES.includes(c[k]) ? c[k] : 'none';
   S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
+  if (S.pl && typeof S.pl === 'object') S.pl.modo = resolveModo(S.pl);
   return S;
 }
 
@@ -191,7 +199,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
+const api = { MODOS, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 

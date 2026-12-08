@@ -1,4 +1,4 @@
-const CACHE = 'pandemic-v15';
+const CACHE = 'pandemic-v16';
 const FILES = ['./', 'index.html', 'logica.js', 'mapa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
