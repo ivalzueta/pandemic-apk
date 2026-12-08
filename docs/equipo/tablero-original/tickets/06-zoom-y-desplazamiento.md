@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 04 (Registrar cartas tocando la ciudad en el mapa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -16,15 +16,15 @@
 
 ## Criterios de aceptación
 
-- [ ] A 375x812 con emulación táctil, pellizco hacia fuera sobre el mapa lo acerca; seguir pellizcando no pasa de 4x (el mapa deja de crecer).
-- [ ] Pellizco hacia dentro no baja de 1x: el mapa completo sigue visible y no se hace más pequeño que su contenedor.
-- [ ] Doble toque en una zona vacía del mapa acerca x2 centrado en ese punto; repetir hasta 4x y un doble toque más vuelve a 1x.
-- [ ] Doble toque sobre una ciudad hace zoom y **no** registra la carta: `H.length` no varía y no aparece aviso.
-- [ ] Con zoom > 1, arrastrar mueve el mapa; al intentar arrastrar más allá de un borde, el mapa se detiene en ese borde (no aparece espacio vacío fuera del mapa dentro de su contenedor).
-- [ ] Arrastrar empezando sobre una ciudad no la registra: `H.length` no varía.
-- [ ] Un toque simple sobre una ciudad del montón superior, con zoom 1x y con zoom 2x, la registra (aviso «<Ciudad> al descarte»).
-- [ ] Ningún gesto sobre el mapa cambia el zoom de la página ni hace scroll de la página: `window.visualViewport.scale` sigue en 1 y `window.scrollY` no cambia durante un pellizco o un arrastre sobre el mapa.
-- [ ] A 1x no hay ningún botón «Ver todo». Con zoom > 1 aparece el botón «Ver todo» (al menos 44x44 px); al pulsarlo el mapa vuelve a 1x completo y el botón desaparece.
-- [ ] Cambiar a la pestaña Jugadores y volver no deja el mapa en un estado roto (se muestra a 1x o en el último encuadre, completo dentro de su contenedor).
-- [ ] Fluidez: en DevTools, panel Rendimiento, grabar 5 s de arrastre y pellizco con CPU limitada a 4x: no aparecen tareas largas (> 50 ms) atribuibles al manejador de gestos, y el gesto no provoca `render()` completo de la vista (comprobable poniendo un `console.count` temporal o un punto de interrupción en `render`).
-- [ ] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.
+- [x] A 375x812 con emulación táctil, pellizco hacia fuera sobre el mapa lo acerca; seguir pellizcando no pasa de 4x (el mapa deja de crecer).
+- [x] Pellizco hacia dentro no baja de 1x: el mapa completo sigue visible y no se hace más pequeño que su contenedor.
+- [x] Doble toque en una zona vacía del mapa acerca x2 centrado en ese punto; repetir hasta 4x y un doble toque más vuelve a 1x.
+- [x] Doble toque sobre una ciudad hace zoom y **no** registra la carta: `H.length` no varía y no aparece aviso.
+- [x] Con zoom > 1, arrastrar mueve el mapa; al intentar arrastrar más allá de un borde, el mapa se detiene en ese borde (no aparece espacio vacío fuera del mapa dentro de su contenedor).
+- [x] Arrastrar empezando sobre una ciudad no la registra: `H.length` no varía.
+- [x] Un toque simple sobre una ciudad del montón superior, con zoom 1x y con zoom 2x, la registra (aviso «<Ciudad> al descarte»).
+- [x] Ningún gesto sobre el mapa cambia el zoom de la página ni hace scroll de la página: `window.visualViewport.scale` sigue en 1 y `window.scrollY` no cambia durante un pellizco o un arrastre sobre el mapa.
+- [x] A 1x no hay ningún botón «Ver todo». Con zoom > 1 aparece el botón «Ver todo» (al menos 44x44 px); al pulsarlo el mapa vuelve a 1x completo y el botón desaparece.
+- [x] Cambiar a la pestaña Jugadores y volver no deja el mapa en un estado roto (se muestra a 1x o en el último encuadre, completo dentro de su contenedor).
+- [x] Fluidez: en DevTools, panel Rendimiento, grabar 5 s de arrastre y pellizco con CPU limitada a 4x: no aparecen tareas largas (> 50 ms) atribuibles al manejador de gestos, y el gesto no provoca `render()` completo de la vista (comprobable poniendo un `console.count` temporal o un punto de interrupción en `render`).
+- [x] Build, lint y tests pasan: `node --check` de cada `.js` y `node --test` terminan con código 0; sin errores en consola.

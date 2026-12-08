@@ -15,8 +15,9 @@
 | 03 | hecho | simplificado; revisor APROBADO, verificador PASA |
 | 04 | hecho | simplificado; revisor APROBADO, verificador PASA |
 | 05 | hecho | simplificado; revisor APROBADO, verificador PASA |
-| 06 | en curso | |
-| 07-11 | pendiente | |
+| 06 | hecho | simplificador sin cambios; 1 vuelta de corrección (punteros huérfanos y toque pendiente antes de otra acción); revisor APROBADO, verificador PASA (pellizco solo simulado; fluidez sin CPU 4x) |
+| 07 | en curso | |
+| 08-11 | pendiente | |
 
 ## Mejoras no bloqueantes
 
@@ -29,6 +30,8 @@
 - 03: `boardMap()` reconstruye el mapa de posiciones por nombre que `segments()` ya tiene en `POS`.
 - 04: `probLevel` repite los umbrales de `tile()` (puede resolverse al quitar las fichas en el 05); `pos` se recalcula en cada render; los `<g>` de ciudad no son enfocables por teclado (fuera de alcance).
 - 05: en logica.js el comentario de `resumenEstratos` quedó encima de `nombreEstrato`; `resumenEstratos` (castellano) frente al resto de exports en inglés; `porColor` daría NaN si un evento (48-52) entrara en `groups` por estado corrupto; clase `.vacio` en castellano entre clases en inglés; `tile()` conserva umbrales de probabilidad que ya solo usa nadie en Tablero (duplica `probLevel`). Se quitaron los subtítulos de los estratos («salen primero», «de aquí sale la epidemia»); el destacado del superior tiene contraste moderado.
+- 06: el doble toque lleva el punto tocado al centro de la vista (lectura literal del ticket), no lo deja bajo el dedo. Nombres `G`/`p` poco claros y mezcla de idiomas (`VIEW`/`setView` frente a `encuadre`). El segundo toque del doble toque no tiene límite de duración. Con tres dedos el pellizco puede saltar. Ctrl+rueda o pellizco de trackpad en escritorio siguen haciendo zoom de página (fuera de alcance).
+- 06 (corrección): el listener `lostpointercapture` no se dispara nunca (no hay `setPointerCapture`); un ratón huérfano arrastra sin botón hasta el siguiente `pointerdown` (comprobar `e.buttons===0`). `resetGesture` descarta el toque pendiente al ocultar la app (decisión consciente, convendría comentarla). La purga de 5 s puede convertir en arrastre un pellizco con el primer dedo quieto más de 5 s (subir a ~30 s). Un clic de teclado en el mapa dentro de los 300 ms de un toque se registra antes que ese toque. Falta prueba en dispositivo táctil real (pellizco, `visibilitychange` real, pulsación larga en Android).
 - 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar

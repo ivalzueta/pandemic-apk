@@ -136,7 +136,36 @@ function segments(link){
   ];
 }
 
-const api = { W, H, CITIES, LINKS, neighbors, segments };
+/* Encuadre del mapa (zoom y desplazamiento), solo de vista. Es {k, x, y}: escala y
+   desplazamiento en unidades del mapa; el punto (mx, my) del mapa se ve en (x + k*mx, y + k*my).
+   El mapa escalado siempre cubre todo su contenedor: nunca queda espacio vacío a un lado. */
+const ZOOM_MIN = 1, ZOOM_MAX = 4;
+const ENCUADRE_INICIAL = Object.freeze({ k: 1, x: 0, y: 0 });
+const entre = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+function limitarEncuadre(v){
+  const k = entre(v.k, ZOOM_MIN, ZOOM_MAX);
+  return { k, x: entre(v.x, W - k * W, 0), y: entre(v.y, H - k * H, 0) };
+}
+function desplazar(v, dx, dy){
+  return limitarEncuadre({ k: v.k, x: v.x + dx, y: v.y + dy });
+}
+/* Pellizco: el punto del mapa que estaba bajo `desde` (centro de los dedos al empezar, con el
+   encuadre v0) pasa a verse bajo `hasta` (centro actual), con la escala multiplicada por `factor`. */
+function pellizcar(v0, desde, hasta, factor){
+  const k = entre(v0.k * factor, ZOOM_MIN, ZOOM_MAX);
+  const mx = (desde.x - v0.x) / v0.k, my = (desde.y - v0.y) / v0.k;
+  return limitarEncuadre({ k, x: hasta.x - mx * k, y: hasta.y - my * k });
+}
+/* Doble toque: acerca x2 (hasta 4x) y lleva el punto tocado al centro; a 4x vuelve a 1x. */
+function dobleToque(v, p){
+  if (v.k >= ZOOM_MAX - 1e-6) return { ...ENCUADRE_INICIAL };
+  const k = Math.min(ZOOM_MAX, v.k * 2);
+  const mx = (p.x - v.x) / v.k, my = (p.y - v.y) / v.k;
+  return limitarEncuadre({ k, x: W / 2 - mx * k, y: H / 2 - my * k });
+}
+
+const api = { W, H, CITIES, LINKS, neighbors, segments,
+  ZOOM_MIN, ZOOM_MAX, ENCUADRE_INICIAL, limitarEncuadre, desplazar, pellizcar, dobleToque };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Mapa = api;
