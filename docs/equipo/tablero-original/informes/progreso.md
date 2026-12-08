@@ -20,7 +20,7 @@
 | 08 | hecho | simplificado; revisor APROBADO, verificador PASA (14/14) |
 | 09 | hecho | simplificado; revisor APROBADO, verificador PASA (13/13; escala de grises con filtro CSS, no con la emulación de DevTools) |
 | 10 | hecho | simplificador sin cambios; revisor APROBADO, verificador PASA (11/11) |
-| 11 | en curso | |
+| 11 | hecho | sin simplificador (cambio de pocas líneas en sw.js); revisor APROBADO, seguridad SEGURO, verificador PASA (7/7; criterio 22 en PR.md) |
 
 ## Mejoras no bloqueantes
 
@@ -40,6 +40,7 @@
 - 09: `cureRow` repite a mano `['none','cured','eradicated']` (existe `Logica.CURE_STATES`) y `CURE_LABEL` repite las claves; regla CSS muerta `.curas .lb span{margin:0}`; `ACT.cure` no valida `k`/`v` (un valor inválido desde consola añadiría un paso de deshacer vacío); `allCured` clona el estado vía `normalize` en cada consulta. El «Sin cura» del negro en gris tiene poco contraste (distinguible por forma). «Reiniciar mazo de jugadores» lleva a la pestaña Jugadores (comportamiento previo).
 - 10 (decisión de diseño para la aprobación b): a 812x375, al cargar, solo se ve la franja superior de la cura azul; amarillo queda bajo el dock de Epidemia, negro bajo la barra de pestañas y rojo fuera de la ventana. Hay que desplazar para pulsarlas. El criterio 22 solo exige que estén en la columna derecha (cumple); la columna mide ~370 px frente a ~160 libres, así que ni compactando cabrían con el dock delante. Opciones futuras: mover Epidemia, compactar curas (2x2 o sin texto) o curas en otra zona.
 - 10: a 1024x768 los marcadores van a todo el ancho bajo el mapa (pista de 7 pastillas de ~94 px, franja estirada) y hay que desplazar ~420 px para ver las curas. En apaisado, al final del desplazamiento el mapa deja de ser fijo y pasa bajo la cabecera. El fallback `vh` de `--mapw` no tiene efecto (gana siempre la declaración `dvh`); `--hdr:60px` y el `26px` de `--mapw` son números mágicos (en iPhone con muesca la columna queda en ~287 px); con barra de scroll clásica la columna mide 309 px en vez de 320. Pendiente en móvil real: saltos de `dvh` al ocultarse la barra del navegador.
+- 11: la respuesta reconstruida con `new Response(r.body, …)` aporta poco (lo que devuelve `respondWith` no entra en la caché HTTP) y lanza `RangeError` con respuestas opacas u `opaqueredirect` (p. ej. un hosting que redirija `/index.html`); bastaría devolver `r` o protegerla con `if (r.type!=='basic') return r`. El SW guarda en caché respuestas de error (404/500) y podría sustituir una copia buena (ya pasaba antes; guardar solo si `r.ok && r.type==='basic'`). No filtra otros orígenes (hoy no hay ninguno). El `put` no tiene `.catch` ni va en `e.waitUntil`. La carga en blanco única al venir de un SW v9-v12 se cerraría recargando en `controllerchange`. A 1024x768 el dock de Epidemia tapa la fila de brotes y parte de las curas al cargar (contenido desplazable).
 - 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar
