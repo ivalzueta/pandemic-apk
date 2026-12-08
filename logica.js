@@ -41,6 +41,25 @@ function nextProb(inf){
   return p;
 }
 
+/* Resumen de los estratos del mazo de infección, del montón superior al fondo:
+   { nombre, cartas, porColor:{B,Y,K,R}, superior }. No muta la entrada. */
+function nombreEstrato(i, total){
+  if (total===1) return 'Mazo completo';
+  if (i===total-1) return 'Montón superior';
+  if (i===0) return 'Fondo';
+  return 'Intermedio';
+}
+
+function resumenEstratos(inf){
+  const gs = inf.groups, out = [];
+  for (let i=gs.length-1; i>=0; i--){
+    const porColor = { B:0, Y:0, K:0, R:0 };
+    gs[i].forEach(id=>{ porColor[CITIES[id].col]++; });
+    out.push({ nombre: nombreEstrato(i, gs.length), cartas: gs[i].length, porColor, superior: i===gs.length-1 });
+  }
+  return out;
+}
+
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
    pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
 function cityState(inf, id){
@@ -121,7 +140,7 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, cityState, drawInfection,
+const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, fresh, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 

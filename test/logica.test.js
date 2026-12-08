@@ -208,3 +208,51 @@ test('ninguna acción muta el estado de entrada', () => {
     assert.notEqual(out, base);
   }
 });
+
+/* ---------- resumenEstratos ---------- */
+const sumaColor = e => e.porColor.B + e.porColor.Y + e.porColor.K + e.porColor.R;
+
+test('resumenEstratos: fresh() es un solo estrato «Mazo completo» con 48 cartas y 12 por color', () => {
+  const r = L.resumenEstratos(L.fresh().inf);
+  assert.equal(r.length, 1);
+  assert.deepEqual(r[0], { nombre: 'Mazo completo', cartas: 48, porColor: { B: 12, Y: 12, K: 12, R: 12 }, superior: true });
+});
+
+test('resumenEstratos: tras 3 robos y una epidemia, «Montón superior» (4) y «Fondo» (44), en ese orden', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  const r = L.resumenEstratos(S.inf);
+  assert.deepEqual(r.map(e => [e.nombre, e.cartas, e.superior]), [['Montón superior', 4, true], ['Fondo', 44, false]]);
+  for (const e of r) assert.equal(sumaColor(e), e.cartas);
+  // 0, 1, 2 son azules (Atlanta, Chicago, Essen) y 47 es rojo (Yakarta)
+  assert.deepEqual(r[0].porColor, { B: 3, Y: 0, K: 0, R: 1 });
+});
+
+test('resumenEstratos: tras dos epidemias con robos intermedios aparece «Intermedio»', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 47);
+  for (const i of [3, 4]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  const r = L.resumenEstratos(S.inf);
+  assert.deepEqual(r.map(e => e.nombre), ['Montón superior', 'Intermedio', 'Fondo']);
+  assert.equal(r.filter(e => e.superior).length, 1);
+  assert.equal(r[0].superior, true);
+  assert.equal(r.reduce((s, e) => s + e.cartas, 0), S.inf.groups.flat().length);
+  for (const e of r) assert.equal(sumaColor(e), e.cartas);
+});
+
+test('resumenEstratos: con cuatro estratos solo el primero es Fondo y el último Montón superior', () => {
+  const inf = { groups: [[0], [12], [24], [36]], discard: [], removed: [], epi: 3 };
+  assert.deepEqual(L.resumenEstratos(inf).map(e => e.nombre), ['Montón superior', 'Intermedio', 'Intermedio', 'Fondo']);
+});
+
+test('resumenEstratos: mazo vacío devuelve lista vacía y no muta la entrada', () => {
+  const vacio = { groups: [], discard: [], removed: [], epi: 0 };
+  assert.deepEqual(L.resumenEstratos(vacio), []);
+  const inf = L.epidemic(L.drawInfection(L.fresh(), 5), 20).inf;
+  const antes = J(inf);
+  L.resumenEstratos(inf);
+  assert.equal(J(inf), antes);
+});

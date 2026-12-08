@@ -103,23 +103,19 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .note span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .note i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--focus);transition:width .4s var(--ease)}
 
-/* ---- Filtro por color ---- */
-.filters{display:flex;gap:6px;margin:0 0 4px}
-.fl{flex:1;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--s1);display:flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--f-disp);letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
-.fl.on{background:var(--s3);color:var(--tx);border-color:#3b6377}
-.fl .cube{width:12px;height:12px}
-
-/* ---- Estratos del mazo ---- */
-.strata{position:relative;padding-left:24px;margin-top:10px}
-.strata::before{content:"";position:absolute;left:8px;top:14px;bottom:10px;width:2px;background:linear-gradient(var(--focus),var(--line) 18%,var(--line));border-radius:2px}
-.layer{position:relative;margin-bottom:18px}
-.layer::before{content:"";position:absolute;left:-23px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ground);border:2px solid var(--line)}
-.layer.top::before{border-color:var(--focus);background:var(--focus);box-shadow:0 0 0 4px #6ec8ff29}
-.layer .hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
-.layer .hd b{font:700 16px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
-.layer .hd span{font-size:12px;color:var(--mut)}
-.layer .hd .n{margin-left:auto;font:700 15px var(--f-disp);color:var(--tx)}
-.layer.pop{animation:layerIn .6s var(--ease) both}
+/* ---- Estado del mazo de infección (estratos resumidos) ---- */
+.deck{display:flex;flex-direction:column;gap:8px}
+.stratum{padding:10px 12px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.stratum.top{background:#17405a;border-color:var(--focus);box-shadow:0 0 0 3px #6ec8ff29}
+.stratum .hd{display:flex;align-items:baseline;gap:6px;font:700 16px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
+.stratum .hd .n{font-variant-numeric:tabular-nums}
+.stratum:not(.top) .hd{color:var(--mut)}
+.stratum .cols{display:flex;gap:6px;margin-top:10px}
+.stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
+.stratum.top .cols span{background:#0d2c3e}
+.stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
+.stratum.pop{animation:layerIn .6s var(--ease) both}
+.deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
 @keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ---- Fichas de ciudad ---- */
@@ -299,7 +295,7 @@ const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){
 /* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
    partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'board', flt = 'all', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'board', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
@@ -387,24 +383,11 @@ function viewBoard(){
   h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
     <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
 
-  h += `<h2>Mazo de infección<em>${inDeck} cartas</em></h2>
-    <div class="filters">
-      <button class="fl ${flt==='all'?'on':''}" data-a="flt" data-v="all">Todas</button>
-      ${['B','Y','K','R'].map(k=>`<button class="fl ${flt===k?'on':''}" style="--c:var(--${k})" data-a="flt" data-v="${k}" aria-label="${COLORS[k].n}"><i class="cube"></i></button>`).join('')}
-    </div>`;
-  if (!gs.length) h += `<p class="mut">El mazo está vacío.</p>`;
-  h += `<div class="strata">`;
-  for (let i=gs.length-1; i>=0; i--){
-    const g = gs[i], isTop = i===gs.length-1, isBottom = i===0;
-    let title, sub;
-    if (gs.length===1){ title='Mazo completo'; sub='cualquier carta puede salir'; }
-    else if (isTop){ title='Montón superior'; sub='salen primero'; }
-    else if (isBottom){ title='Fondo'; sub='de aquí sale la epidemia'; }
-    else { title='Intermedio'; sub=''; }
-    const list = [...g].sort((a,b)=>a-b).filter(id=>flt==='all'||CITIES[id].col===flt);
-    h += `<section class="layer ${isTop?'top':''} ${isTop&&popLayer?'pop':''}"><div class="hd"><b>${title}</b><span>${sub}</span><span class="n">${g.length}</span></div>
-      <div class="tiles">${list.map(id=>tile(id,{a:'draw',p:P[id]!=null?P[id]:null,cls:P[id]!=null?'':'dim'})).join('')}</div></section>`;
-  }
+  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck">`;
+  if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
+  h += Logica.resumenEstratos(I).map(e=>`<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}">
+      <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
+      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div></section>`).join('');
   return h + `</div>`;
 }
 
@@ -524,7 +507,6 @@ const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
   close:()=>closeModal(),
-  flt:(id,v)=>{ flt=v; render(); },
   draw:(id)=>{
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
     if (!st) return;

@@ -14,8 +14,9 @@
 | 02 | hecho | sin simplificador; revisor APROBADO, verificador PASA; 93 conexiones contrastadas con pandemic.graphml |
 | 03 | hecho | simplificado; revisor APROBADO, verificador PASA |
 | 04 | hecho | simplificado; revisor APROBADO, verificador PASA |
-| 05 | en curso | |
-| 06-11 | pendiente | |
+| 05 | hecho | simplificado; revisor APROBADO, verificador PASA |
+| 06 | en curso | |
+| 07-11 | pendiente | |
 
 ## Mejoras no bloqueantes
 
@@ -27,6 +28,7 @@
 - 03: `ACT.tab` sigue llamando a `save()` aunque ya no se guarda `tab`; el path `LAND` necesita un comentario sobre su origen (trazado propio simplificado) para la revisión de arte del 11; mapa.js mezcla datos con presentación (NUDGE, segments).
 - 03: `boardMap()` reconstruye el mapa de posiciones por nombre que `segments()` ya tiene en `POS`.
 - 04: `probLevel` repite los umbrales de `tile()` (puede resolverse al quitar las fichas en el 05); `pos` se recalcula en cada render; los `<g>` de ciudad no son enfocables por teclado (fuera de alcance).
+- 05: en logica.js el comentario de `resumenEstratos` quedó encima de `nombreEstrato`; `resumenEstratos` (castellano) frente al resto de exports en inglés; `porColor` daría NaN si un evento (48-52) entrara en `groups` por estado corrupto; clase `.vacio` en castellano entre clases en inglés; `tile()` conserva umbrales de probabilidad que ya solo usa nadie en Tablero (duplica `probLevel`). Se quitaron los subtítulos de los estratos («salen primero», «de aquí sale la epidemia»); el destacado del superior tiene contraste moderado.
 - 04 (verificador): el toque en Epidemia registró una vez Essen en vez de Atlanta, no reproducible (probable clic durante la animación de la hoja). La consola muestra «Blocked call to navigator.vibrate» en la vista previa (ruido, no fallo).
 
 ## Riesgos a vigilar
