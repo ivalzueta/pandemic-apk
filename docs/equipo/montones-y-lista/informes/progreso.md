@@ -1,6 +1,6 @@
 # Progreso: montones-y-lista
 
-- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Tickets 01-09 hechos. Pendiente: decidir con el usuario los cambios nuevos (mapa y tasa/brotes en el mapa) y fase 4.
+- Fase actual: 3. Aprobación (a) dada por el usuario («Sí, apruebo», 2026-12-08). Tickets 01-09 hechos, más quitar curas y Chennai → Madrás (ruta corta). Fase 4: verificación final PASA (`informes/verificacion-final.md`). Aprobación (b): el usuario pidió «publica hasta ahora y luego seguimos»: repo **público** `pandemic-apk` en GitHub con GitHub Pages para instalar la app, commits reescritos con el correo noreply de GitHub. La ampliación (spec 93-130, tickets 10-12) queda fuera de esta entrega, pendiente de aprobación (a).
 - Rama: feat/montones-y-lista, creada desde feat/tablero-original (f4b36f4).
 - Simplificador: «Sí, en todos los tickets» (respuesta del usuario en el ticket 01).
 - Modelo y esfuerzo: los decide el jefe de proyecto por encargo.

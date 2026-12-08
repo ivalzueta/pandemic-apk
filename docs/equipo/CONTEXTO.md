@@ -24,7 +24,7 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 - El estado se guarda en `localStorage` con la clave `pandemic-tracker-v1` (`{S, H, tab}`). Para empezar limpio desde la consola: `S=fresh();H=[];save();render()`. **No** recargar la página desde un script en mitad de una prueba.
 - Desde el ticket 03 la pestaña principal es `board` (Tablero) y la app ya no guarda la pestaña: siempre arranca en Tablero. Cada ciudad del mapa es un `[data-city="<id>"]`.
 - Funciones globales útiles en la consola: `ACT.draw(id)`, `ACT.epiPick(id)`, `ACT.start()`, `ACT.pdraw()`, `ACT.undo()`.
-- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v20`).
+- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v22`).
 - Si la app sale en blanco con `Logica.X is not a function` tras actualizar, es la mezcla de versiones de un SW antiguo (v9–v12): recargar una vez más, o desregistrar el SW y borrar `caches` desde la consola.
 - En el mapa, un toque simple registra ~300 ms después (espera de doble toque); el `click` global ignora clics con `detail>0` dentro del svg. En pruebas, esperar más de 400 ms o usar `ACT.draw(id)`.
 - Sin conexión en el panel: `preview_stop` del servidor y recargar (el SW sirve desde caché); luego volver a arrancarlo.
@@ -51,7 +51,7 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H
 - Lógica pura en `logica.js` (reglas, `normalize`, brotes, curas, tasa) y datos y geometría del mapa en `mapa.js` (ciudades, conexiones, encuadre, toque más cercano). Todo lo nuevo que sea cálculo va ahí con su test; `index.html` solo pinta y conecta eventos.
 - El encuadre del mapa (`VIEW`) vive fuera de `S`; los gestos llaman a `setView`, nunca a `render()`.
 - Estado global `S` con `inf` (grupos del mazo de infección: `groups[0]` = fondo, el último = montón superior; `discard`, `removed`, `epi`) `pl` (configuración y montones de jugadores) y `board` (`outbreaks` 0–8, `cures` B/Y/K/R con `none|cured|eradicated`). `normalize` se aplica en `load()` y `undo()`. Historial de deshacer `H` con instantáneas JSON (`commit(fn)`).
-- IDs de carta: 0-47 ciudades ordenadas por color (B, Y, K, R) y nombre; 48-52 eventos.
+- IDs de carta: 0-47 ciudades por color (B, Y, K, R) y nombre; 48-52 eventos. **Los ids no pueden cambiar** (las partidas guardadas los usan): al renombrar una ciudad, `claveId` en `logica.js` mantiene su posición (Madrás ordena como el antiguo «Chennai», id 28). Para mostrar en orden alfabético se usa `Logica.ordenVista`, no el id.
 - Funciones de `logica.js` para las vistas nuevas: `listaInfeccion(inf)` (montones de arriba abajo con `%` de la próxima carta), `resolveModo(pl)`, `cartasPendientes(pl)` (cartas de jugador sin salir, descontando `dealt` y `drawn`). En `index.html`, `listaPendientes(pl,{a,dato,lista})` pinta la lista de solo lectura o la de la hoja.
 - Interfaz con cadenas de plantilla y delegación de eventos con `data-a` → `ACT[nombre]`.
 - Estilo: fondo verde petróleo, tipografía condensada del sistema, iconos SVG propios en un sprite `<symbol>`. Sin emojis como iconos. Sin assets del juego original (derechos de autor).
@@ -64,4 +64,5 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H
 - **El clasificador de permisos** bloqueó una vez el commit de `eq-release`; se resolvió preguntando al usuario y commiteando desde la sesión principal.
 - **Scroll al registrar desde la lista:** al tocar una fila el repintado cambia la altura; la compensación se ancla al montón por su índice `data-g`, no por su nombre (hay varios «Intermedio») (montones-y-lista, ticket 02).
 - **Briefs:** no añadir al encargo arreglos fuera de los criterios aunque parezcan obvios (p. ej. el de Deshacer con partidas antiguas sin modo): van a mejoras pendientes.
+- **Tablet del usuario (Xiaomi, MIUI):** al girarla, la página de la app instalada se recarga y vuelve a Tablero (el estado se conserva). Si el usuario usa la tablet a la vez que una prueba, aparecen cambios ajenos: respaldar antes su partida (`localStorage`) y restaurarla al final.
 - `load()` solo sanea `board`: una partida manipulada con `S` incompleto deja la app en blanco (mejora pendiente).
