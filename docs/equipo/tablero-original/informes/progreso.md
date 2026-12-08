@@ -1,7 +1,7 @@
 # Progreso: tablero-original
 
 - Rama: feat/tablero-original (repo local, sin remoto).
-- Fase actual: 3 (construir).
+- Fase actual: 4 terminada (verificador PASA, seguridad SEGURO). Pendiente: commit-docs y aprobación (b).
 - Aprobación (a): concedida por el usuario («Ok») para la spec y los 11 tickets.
 - Simplificador: el usuario eligió «Sí, solo este ticket» en el 01 (se vuelve a preguntar en cada ticket). En el 01 no cambió nada. En el 02: «No, solo este ticket». En el 03: «Sí, solo este ticket» (cambios menores). Desde el 04: «Sí, en todos los tickets» (no volver a preguntar).
 - Atribución de commits: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
