@@ -4,16 +4,16 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `node --test` pasa y `for f in logica.js mapa.js sw.js; do node --check $f; done` no da errores.
-- [ ] `sw.js` tiene `CACHE = 'pandemic-v35'` y su lista de precaché incluye cada woff2 añadido; en el navegador, `(await caches.open('pandemic-v35')).keys()` lista las fuentes.
-- [ ] Existe un archivo de licencia OFL por familia (3) junto a las fuentes; ningún `<link>` ni `@import` apunta a `fonts.googleapis.com` / `fonts.gstatic.com` (`grep -rn "googleapis\|gstatic" index.html sw.js` vacío).
-- [ ] Con el servidor parado y la página recargada (sin red), `await document.fonts.ready; [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family+' '+f.weight)` incluye Barlow Condensed 600/700, IBM Plex Mono 500 e IBM Plex Sans 400/500/600.
-- [ ] `getComputedStyle(document.body).backgroundColor` es `rgb(11, 18, 23)` (#0B1217).
-- [ ] Cabecera: marca de 38×38 px naranja con icono de virus, textos «PANDEMIC» y «Control de mazos»; el botón Deshacer mide ≥ 44×44 px y tiene `aria-label` (o texto) «Deshacer»; `ACT.undo` sigue funcionando desde él.
-- [ ] Barra inferior con 4 pestañas en orden Partida, Jugadores, Tablero, Mapa, cada una con icono SVG y etiqueta, ≥ 44 px de alto; la activa tiene color cian (#5CC8FF) y barrita superior; las demás, texto secundario. Al recargar, la activa es Partida.
-- [ ] A 390×844, cabecera y barra coinciden visualmente con las de `diseno/Main.dc.html` (comparación lado a lado).
-- [ ] Contraste ≥ 4.5:1 de los textos de cabecera y pestañas (inactivas incluidas) sobre su fondo.
-- [ ] Todos los ganchos `data-*` del CONTEXTO siguen presentes (`[data-franja]`, `[data-marcador="tasa"]`, `[data-filtros]`, `[data-lista]`, `[data-pile]`…) y la prueba de humo (registrar infección, epidemia, deshacer) funciona.
-- [ ] Ningún emoji en la interfaz; build (no hay), lint (no hay) y tests pasan.
+- [x] `node --test` pasa y `for f in logica.js mapa.js sw.js; do node --check $f; done` no da errores.
+- [x] `sw.js` tiene `CACHE = 'pandemic-v35'` y su lista de precaché incluye cada woff2 añadido; en el navegador, `(await caches.open('pandemic-v35')).keys()` lista las fuentes.
+- [x] Existe un archivo de licencia OFL por familia (3) junto a las fuentes; ningún `<link>` ni `@import` apunta a `fonts.googleapis.com` / `fonts.gstatic.com` (`grep -rn "googleapis\|gstatic" index.html sw.js` vacío).
+- [x] Con el servidor parado y la página recargada (sin red), `await document.fonts.ready; [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family+' '+f.weight)` incluye Barlow Condensed 600/700, IBM Plex Mono 500 e IBM Plex Sans 400/500/600.
+- [x] `getComputedStyle(document.body).backgroundColor` es `rgb(11, 18, 23)` (#0B1217).
+- [x] Cabecera: marca de 38×38 px naranja con icono de virus, textos «PANDEMIC» y «Control de mazos»; el botón Deshacer mide ≥ 44×44 px y tiene `aria-label` (o texto) «Deshacer»; `ACT.undo` sigue funcionando desde él.
+- [x] Barra inferior con 4 pestañas en orden Partida, Jugadores, Tablero, Mapa, cada una con icono SVG y etiqueta, ≥ 44 px de alto; la activa tiene color cian (#5CC8FF) y barrita superior; las demás, texto secundario. Al recargar, la activa es Partida.
+- [x] A 390×844, cabecera y barra coinciden visualmente con las de `diseno/Main.dc.html` (comparación lado a lado).
+- [x] Contraste ≥ 4.5:1 de los textos de cabecera y pestañas (inactivas incluidas) sobre su fondo.
+- [x] Todos los ganchos `data-*` del CONTEXTO siguen presentes (`[data-franja]`, `[data-marcador="tasa"]`, `[data-filtros]`, `[data-lista]`, `[data-pile]`…) y la prueba de humo (registrar infección, epidemia, deshacer) funciona.
+- [x] Ningún emoji en la interfaz; build (no hay), lint (no hay) y tests pasan.
