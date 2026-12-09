@@ -10,3 +10,11 @@
 ## Ticket 01: Mapa de un color y sin brotes
 
 - En curso.
+- Desarrollador: `siguienteFiltro` con test, `FILTROS` por ámbito, `filaFiltros`, Mapa de un color, brotes y «Derrota» fuera, v31. Simplificador: quitado `i-minus`. Revisor APROBADO; verificador PASA (131 tests). Ticket 01 hecho.
+  - Para el ticket 02/03: `ACT.filtro` solo repinta el ámbito `mapa` (añadir repintado y reinicio de `infeccion` y `hoja`); no existe `#d-E` (Eventos necesita icono o trato aparte); la etiqueta del grupo es «Filtro» para todos los ámbitos (pasarla por ámbito, habrá dos grupos con la hoja abierta).
+  - Mejorables: `ACT.filtro` no valida `v` y falla sin `el`; `filtroMapa()` crea un `Set` por ciudad; `linksD` podría usar `FILTROS.mapa` como clave; comentario «botones de 44 px» en el CSS del marcador ya no aplica; pulsar «Todos» sobre «Todos» reencuadra; `reservaMapa` devuelve `izquierda/derecha` siempre 0.
+  - Franja del Tablero: solo la tasa, alineada a la izquierda con hueco a la derecha (estético).
+
+## Ticket 02: filtro de la lista del Tablero
+
+- En curso.

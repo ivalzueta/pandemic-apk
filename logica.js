@@ -224,9 +224,13 @@ function cartasPendientes(pl){
   };
 }
 
+/* Regla de selección de los filtros de vista (valores 'B'|'Y'|'K'|'R'|'E'|'todos'): uno a la vez;
+   pulsar el activo o «todos» vuelve a «todos». */
+const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actual ? 'todos' : pulsado;
+
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, drawPlayer };
+  probEpidemic, drawPlayer, siguienteFiltro };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;

@@ -527,3 +527,12 @@ test('presentación: Madrás va después de Karachi en la lista de infección', 
   assert.ok(k.indexOf('Madrás') > k.indexOf('Karachi'));
   assert.deepEqual(k, [...k].sort((a,b)=>a.localeCompare(b,'es')));
 });
+
+test('siguienteFiltro: un valor a la vez; el activo o «todos» vuelve a todos', () => {
+  assert.equal(L.siguienteFiltro('todos', 'B'), 'B');
+  assert.equal(L.siguienteFiltro('B', 'R'), 'R');
+  assert.equal(L.siguienteFiltro('B', 'B'), 'todos');
+  assert.equal(L.siguienteFiltro('K', 'todos'), 'todos');
+  assert.equal(L.siguienteFiltro('E', 'E'), 'todos');
+  assert.equal(L.siguienteFiltro('todos', 'todos'), 'todos');
+});

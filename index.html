@@ -114,9 +114,9 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
 
-/* ---- Marcadores sobre el mapa: tasa (arriba a la derecha) y brotes (abajo a la izquierda) ----
-   Van dentro de .map pero fuera del svg: fijos al marco, no se mueven con el zoom. Solo ellos
-   capturan toques (el resto del mapa sigue siendo del gesto).
+/* ---- Marcador sobre el mapa: tasa (arriba a la derecha) ----
+   Va dentro de .map pero fuera del svg: fijo al marco, no se mueve con el zoom. Solo él
+   captura toques (el resto del mapa sigue siendo del gesto).
    Escalan con el lado menor del mapa (.map es contenedor de tamaño, 1cqmin = 1 % de min(ancho, alto)):
    el mapa ya no es 2:1, así que el ancho solo no vale (apaisado el alto es lo que falta; en la tablet
    vertical el ancho es enorme). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de
@@ -130,43 +130,22 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .rate li.past{background:#3a2218;color:#c9937a}
 .rate li.past span{text-decoration:line-through}
 .rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 2px #ff6a3d55}
-.mk-brotes{left:4px;bottom:4px;left:max(4px,.8cqmin);bottom:max(4px,.8cqmin);width:44px;border-radius:10px;background:#061520e6;display:flex;flex-direction:column;align-items:center;gap:1px;gap:clamp(1px,.3cqmin,4px)}
-.mk-brotes .icon-btn{background:#0a1a21e6}
-.mk-brotes .cnt{font:700 14px/1 var(--f-disp);font-size:clamp(14px,2.2cqmin,22px)}
-.mk-brotes .cnt small{font-size:12px;color:var(--mut)}
-.mk-brotes .pips{width:20px;height:36px;width:clamp(20px,2.8cqmin,28px);height:clamp(36px,7cqmin,70px);display:block}
-.mk-brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.mk-brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
-.mk-brotes.max .pip.on{fill:var(--R)}
-.mk-brotes.max .cnt{color:var(--R)}
 /* Tableta (1024x768 y mayores): letra de al menos 14 px y casillas más grandes */
 @media (min-width:900px) and (min-height:541px){
   .mk-tasa .lb{font-size:clamp(14px,1.3cqmin,16px)}
   .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
-  .mk-brotes .cnt{font-size:clamp(16px,2.2cqmin,22px)}
-  .mk-brotes .cnt small{font-size:14px}
 }
 
-/* ---- Franja del Tablero: tasa (solo lectura) y brotes, arriba de la lista ----
-   Propia, sin cqw: no vive dentro de .map. Alto de unos 56 px; botones de 44 px. */
+/* ---- Franja del Tablero: tasa (solo lectura), arriba de la lista ----
+   Propia, sin cqw: no vive dentro de .map. */
 .franja{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:4px 8px 4px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line);min-width:0}
 .franja .fr-tasa{display:flex;flex-direction:column;gap:3px;min-width:0}
 .franja .lb{font:600 12px/1 var(--f-body);color:var(--mut);white-space:nowrap}
 .franja .rate{gap:2px}
 .franja .rate li{width:24px;height:26px;font-size:13px}
-.franja .fr-brotes{display:flex;align-items:center;flex:none}
-.franja .fr-brotes .mid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px}
-.franja .cnt{font:700 15px/1 var(--f-disp);white-space:nowrap}
-.franja .cnt small{font-size:12px;color:var(--mut)}
-.franja .pips{width:40px;height:6px;display:block}
-.franja .pip{fill:var(--s2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.franja .pip.on{fill:var(--alarm);stroke:#1c0a03}
-.franja .fr-brotes.max .pip.on,.franja .fr-brotes.max .cnt{fill:var(--R);color:var(--R)}
 @media (min-width:900px){
   .franja .rate li{width:34px;height:34px;font-size:18px}
   .franja .lb{font-size:13px}
-  .franja .fr-brotes .mid{min-width:60px}
-  .franja .pips{width:56px;height:8px}
 }
 
 /* ---- Descarte (tira horizontal) ---- */
@@ -358,14 +337,6 @@ main.board{max-width:none}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
   body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
   body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
-  /* Brotes en una fila ([-] n/8 [+], sin las casillas) en la esquina inferior izquierda: una columna de
-     144 px no cabe en el cuarto inferior de un mapa de ~250 px y taparía una franja de ciudades. */
-  .mk-brotes{flex-direction:row;width:auto;gap:4px;padding:0 2px}
-  .mk-brotes [data-a="outDown"]{order:-1}
-  .mk-brotes [data-a="outUp"]{order:1}
-  /* Casillas ocultas solo a la vista (no display:none): el svg conserva role="img" y su aria-label «n de 8 brotes» */
-  .mk-brotes .pips{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
-  .mk-brotes .cnt{min-width:3.2em;text-align:center}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
@@ -404,7 +375,6 @@ main.board{max-width:none}
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 2.6-3.2 14.4 0 17M12 3.5c3.2 2.6 3.2 14.4 0 17"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
@@ -494,41 +464,34 @@ const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' :
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
 const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
 const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
-const marcadores = (ri, ob, epi, MX) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
-    ${listaTasa(ri)}</div>
-  <div class="mk mk-brotes ${ob===MX?'max':''}" data-marcador="brotes">
-    <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
-    <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
-    <svg class="pips" viewBox="0 0 20 50" preserveAspectRatio="none" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<rect class="pip ${i<ob?'on':''}" x="1" y="${(MX-1-i)*6.25+.5}" width="18" height="5" rx="1.5"/>`).join('')}</svg>
-    <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
-  </div>`;
-/* Franja del Tablero: mismos ganchos que los marcadores del Mapa (data-marcador, data-a), otra disposición. */
-const franja = (ri, ob, epi, MX) => `<div class="franja" data-franja>
+const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
+    ${listaTasa(ri)}</div>`;
+/* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
+const franja = (ri, epi) => `<div class="franja" data-franja>
   <div class="fr-tasa" data-marcador="tasa">${listaTasa(ri)}
     <span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
-  <div class="fr-brotes ${ob===MX?'max':''}" data-marcador="brotes">
-    <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
-    <div class="mid"><div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
-      <svg class="pips" viewBox="0 0 50 6" preserveAspectRatio="none" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<rect class="pip ${i<ob?'on':''}" x="${i*6.25+.5}" y=".5" width="5.25" height="5" rx="1"/>`).join('')}</svg></div>
-    <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
-  </div>
 </div>`;
-/* Filtro de colores: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Se reinicia a los
-   cuatro en cada cambio de pestaña. Las conexiones se cachean por selección. */
+/* Filtros: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
+   ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
+   cachean por selección. */
 const COLS = ['B','Y','K','R'];
-let FILTRO = new Set(COLS);
+const FILTROS = { mapa:'todos', infeccion:'todos', hoja:'todos' };
+const filtroMapa = () => FILTROS.mapa==='todos' ? new Set(COLS) : new Set([FILTROS.mapa]);   // colores visibles
 const linksCache = {};
 function linksD(vis){
-  const key = [...FILTRO].sort().join('');
+  const key = [...filtroMapa()].sort().join('');
   if (linksCache[key]==null){
     const n = new Set(vis.map(c=>c.name));
     linksCache[key] = Mapa.LINKS.filter(l=>n.has(l.a)&&n.has(l.b)).flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
   }
   return linksCache[key];
 }
-const filtros = () => `<div class="filtros" data-filtros role="group" aria-label="Colores visibles">`
-  + COLS.map(k=>`<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-v="${k}" aria-pressed="${FILTRO.has(k)}" aria-label="${COLORS[k].n}"><svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg></button>`).join('')
-  + `<button class="ftr todos" data-a="filtro" data-v="todos" aria-pressed="${FILTRO.size===COLS.length}">Todos</button></div>`;
+/* Fila de filtros común a todos los ámbitos: una opción activa a la vez (Logica.siguienteFiltro). */
+const filaFiltros = (ambito, opciones, activo) => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="Filtro">`
+  + opciones.map(k=>k==='todos'
+    ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
+    : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}"><svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg></button>`).join('')
+  + `</div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
@@ -545,7 +508,7 @@ function boardMap(P, marc=''){
     <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>`;
   }
   const HALF = 12, RING = 16, GLOW = 24;   // mitad del lado del símbolo y radio del anillo de cada ciudad
-  const vis = CITIES.slice(0, N_CITIES).filter(c=>FILTRO.has(c.col));
+  const vis = CITIES.slice(0, N_CITIES).filter(c=>filtroMapa().has(c.col));
   const cities = vis.map(c=>{
     const { x, y } = pos[c.name];
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
@@ -582,8 +545,8 @@ const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
 /* Etiquetas. Nombre (.nm, clase zn en .map): con k >= ZOOM_ETIQUETAS. Porcentaje (.pc,
    clase zp): siempre con una selección que no sea «Todos» y nunca con «Todos». */
-const porcentajesVisibles = () => FILTRO.size < COLS.length;
-const ciudadesVisibles = () => Mapa.CITIES.filter(c=>FILTRO.has(CITIES[ID_BY_NAME[c.name]].col));
+const porcentajesVisibles = () => FILTROS.mapa !== 'todos';
+const ciudadesVisibles = () => Mapa.CITIES.filter(c=>filtroMapa().has(CITIES[ID_BY_NAME[c.name]].col));
 const lejosDeBase = () => !igualEnc(VIEW, BASE);
 const fitBtn = () => lejosDeBase() ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
 let vpFrame = 0;
@@ -707,9 +670,8 @@ function onResize(){
   const barra = w===MEDIDA.w && Math.abs(h - MEDIDA.h) < .2 * MEDIDA.h;
   medirMapa(!barra, barra); applyView();
 }
-/* Reserva por lado (unidades de vista) que no deben ocupar las ciudades: la tasa arriba, los brotes a
-   la izquierda (en columna) o abajo (en fila, apaisado) y el sitio de «Ver todo» (6 px de margen + 44 de
-   alto) abajo, esté o no visible. */
+/* Reserva por lado (unidades de vista) que no deben ocupar las ciudades: la tasa arriba y el sitio de
+   «Ver todo» (6 px de margen + 44 de alto) abajo, esté o no visible. */
 const FIT_PX = 50, PAD_ETIQUETA = 2;   // PAD: el trazo del texto sobresale de su caja
 /* BASE para `nombres`: la reserva de etiquetas es lo que se verá en BASE. Primero solo porcentajes; si ese
    encuadre llega a k >= ZOOM_ETIQUETAS se verán también los nombres y se recalcula con ellos. Si con nombres
@@ -734,13 +696,11 @@ function medidaEtiquetas(map){
 }
 function reservaMapa(map){
   const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
-  const x0 = r.left + map.clientLeft, y0 = r.top + map.clientTop;
-  const tasa = map.querySelector('[data-marcador="tasa"]'), brotes = map.querySelector('[data-marcador="brotes"]');
-  const rb = brotes && brotes.getBoundingClientRect(), fila = rb && rb.width > rb.height;
+  const y0 = r.top + map.clientTop;
+  const tasa = map.querySelector('[data-marcador="tasa"]');
   return {
     arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
-    izquierda: rb && !fila ? Math.max(0, (rb.right - x0) * u) : 0,
-    abajo: Math.max(FIT_PX, fila ? r.bottom - rb.top : 0) * u, derecha: 0
+    izquierda: 0, abajo: FIT_PX * u, derecha: 0
   };
 }
 /* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)
@@ -775,14 +735,13 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 function viewMapa(){
   const I = S.inf;
-  return filtros() + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), S.board.outbreaks, I.epi, Logica.MAX_OUTBREAKS));
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa) + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
 }
 
 function viewBoard(){
   const I = S.inf, gs = I.groups;
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  const ri = Logica.rateIndex(I.epi), ob = S.board.outbreaks, MX = Logica.MAX_OUTBREAKS;
-  let h = franja(ri, ob, I.epi, MX);
+  let h = franja(Logica.rateIndex(I.epi), I.epi);
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -892,7 +851,7 @@ function viewGame(){
 function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
-  if (entra) FILTRO = new Set(COLS);
+  if (entra && tab==='mapa') FILTROS.mapa = 'todos';
   app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
   if (tab==='mapa') medirMapa(entra || reenc);
@@ -946,15 +905,12 @@ const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
   fitMap:()=>setView(BASE),
-  filtro:(id,v)=>{
-    if (v==='todos') FILTRO = new Set(COLS);
-    else if (COLS.includes(v)){
-      if (!FILTRO.has(v)) FILTRO = new Set([...FILTRO, v]);
-      else if (FILTRO.size===1){ toast('Elige al menos un color'); return; }
-      else FILTRO = new Set([...FILTRO].filter(k=>k!==v));
-    } else return;
-    reenc = true; render();
-    const b = document.querySelector(`[data-a="filtro"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
+  filtro:(id,v,el)=>{
+    const amb = el.dataset.ambito;
+    if (!(amb in FILTROS)) return;
+    FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
+    if (amb==='mapa'){ reenc = true; render(); }
+    const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
   },
   close:()=>closeModal(),
   draw:(id)=>{
@@ -982,22 +938,6 @@ const ACT = {
       <div class="result">${name?`<b>${name} infectada</b><p>Coloca 3 cubos.</p>`:'<b>Epidemia registrada</b>'}
         <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
       <button class="btn go" data-a="close">Seguir</button>`);
-  },
-  outUp:()=>{
-    const r = Logica.changeOutbreaks(S, 1);
-    if (r.state.board.outbreaks===S.board.outbreaks) return;
-    haptic(10); commit(()=>{ S = r.state; });
-    if (r.reachedEight){
-      haptic([60,40,120]);
-      openModal(`<div class="shd"><h3 class="alarm">Derrota</h3><button class="icon-btn" data-a="close" aria-label="Cerrar">${ic('x')}</button></div>
-        <div class="result"><b>8 brotes</b><p>Se han producido 8 brotes: la partida está perdida. Puedes cerrar este aviso y bajar el contador si te has equivocado.</p></div>
-        <button class="btn ghost" data-a="close">Cerrar</button>`);
-    }
-  },
-  outDown:()=>{
-    const r = Logica.changeOutbreaks(S, -1);
-    if (r.state.board.outbreaks===S.board.outbreaks) return;
-    haptic(8); commit(()=>{ S = r.state; });
   },
   pdraw:()=>{
     if (curPile()<0) return;
