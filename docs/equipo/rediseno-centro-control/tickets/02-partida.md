@@ -4,13 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Con `S=fresh();H=[];save();render()` en Partida: chips muestran los valores de preparación (p. ej. «4 jugadores», dificultad + «5 epidemias», «Sin apuntar») y no aparece «En curso»; KPI de cartas de jugador muestra «—».
-- [ ] Tras `ACT.start()`: aparece «En curso»; KPI Epidemias muestra `${S.inf.epi}/${S.pl.epis}` (p. ej. «0/5»); tras una epidemia, «1/5».
-- [ ] KPI «Cartas de infección» coincide con la casilla `aria-current="step"` de `[data-marcador="tasa"]` del Tablero; KPI «Cartas de jugador» coincide con el total de cartas de Jugadores.
-- [ ] Partida antigua B del CONTEXTO (sin modo, con cartas apuntadas) muestra el chip «Apuntando»; la A, «Sin apuntar».
-- [ ] «Nueva partida» pide confirmación y, aceptada, deja la app en Partida con estado nuevo (como antes).
-- [ ] A 375×812 y 390×844 la pantalla coincide en estructura con `diseno/Main.dc.html` (las cifras del diseño son de relleno).
-- [ ] Botones ≥ 44 px de alto; contraste de texto ≥ 4.5:1 (chips #C5D1D7 incluidos).
-- [ ] `node --test` pasa; ganchos `data-*` intactos; prueba de humo correcta.
+- [x] Con `S=fresh();H=[];save();render()` en Partida: chips muestran los valores de preparación (p. ej. «4 jugadores», dificultad + «5 epidemias», «Sin apuntar») y no aparece «En curso»; KPI de cartas de jugador muestra «—».
+- [x] Tras `ACT.start()`: aparece «En curso»; KPI Epidemias muestra `${S.inf.epi}/${S.pl.epis}` (p. ej. «0/5»); tras una epidemia, «1/5».
+- [x] KPI «Cartas de infección» coincide con la casilla `aria-current="step"` de `[data-marcador="tasa"]` del Tablero; KPI «Cartas de jugador» coincide con el total de cartas de Jugadores.
+- [x] Partida antigua B del CONTEXTO (sin modo, con cartas apuntadas) muestra el chip «Apuntando»; la A, «Sin apuntar».
+- [x] «Nueva partida» pide confirmación y, aceptada, deja la app en Partida con estado nuevo (como antes).
+- [x] A 375×812 y 390×844 la pantalla coincide en estructura con `diseno/Main.dc.html` (las cifras del diseño son de relleno).
+- [x] Botones ≥ 44 px de alto; contraste de texto ≥ 4.5:1 (chips #C5D1D7 incluidos).
+- [x] `node --test` pasa; ganchos `data-*` intactos; prueba de humo correcta.

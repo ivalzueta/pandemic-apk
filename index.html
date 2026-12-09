@@ -323,19 +323,35 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 #toast button{border:0;background:#0a1a21;color:#fff;border-radius:10px;height:44px;min-width:44px;padding:0 14px;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
 
 /* ---- Partida ---- */
-.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);margin-top:10px}
-.rows details{border-top:1px solid var(--line)}.rows details:first-child{border-top:0}
-.rows summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 14px;font:700 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.pg{display:flex;flex-direction:column;gap:22px;padding-top:14px}
+.pg>section{display:flex;flex-direction:column;gap:10px}
+.pg h2{margin:0}
+.pg .sh{display:flex;align-items:baseline;justify-content:space-between}
+.pg .sh h2{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em}
+.encurso{display:flex;align-items:center;gap:6px;font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--ok)}
+.encurso i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpis .panel-c{display:flex;flex-direction:column;gap:4px}
+.kpis b{font:600 40px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.kpis b.epi{color:var(--alarm)}
+.kpis b small{font-size:22px;color:var(--mut)}
+.kpis span{font-size:12px;line-height:1.25;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.rows{border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
+.rows details{border-top:1px solid var(--line2)}.rows details:first-child{border-top:0}
+.rows summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:500;cursor:pointer}
 .rows summary::-webkit-details-marker{display:none}
-.rows summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mut)}
-.rows details[open] summary::after{content:"–"}
-.rows .body{padding:0 14px 16px;color:var(--mut);font-size:14px}
+.rows summary .ic{width:20px;height:20px;stroke-width:1.8}
+.rows summary .t{flex:1}
+.rows summary .chev{width:18px;height:18px;stroke-width:2;color:var(--mut);transition:transform .2s var(--ease)}
+.rows details[open] summary .chev{transform:rotate(90deg)}
+.rows .body{padding:0 16px 16px;color:var(--mut);font-size:14px}
 .rows .body p{margin:0 0 10px}
 .rows .body b{color:var(--tx)}
-.stat3{display:flex;gap:8px;margin-top:10px}
-.stat3 div{flex:1;padding:12px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
-.stat3 b{display:block;font:700 26px/1 var(--f-disp)}
-.stat3 span{font-size:12px;color:var(--mut)}
+.peligro{border:1px dashed #5A2A1C;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#140F0E}
+.pg .peligro-h{color:var(--alarm-lt)}
+.btn-pel{border:1px solid var(--alarm-ln);background:var(--alarm-bg);color:var(--alarm-lt)}
+.peligro small{font-size:12px;color:var(--mut);text-align:center}
 
 /* ---- Diseño adaptable ----
    Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
@@ -404,6 +420,8 @@ main.board{max-width:none}
   <symbol id="d-Y" viewBox="0 0 24 24"><path d="M12 2.8L21.6 20H2.4z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-K" viewBox="0 0 24 24"><path d="M12 2.2L21.8 12 12 21.8 2.2 12z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -856,22 +874,39 @@ function viewPl(){
 }
 
 function viewGame(){
-  const I = S.inf, pl = S.pl;
-  return `<div class="stat3">
-      <div><b class="num">${I.epi}</b><span>epidemias</span></div>
-      <div><b class="num">${rate()}</b><span>cartas de infección</span></div>
-      <div><b class="num">${pl.piles?remaining():'—'}</b><span>cartas de jugador</span></div></div>
-    <div class="rows">
-      <details><summary>Cómo funciona</summary><div class="body">
-        <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
-        <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
-        <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
-      <details><summary>Limitaciones</summary><div class="body">
-        <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
-    </div>
-    <h2>Zona de peligro</h2>
-    <button class="btn warn" data-a="resetPl">Reiniciar mazo de jugadores</button>
-    <button class="btn warn" data-a="newGame">Nueva partida</button>`;
+  const I = S.inf, pl = S.pl, enCurso = !!pl.piles;
+  const modo = MODOS.find(m=>m.id===pl.modo).n;
+  const chev = ic('chev').replace('class="ic"','class="ic chev"');
+  return `<div class="pg">
+    <section>
+      <div class="sh"><h2 class="etq">Estado de la partida</h2>${enCurso?'<span class="encurso" data-encurso><i></i>EN CURSO</span>':''}</div>
+      <div class="kpis">
+        <div class="panel-c"><b class="epi" data-kpi="epidemias">${I.epi}<small>/${pl.epis}</small></b><span>epidemias</span></div>
+        <div class="panel-c"><b data-kpi="infeccion">${rate()}</b><span>cartas de infección</span></div>
+        <div class="panel-c"><b data-kpi="jugador">${enCurso?remaining():'—'}</b><span>cartas de jugador</span></div>
+      </div>
+      <div class="chips" data-chips><span class="chip">${pl.players} jugadores</span><span class="chip">${DIFF[pl.epis]} · ${pl.epis} epidemias</span><span class="chip">${modo}</span></div>
+    </section>
+    <section>
+      <h2 class="etq">Ayuda</h2>
+      <div class="rows">
+        <details><summary><svg class="ic" style="color:var(--focus)" aria-hidden="true"><use href="#i-q"/></svg><span class="t">Cómo funciona</span>${chev}</summary><div class="body">
+          <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
+          <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
+          <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
+        <details><summary><svg class="ic" style="color:var(--amber)" aria-hidden="true"><use href="#i-alerta"/></svg><span class="t">Limitaciones</span>${chev}</summary><div class="body">
+          <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
+      </div>
+    </section>
+    <section>
+      <h2 class="etq peligro-h">Zona de peligro</h2>
+      <div class="peligro">
+        <button class="btn-s btn-pel" data-a="resetPl">Reiniciar mazo de jugadores</button>
+        <button class="btn-p" data-a="newGame">Nueva partida</button>
+        <small>Las dos acciones piden confirmación.</small>
+      </div>
+    </section>
+  </div>`;
 }
 
 function render(){

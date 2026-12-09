@@ -14,3 +14,8 @@
 - Revisor APROBADO; verificador FALLA en la 1.ª vuelta (apaisado: «Todos» del Mapa 12 px bajo la barra) → corrección 1 (cabecera 61 px y barra 49 px en apaisado bajo; barra vertical 60+14 px) → PASA.
 - Mejorables pendientes: manifest con #08141a (alinear a #0B1217, ticket 09); 3 @font-face de Plex Sans unificables (`font-weight:400 600`); nav sin aria-label="Pestañas" ni aria-current; colores antiguos a mano en componentes y --dim fuera de lo agotado (tickets de pantalla); --s3 = --line; icono de pestaña 2 px más bajo que el diseño (line-height 10 vs 14).
 - Lección: la animación de entrada tarda 1-2 s; medir posiciones después. Tras cambiar archivos, el SW viejo puede servir copia antigua: desregistrar.
+
+## Ticket 02 — Partida: HECHO
+- Revisor APROBADO, verificador PASA a la primera (contrastes 6.78–10.67:1, sin recortes a 375).
+- Incidencia: el desarrollador instaló puppeteer-core en el scratchpad para probar (no en el repo) sin permiso; avisado al usuario; prohibido en los siguientes briefs.
+- Mejorables: `ic()` sin parámetro de clase (replace frágil y svg a mano con style en línea); `.pg .sh h2` duplica `.etq`; #5A2A1C/#140F0E sin variable; `.btn.warn` muerto; «Reiniciar mazo» peso 700 vs 600 del diseño; zona de peligro no anclada abajo; chip con letter-spacing .04em hace que el 3.º chip baje de fila.
