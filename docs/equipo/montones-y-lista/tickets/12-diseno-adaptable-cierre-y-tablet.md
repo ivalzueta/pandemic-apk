@@ -6,7 +6,7 @@ Historias 116-119, 122-124, 127, 128 y 130 de la ampliación, y cierre de la 93-
 
 **Bloqueado por:** 11 (Mapa con aire de mesa de juego).
 
-**Estado:** ready-for-agent
+**Estado:** in-progress (falta la prueba en la tablet)
 
 ## Notas
 
@@ -22,33 +22,33 @@ Historias 116-119, 122-124, 127, 128 y 130 de la ampliación, y cierre de la 93-
 
 En 375x812, 812x375 y 1024x768, en el Tablero:
 
-- [ ] `document.documentElement.scrollWidth <= innerWidth` es `true`.
-- [ ] Los rectángulos de `[data-marcador="tasa"]` y `[data-marcador="brotes"]` están dentro del de `.map` con al menos 4 px de margen, no se cortan entre sí ni con «Ver todo» (a 2x y 4x), y el de la tasa está en el cuarto superior derecho y el de brotes en el cuarto inferior izquierdo del mapa (por su centro).
-- [ ] Ninguno de los dos marcadores ocupa más del 45 % del alto del mapa (tasa) ni del 85 % (brotes con sus botones), ni más del 60 % del ancho (tasa) ni del 20 % (brotes).
-- [ ] A 812x375 cada marcador es más pequeño que a 1024x768 (alto de las casillas de tasa y de la columna) y `[data-a="outUp"]`, `[data-a="outDown"]` y «Ver todo» siguen midiendo al menos 44x44 px; lo mismo en los otros dos tamaños.
-- [ ] Texto legible: el tamaño de letra calculado de los valores de tasa y del contador de brotes es al menos 12 px a 812x375 y 375x812, y al menos 14 px a 1024x768; ningún texto de los marcadores está cortado (`scrollWidth <= clientWidth` en cada casilla y en la etiqueta «n epidemias»).
-- [ ] Ciudades tapadas: el snippet del ticket 10 devuelve lista vacía en los tres tamaños, o, si el jefe aceptó en el ticket 10 alguna, como mucho esas mismas; el número y los nombres se anotan en el ticket.
-- [ ] Ninguna ciudad queda inaccesible: para cada ciudad tapada (si hay), `setView(Mapa.dobleToque(Mapa.ENCUADRE_INICIAL,{x:c.x,y:c.y}))` deja su centro fuera de todos los marcadores.
-- [ ] A 812x375, al cargar sin desplazar: mapa completo a la izquierda con los dos marcadores sobre él, y descarte y lista de infección a la derecha, como antes de la ampliación pero sin el panel; el dock de Epidemia no tapa el mapa.
-- [ ] Giro: con 3 brotes, 2 epidemias y el mapa a 2x, pasar de 375x812 a 812x375, a 1024x768 y vuelta a 375x812: en cada paso los marcadores muestran 3 brotes y la tercera casilla actual, cumplen los criterios de posición de arriba, `VIEW` es válido (`JSON.stringify(Mapa.limitarEncuadre(VIEW))===JSON.stringify(VIEW)`) y `H.length` no cambia.
+- [x] `document.documentElement.scrollWidth <= innerWidth` es `true`.
+- [x] Los rectángulos de `[data-marcador="tasa"]` y `[data-marcador="brotes"]` están dentro del de `.map` con al menos 4 px de margen, no se cortan entre sí ni con «Ver todo» (a 2x y 4x), y el de la tasa está en el cuarto superior derecho y el de brotes en el cuarto inferior izquierdo del mapa (por su centro).
+- [x] Ninguno de los dos marcadores ocupa más del 45 % del alto del mapa (tasa) ni del 85 % (brotes con sus botones), ni más del 60 % del ancho (tasa) ni del 20 % (brotes).
+- [x] A 812x375 cada marcador es más pequeño que a 1024x768 (alto de las casillas de tasa y de la columna) y `[data-a="outUp"]`, `[data-a="outDown"]` y «Ver todo» siguen midiendo al menos 44x44 px; lo mismo en los otros dos tamaños.
+- [x] Texto legible: el tamaño de letra calculado de los valores de tasa y del contador de brotes es al menos 12 px a 812x375 y 375x812, y al menos 14 px a 1024x768; ningún texto de los marcadores está cortado (`scrollWidth <= clientWidth` en cada casilla y en la etiqueta «n epidemias»).
+- [x] Ciudades tapadas: el snippet del ticket 10 devuelve lista vacía en los tres tamaños, o, si el jefe aceptó en el ticket 10 alguna, como mucho esas mismas; el número y los nombres se anotan en el ticket.
+- [x] Ninguna ciudad queda inaccesible: para cada ciudad tapada (si hay), `setView(Mapa.dobleToque(Mapa.ENCUADRE_INICIAL,{x:c.x,y:c.y}))` deja su centro fuera de todos los marcadores.
+- [x] A 812x375, al cargar sin desplazar: mapa completo a la izquierda con los dos marcadores sobre él, y descarte y lista de infección a la derecha, como antes de la ampliación pero sin el panel; el dock de Epidemia no tapa el mapa.
+- [x] Giro: con 3 brotes, 2 epidemias y el mapa a 2x, pasar de 375x812 a 812x375, a 1024x768 y vuelta a 375x812: en cada paso los marcadores muestran 3 brotes y la tercera casilla actual, cumplen los criterios de posición de arriba, `VIEW` es válido (`JSON.stringify(Mapa.limitarEncuadre(VIEW))===JSON.stringify(VIEW)`) y `H.length` no cambia.
 
 Prueba de humo en los tres tamaños, desde `S=fresh();H=[];save();render()`:
 
-- [ ] Registrar 3 ciudades tocando filas de la lista; registrar 1 tocando el mapa (`tap()` del ticket 10, espera 400 ms); doble toque en el mapa hace `VIEW.k===2` sin registrar; «Ver todo» vuelve a 1x.
-- [ ] Lanzar Epidemia eligiendo una del fondo: la tasa pasa a la segunda casilla con «1 epidemia» y la lista muestra «Montón superior · 5» (las 4 registradas más la de la epidemia) y el mapa esas 5 ciudades; deshacer vuelve atrás tasa, lista y mapa.
-- [ ] Subir 8 brotes con el botón +: aviso «Derrota», cerrar, bajar a 7 con −; `ACT.undo()` sube a 8 sin volver a abrir el aviso, como hoy; otro `ACT.undo()` vuelve a 7.
-- [ ] Un clic, un arrastre y un pellizco sintéticos (ticket 10) que empiezan sobre cada marcador no registran ciudad ni cambian `VIEW`.
+- [x] Registrar 3 ciudades tocando filas de la lista; registrar 1 tocando el mapa (`tap()` del ticket 10, espera 400 ms); doble toque en el mapa hace `VIEW.k===2` sin registrar; «Ver todo» vuelve a 1x.
+- [x] Lanzar Epidemia eligiendo una del fondo: la tasa pasa a la segunda casilla con «1 epidemia» y la lista muestra «Montón superior · 5» (las 4 registradas más la de la epidemia) y el mapa esas 5 ciudades; deshacer vuelve atrás tasa, lista y mapa.
+- [x] Subir 8 brotes con el botón +: aviso «Derrota», cerrar, bajar a 7 con −; `ACT.undo()` sube a 8 sin volver a abrir el aviso, como hoy; otro `ACT.undo()` vuelve a 7.
+- [x] Un clic, un arrastre y un pellizco sintéticos (ticket 10) que empiezan sobre cada marcador no registran ciudad ni cambian `VIEW`.
 
 Cierre:
 
-- [ ] Partidas guardadas: las partidas A y B de `docs/equipo/CONTEXTO.md` cargadas y recargadas abren en Tablero con el mapa nuevo, 2 brotes, la tasa en la segunda casilla con «1 epidemia», «Montón superior · 3» en la lista, y en Jugadores el modo que les corresponde (`sinApuntar` en A, `apuntando` en B).
-- [ ] Sin conexión a 375x812: tras cargar con conexión y con el `CACHE` final en `caches.keys()` y el SW controlando la página, cortar el servidor y recargar: el Tablero abre con el mapa nuevo y los marcadores; se puede registrar una carta desde la lista y otra desde el mapa, subir y bajar un brote, lanzar una epidemia y deshacer; Jugadores roba; sin errores en consola.
-- [ ] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres; `grep -nE "url\(['\"]?(https?:|//)|@import|@font-face" index.html` no devuelve nada; con conexión, Network solo muestra peticiones a `localhost:48123`.
-- [ ] Sin arte del juego original: `git diff --name-only --diff-filter=A c3e8abc` no lista archivos de imagen ni de fuente; `document.querySelectorAll('#app .map image, #app .map foreignObject').length===0`; `git diff c3e8abc -- index.html | grep -iE "^\+.*(pandemi|<image|data:image)"` no devuelve nada.
-- [ ] `sw.js`: `CACHE` es mayor que `pandemic-v23` (y una versión por encima de la del ticket 11 si este ticket cambió archivos cacheados); `git diff c3e8abc -- sw.js` solo cambia la línea de `CACHE`; cada archivo de `FILES` existe.
-- [ ] La lista de infección, la pestaña Jugadores y la pestaña Partida se ven y funcionan como en `c3e8abc` (los criterios de áreas táctiles y de nombres sin cortar del ticket 07 siguen pasando en los tres tamaños).
-- [ ] `docs/equipo/CONTEXTO.md` incluye los ganchos nuevos y el `CACHE` actual: `grep -c 'data-marcador\|\.glow\|pandemic-v2[2-9]' docs/equipo/CONTEXTO.md` devuelve al menos 3 y `grep -c '\.marc\b' docs/equipo/CONTEXTO.md` devuelve 0 o solo menciona que ya no existe.
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] Partidas guardadas: las partidas A y B de `docs/equipo/CONTEXTO.md` cargadas y recargadas abren en Tablero con el mapa nuevo, 2 brotes, la tasa en la segunda casilla con «1 epidemia», «Montón superior · 3» en la lista, y en Jugadores el modo que les corresponde (`sinApuntar` en A, `apuntando` en B).
+- [x] Sin conexión a 375x812: tras cargar con conexión y con el `CACHE` final en `caches.keys()` y el SW controlando la página, cortar el servidor y recargar: el Tablero abre con el mapa nuevo y los marcadores; se puede registrar una carta desde la lista y otra desde el mapa, subir y bajar un brote, lanzar una epidemia y deshacer; Jugadores roba; sin errores en consola.
+- [x] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres; `grep -nE "url\(['\"]?(https?:|//)|@import|@font-face" index.html` no devuelve nada; con conexión, Network solo muestra peticiones a `localhost:48123`.
+- [x] Sin arte del juego original: `git diff --name-only --diff-filter=A c3e8abc` no lista archivos de imagen ni de fuente; `document.querySelectorAll('#app .map image, #app .map foreignObject').length===0`; `git diff c3e8abc -- index.html | grep -iE "^\+.*(pandemi|<image|data:image)"` no devuelve nada.
+- [x] `sw.js`: `CACHE` es mayor que `pandemic-v23` (y una versión por encima de la del ticket 11 si este ticket cambió archivos cacheados); `git diff c3e8abc -- sw.js` solo cambia la línea de `CACHE`; cada archivo de `FILES` existe.
+- [x] La lista de infección, la pestaña Jugadores y la pestaña Partida se ven y funcionan como en `c3e8abc` (los criterios de áreas táctiles y de nombres sin cortar del ticket 07 siguen pasando en los tres tamaños).
+- [x] `docs/equipo/CONTEXTO.md` incluye los ganchos nuevos y el `CACHE` actual: `grep -c 'data-marcador\|\.glow\|pandemic-v2[2-9]' docs/equipo/CONTEXTO.md` devuelve al menos 3 y `grep -c '\.marc\b' docs/equipo/CONTEXTO.md` devuelve 0 o solo menciona que ya no existe.
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
 
 ## Prueba en la tablet (jefe de proyecto, con adb)
 
