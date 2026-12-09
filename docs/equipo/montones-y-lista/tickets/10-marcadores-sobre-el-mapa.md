@@ -6,7 +6,7 @@ Historias 101-122, 125, 126 y 129 de la ampliación. Va antes que el aspecto del
 
 **Bloqueado por:** Ninguno (puede empezar ya).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -41,27 +41,27 @@ const ms=[...document.querySelectorAll('#app .map [data-marcador], #app .map .fi
 
 Funcionamiento (a 375x812 salvo que se diga otra cosa):
 
-- [ ] `document.querySelector('.marc')===null` y en el Tablero no aparece el texto «Curas» ni ningún control de curas; `S.board.cures` sigue existiendo en el estado.
-- [ ] El primer elemento tras `.map` dentro de `#app` es la nota de infección inicial (partida limpia) o el título «Descarte» (con `S.inf.epi>0`); la lista `[data-lista="infeccion"]` sigue presente.
-- [ ] `[data-marcador="tasa"]` y `[data-marcador="brotes"]` están dentro de `#app .map` y no dentro de su `svg` (`el.closest('.map svg')===null`). Con el mapa a 1x: el centro de la tasa está en la mitad superior derecha del rectángulo del mapa y el de los brotes en la mitad inferior izquierda.
-- [ ] Tasa: hay 7 `li` con los valores 2,2,2,3,3,4,4. Desde partida limpia, con 0, 1 y 3 epidemias (`ACT.epiPick(id)` con una ciudad del fondo) y tras `ACT.undo()`: el índice del `li[aria-current="step"]` es `Logica.rateIndex(S.inf.epi)`, el número de `li.past` es ese mismo índice, y la etiqueta junto a la fila dice «0 epidemias», «1 epidemia», «3 epidemias».
-- [ ] Tasa de solo lectura: `document.querySelectorAll('[data-marcador="tasa"] button, [data-marcador="tasa"] [data-a]').length===0`; un clic sobre la casilla actual no cambia `H.length` ni `S`.
-- [ ] Brotes: desde 0, `[data-a="outDown"]` está `disabled`; 8 clics en `[data-a="outUp"]` dejan `S.board.outbreaks===8`, `H.length===8`, `[data-a="outUp"]` `disabled`, el marcador con su estado de máximo (clase `max`) y el `aria-label` «8 de 8 brotes»; en cada paso el `aria-label` y el contador `aria-live` muestran el valor.
-- [ ] **Derrota (no se rompe):** el octavo clic en + abre `#modal.show` con el título «Derrota»; «Cerrar» lo cierra; un clic en − deja 7 brotes y el aviso no reaparece.
-- [ ] **Deshacer de brotes (no se rompe):** tras subir 2 brotes, `ACT.undo()` deja 1 y `H.length` baja en 1.
-- [ ] Tocar una casilla de la columna de brotes (clic en su centro) no cambia el valor ni `H.length`.
-- [ ] Toques sobre marcadores: `tap()` sobre cada casilla de tasa, sobre la columna de brotes y sobre los botones + y − (con `pointerType:'touch'`), esperando 400 ms: ninguna ciudad pasa al descarte y `VIEW` no cambia (los botones sí cambian los brotes cuando el toque llega como clic real).
-- [ ] Gestos sobre marcadores: a 1x y a 4x (`setView(Mapa.pellizcar(VIEW,{x:500,y:250},{x:500,y:250},4))`), `drag()` de 80 px empezando en cada marcador deja `JSON.stringify(VIEW)` igual y `H.length` igual; dos `pointerdown` con distinto `pointerId` sobre un marcador seguidos de `pointermove` separando los puntos no cambian `VIEW.k`.
-- [ ] Fijos al zoom: los `getBoundingClientRect()` de los dos marcadores son iguales (±1 px) a 1x, a 4x y tras `setView(Mapa.desplazar(VIEW,-120,-60))`; un `MutationObserver` (subtree, attributes, childList, characterData) sobre ambos marcadores registra 0 mutaciones durante esos `setView`.
-- [ ] «Ver todo» a 2x y 4x: visible, dentro del rectángulo del mapa y sin intersección con ninguno de los dos marcadores; un clic en él vuelve a `VIEW.k===1`.
-- [ ] Áreas táctiles: `[data-a="outUp"]`, `[data-a="outDown"]` y «Ver todo» miden al menos 44x44 px en 375x812, 812x375 y 1024x768 (con `getBoundingClientRect()`).
-- [ ] Marcadores dentro del mapa en 375x812, 812x375 y 1024x768: los rectángulos de ambos están contenidos en el del `.map` y no se cortan entre sí.
-- [ ] Ciudades tapadas a 1x: se anota en el ticket la salida del snippet en 375x812, 812x375 y 1024x768. Objetivo: lista vacía en los tres. **Si en algún tamaño sale alguna ciudad, se avisa al jefe de proyecto antes de empezar el ticket 11** (la spec reabre la decisión del apaisado).
-- [ ] **Toques en el mapa (no se rompe):** desde partida limpia a 1x, `tap()` sobre `[data-city="0"] .hit` y espera de 400 ms: la ciudad 0 está en `S.inf.discard` y `H.length` sube en 1. Dos `tap()` seguidos (sin espera) sobre `[data-city="10"] .hit` dejan `VIEW.k===2` y no registran nada.
-- [ ] **Lista de infección (no se rompe):** un clic en una fila `[data-carta]` la registra (pasa al descarte, sale el aviso con «Deshacer»).
-- [ ] **Persistencia y partidas guardadas (no se rompe):** con 3 brotes, recargar: la columna muestra 3. La partida A de `docs/equipo/CONTEXTO.md` cargada y recargada muestra 2 brotes y la tasa en la segunda casilla con «1 epidemia». «Nueva partida» (con `window.confirm=()=>true`) deja 0 brotes y la tasa en la primera casilla.
-- [ ] Giro sin perder valores: con 3 brotes y 2 epidemias a 375x812, cambiar a 812x375 y a 1024x768: en cada paso los marcadores muestran 3 brotes y la tercera casilla actual, siguen dentro del mapa y `H.length` no cambia.
-- [ ] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres (`http://www.w3.org/...`); al recargar, la pestaña Network solo muestra peticiones a `localhost:48123`.
-- [ ] Sin arte del juego original: `git diff --name-only --diff-filter=A c3e8abc` no lista ningún archivo nuevo de imagen ni fuente (`png`, `jpg`, `jpeg`, `webp`, `gif`, `svg`, `woff*`, `ttf`); `document.querySelectorAll('#app .map image, #app .map foreignObject').length===0`; `git diff c3e8abc -- index.html | grep -i "^+.*pandemi"` no devuelve nada.
-- [ ] `sw.js` tiene `CACHE = 'pandemic-v23'` y `FILES` sin cambios (`git diff c3e8abc -- sw.js` solo cambia la línea de `CACHE`).
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] `document.querySelector('.marc')===null` y en el Tablero no aparece el texto «Curas» ni ningún control de curas; `S.board.cures` sigue existiendo en el estado.
+- [x] El primer elemento tras `.map` dentro de `#app` es la nota de infección inicial (partida limpia) o el título «Descarte» (con `S.inf.epi>0`); la lista `[data-lista="infeccion"]` sigue presente.
+- [x] `[data-marcador="tasa"]` y `[data-marcador="brotes"]` están dentro de `#app .map` y no dentro de su `svg` (`el.closest('.map svg')===null`). Con el mapa a 1x: el centro de la tasa está en la mitad superior derecha del rectángulo del mapa y el de los brotes en la mitad inferior izquierda.
+- [x] Tasa: hay 7 `li` con los valores 2,2,2,3,3,4,4. Desde partida limpia, con 0, 1 y 3 epidemias (`ACT.epiPick(id)` con una ciudad del fondo) y tras `ACT.undo()`: el índice del `li[aria-current="step"]` es `Logica.rateIndex(S.inf.epi)`, el número de `li.past` es ese mismo índice, y la etiqueta junto a la fila dice «0 epidemias», «1 epidemia», «3 epidemias».
+- [x] Tasa de solo lectura: `document.querySelectorAll('[data-marcador="tasa"] button, [data-marcador="tasa"] [data-a]').length===0`; un clic sobre la casilla actual no cambia `H.length` ni `S`.
+- [x] Brotes: desde 0, `[data-a="outDown"]` está `disabled`; 8 clics en `[data-a="outUp"]` dejan `S.board.outbreaks===8`, `H.length===8`, `[data-a="outUp"]` `disabled`, el marcador con su estado de máximo (clase `max`) y el `aria-label` «8 de 8 brotes»; en cada paso el `aria-label` y el contador `aria-live` muestran el valor.
+- [x] **Derrota (no se rompe):** el octavo clic en + abre `#modal.show` con el título «Derrota»; «Cerrar» lo cierra; un clic en − deja 7 brotes y el aviso no reaparece.
+- [x] **Deshacer de brotes (no se rompe):** tras subir 2 brotes, `ACT.undo()` deja 1 y `H.length` baja en 1.
+- [x] Tocar una casilla de la columna de brotes (clic en su centro) no cambia el valor ni `H.length`.
+- [x] Toques sobre marcadores: `tap()` sobre cada casilla de tasa, sobre la columna de brotes y sobre los botones + y − (con `pointerType:'touch'`), esperando 400 ms: ninguna ciudad pasa al descarte y `VIEW` no cambia (los botones sí cambian los brotes cuando el toque llega como clic real).
+- [x] Gestos sobre marcadores: a 1x y a 4x (`setView(Mapa.pellizcar(VIEW,{x:500,y:250},{x:500,y:250},4))`), `drag()` de 80 px empezando en cada marcador deja `JSON.stringify(VIEW)` igual y `H.length` igual; dos `pointerdown` con distinto `pointerId` sobre un marcador seguidos de `pointermove` separando los puntos no cambian `VIEW.k`.
+- [x] Fijos al zoom: los `getBoundingClientRect()` de los dos marcadores son iguales (±1 px) a 1x, a 4x y tras `setView(Mapa.desplazar(VIEW,-120,-60))`; un `MutationObserver` (subtree, attributes, childList, characterData) sobre ambos marcadores registra 0 mutaciones durante esos `setView`.
+- [x] «Ver todo» a 2x y 4x: visible, dentro del rectángulo del mapa y sin intersección con ninguno de los dos marcadores; un clic en él vuelve a `VIEW.k===1`.
+- [x] Áreas táctiles: `[data-a="outUp"]`, `[data-a="outDown"]` y «Ver todo» miden al menos 44x44 px en 375x812, 812x375 y 1024x768 (con `getBoundingClientRect()`).
+- [x] Marcadores dentro del mapa en 375x812, 812x375 y 1024x768: los rectángulos de ambos están contenidos en el del `.map` y no se cortan entre sí.
+- [x] Ciudades tapadas a 1x: se anota en el ticket la salida del snippet en 375x812, 812x375 y 1024x768. Objetivo: lista vacía en los tres. **Si en algún tamaño sale alguna ciudad, se avisa al jefe de proyecto antes de empezar el ticket 11** (la spec reabre la decisión del apaisado).
+- [x] **Toques en el mapa (no se rompe):** desde partida limpia a 1x, `tap()` sobre `[data-city="0"] .hit` y espera de 400 ms: la ciudad 0 está en `S.inf.discard` y `H.length` sube en 1. Dos `tap()` seguidos (sin espera) sobre `[data-city="10"] .hit` dejan `VIEW.k===2` y no registran nada.
+- [x] **Lista de infección (no se rompe):** un clic en una fila `[data-carta]` la registra (pasa al descarte, sale el aviso con «Deshacer»).
+- [x] **Persistencia y partidas guardadas (no se rompe):** con 3 brotes, recargar: la columna muestra 3. La partida A de `docs/equipo/CONTEXTO.md` cargada y recargada muestra 2 brotes y la tasa en la segunda casilla con «1 epidemia». «Nueva partida» (con `window.confirm=()=>true`) deja 0 brotes y la tasa en la primera casilla.
+- [x] Giro sin perder valores: con 3 brotes y 2 epidemias a 375x812, cambiar a 812x375 y a 1024x768: en cada paso los marcadores muestran 3 brotes y la tercera casilla actual, siguen dentro del mapa y `H.length` no cambia.
+- [x] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres (`http://www.w3.org/...`); al recargar, la pestaña Network solo muestra peticiones a `localhost:48123`.
+- [x] Sin arte del juego original: `git diff --name-only --diff-filter=A c3e8abc` no lista ningún archivo nuevo de imagen ni fuente (`png`, `jpg`, `jpeg`, `webp`, `gif`, `svg`, `woff*`, `ttf`); `document.querySelectorAll('#app .map image, #app .map foreignObject').length===0`; `git diff c3e8abc -- index.html | grep -i "^+.*pandemi"` no devuelve nada.
+- [x] `sw.js` tiene `CACHE = 'pandemic-v23'` y `FILES` sin cambios (`git diff c3e8abc -- sw.js` solo cambia la línea de `CACHE`).
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.

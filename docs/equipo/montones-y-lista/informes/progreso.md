@@ -49,4 +49,7 @@
 
 - 2026-12-09: aprobación (a) del usuario («Sí»). Antes de guardar, la base de los criterios pasa de `ddeb6fa` (hash anterior a la reescritura del correo) a `c3e8abc`, y las versiones de `CACHE` suben un paso (10: v23, 11: v24, 12: v25), porque el cambio a Madrás ya usó la v22.
 - La app publicada en GitHub Pages sale de `feat/montones-y-lista`: hacer push de esta rama actualiza la app de los usuarios. Solo con la aprobación (b).
-- Ticket 10: en curso.
+- Ticket 10: hecho. Simplificador sin cambios; revisor APROBADO; verificador PASA (todos los criterios, ciudades tapadas [] en los 3 tamaños, contraste casilla actual 6,75:1).
+  - Cambio necesario fuera del ticket: `.map svg` → `.map>svg` en CSS y en `pointerdown` (los svg internos de los marcadores arrancaban el gesto del mapa).
+  - Mejoras pendientes: comentario de «Diseño adaptable» desfasado (líneas ~298-301); unificar `.map svg`/`.map>svg` en los `click`; contador `aria-live` recreado en cada render (como antes); la casilla actual de tasa perdió el subrayado; columna de 8 casillas + contador (la nota del ticket hablaba de 9); contraste bajo del «/8» (3,54:1), casillas futuras (3,21:1) y tachadas (2,72:1): revisar en el ticket 11 con el fondo nuevo.
+- Ticket 11: en curso.
