@@ -24,4 +24,9 @@
 
 ## Ticket 03: filtro de la hoja y cierre
 
-- En curso.
+- Desarrollador: `Logica.filtrarPendientes` (3 tests), fila `[data-filtros="hoja"]` con «Eventos» (`#i-cards`), `htmlHoja()`, `listaPendientes` con `o.filtro`, reinicio en `askPlayerCard()`, `ACT.filtro` repinta solo `#sheet`, etiqueta «Filtrar mapa por color». v33. El jefe de proyecto actualizó `CONTEXTO.md`. Simplificador: dos ternarios fusionados. Revisor APROBADO; verificador PASA (140 tests, sin conexión, prueba de humo en los tres tamaños, partidas A y B). Ticket 03 hecho.
+- Mejorables: `cartasPendientes` se calcula dos veces al pintar la hoja; valor por defecto `etiqueta='Filtro'` sin uso; la etiqueta «Filtrar cartas por color» incluye Eventos; los textos de vacío no tienen `aria-live`; la fila de la hoja no es fija en apaisado (al desplazar la lista desaparece); `ACT.filtro` no valida `v`.
+
+## Siguiente
+
+- Petición del usuario (ruta corta, tras el ticket 03): orden de pestañas Partida, Jugadores, Tablero, Mapa; la app abre en Partida y «Nueva partida» lleva a Partida.

@@ -581,3 +581,27 @@ test('filtrarLista: no muta la entrada y un color sin ciudades en el mazo da lis
   for (let i = 0; i < 12; i++) S = L.drawInfection(S, i);
   assert.deepEqual(L.filtrarLista(L.listaInfeccion(S.inf), 'B'), []);
 });
+
+test('filtrarPendientes: un color deja solo su grupo y eventos null', () => {
+  const P = L.cartasPendientes(plPend({ drawn:[7,12,49] }));
+  const r = L.filtrarPendientes(P, 'B');
+  assert.deepEqual(r.colores.map(g=>g.col), ['B']);
+  assert.equal(r.colores[0].quedan, 11);
+  assert.equal(r.eventos, null);
+});
+test('filtrarPendientes: E deja colores vacío y los eventos como estaban', () => {
+  const P = L.cartasPendientes(plPend({ drawn:[7,12,49] }));
+  const r = L.filtrarPendientes(P, 'E');
+  assert.deepEqual(r.colores, []);
+  assert.equal(r.eventos.quedan, 4);
+  assert.deepEqual(r.eventos, P.eventos);
+});
+test('filtrarPendientes: todos es igual a cartasPendientes; sin eventos E no deja cartas; no muta', () => {
+  const pl = plPend({ drawn:[7,12,49] });
+  const P = L.cartasPendientes(pl);
+  const copia = JSON.parse(JSON.stringify(P));
+  assert.deepEqual(L.filtrarPendientes(P, 'todos'), L.cartasPendientes(pl));
+  for (const s of ['B','Y','K','R','E']) L.filtrarPendientes(P, s);
+  assert.deepEqual(P, copia);
+  assert.equal(idsDe(L.filtrarPendientes(L.cartasPendientes(plPend({ events:false })), 'E')).length, 0);
+});

@@ -8,7 +8,7 @@ Historias 35-45, 46-51 (hoja), 63-68 y cierre de la 1-69.
 
 **Bloqueado por:** 01 (Mapa con filtro de un solo color, fila de filtros común y sin contador de brotes) y 02 (Filtro de la lista del Tablero).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -55,36 +55,36 @@ En 375x812, 812x375 y 1024x768, salvo que se diga otra cosa. Medir las áreas t�
 
 Lógica:
 
-- [ ] La función de filtrado de pendientes está en `logica.js` con tests en `node --test`. Con `drawn:[7,12,49]`: `'B'` da un solo grupo B con 11 cartas y `eventos` `null`; `'E'` da `colores` vacío y 4 eventos; `'todos'` es `deepEqual` a `cartasPendientes`. Con `events:false` y `'E'`, no hay ninguna carta. La función no muta la entrada. Los tests de `cartasPendientes` siguen pasando.
+- [x] La función de filtrado de pendientes está en `logica.js` con tests en `node --test`. Con `drawn:[7,12,49]`: `'B'` da un solo grupo B con 11 cartas y `eventos` `null`; `'E'` da `colores` vacío y 4 eventos; `'todos'` es `deepEqual` a `cartasPendientes`. Con `events:false` y `'E'`, no hay ninguna carta. La función no muta la entrada. Los tests de `cartasPendientes` siguen pasando.
 
 Hoja:
 
-- [ ] En la partida en Apuntando, `ACT.pdraw()` abre la hoja (`abierta()`). Dentro de `#sheet` hay `[data-filtros="hoja"]` antes de `[data-lista="elegir"]`, con 6 botones `[data-ambito="hoja"]` con `data-v` B, Y, K, R, E y todos, en ese orden. Los de color tienen su `aria-label` y su símbolo, el `E` tiene `aria-label="Eventos"` y el de todos el texto «Todos». Está activo `'todos'` y `hoja().length===53`.
-- [ ] Los 6 botones miden al menos 44x44 px (`t44('[data-ambito="hoja"]')`). No hay desplazamiento horizontal en la hoja (`#sheet.scrollWidth <= #sheet.clientWidth`). Ningún texto de botón se corta (`scrollWidth <= clientWidth`). El activo se distingue sin color (el mismo criterio del ticket 01).
-- [ ] Con Azul, `grupos()==='B'` y `hoja()` son las 12 azules, sin eventos. Con Eventos, `grupos()==='E'` y `hoja()` son 48, 49, 50, 51 y 52. Tocar el activo o «Todos» vuelve a `'todos'` y a 53 cartas. En todo momento hay exactamente un botón con `aria-pressed="true"` en la fila.
-- [ ] Elegir con filtro: con Rojo, clic en una carta roja de la hoja. La hoja se cierra, la carta entra en `S.pl.drawn`, aparece el aviso «<nombre> robada» con «Deshacer», y `H.length` sube en 1. `ACT.pdraw()` vuelve a abrir la hoja con `'todos'`.
-- [ ] Cancelar: con Eventos, cerrar con «Cancelar» (o la X) y volver a abrir con `ACT.pdraw()` deja `'todos'`.
-- [ ] Vacío: tras `for(const id of [...Array(12).keys(),48,49,50,51,52])ACT.elegir(id)`, al abrir la hoja: Azul muestra «No quedan cartas de este color» sin `[data-elegir]`; Eventos muestra «No quedan eventos». En los dos casos `[data-filtros="hoja"]` sigue visible. Con Amarillo hay 12 cartas.
-- [ ] Solo vista: después de 10 cambios en la fila de la hoja, `H.length`, `JSON.stringify(S)` y `localStorage.getItem('pandemic-tracker-v1')` no cambian.
-- [ ] Solo lectura sin filtro: en Jugadores, con la hoja abierta en Azul, `document.querySelectorAll('#app [data-lista="pendientes"] [data-pend]').length` es igual al total de pendientes (53 al empezar), y lo sigue siendo tras cerrar la hoja.
-- [ ] Independencia: en Tablero con `f('infeccion','B')`, `ACT.pdraw()` abre la hoja con `'todos'`. Elegir Rojo en la hoja deja `activos('infeccion')==='B'` y `filas()` sigue siendo solo azul. Elegir una carta roja cierra la hoja y el repintado del Tablero sigue en `'B'`.
+- [x] En la partida en Apuntando, `ACT.pdraw()` abre la hoja (`abierta()`). Dentro de `#sheet` hay `[data-filtros="hoja"]` antes de `[data-lista="elegir"]`, con 6 botones `[data-ambito="hoja"]` con `data-v` B, Y, K, R, E y todos, en ese orden. Los de color tienen su `aria-label` y su símbolo, el `E` tiene `aria-label="Eventos"` y el de todos el texto «Todos». Está activo `'todos'` y `hoja().length===53`.
+- [x] Los 6 botones miden al menos 44x44 px (`t44('[data-ambito="hoja"]')`). No hay desplazamiento horizontal en la hoja (`#sheet.scrollWidth <= #sheet.clientWidth`). Ningún texto de botón se corta (`scrollWidth <= clientWidth`). El activo se distingue sin color (el mismo criterio del ticket 01).
+- [x] Con Azul, `grupos()==='B'` y `hoja()` son las 12 azules, sin eventos. Con Eventos, `grupos()==='E'` y `hoja()` son 48, 49, 50, 51 y 52. Tocar el activo o «Todos» vuelve a `'todos'` y a 53 cartas. En todo momento hay exactamente un botón con `aria-pressed="true"` en la fila.
+- [x] Elegir con filtro: con Rojo, clic en una carta roja de la hoja. La hoja se cierra, la carta entra en `S.pl.drawn`, aparece el aviso «<nombre> robada» con «Deshacer», y `H.length` sube en 1. `ACT.pdraw()` vuelve a abrir la hoja con `'todos'`.
+- [x] Cancelar: con Eventos, cerrar con «Cancelar» (o la X) y volver a abrir con `ACT.pdraw()` deja `'todos'`.
+- [x] Vacío: tras `for(const id of [...Array(12).keys(),48,49,50,51,52])ACT.elegir(id)`, al abrir la hoja: Azul muestra «No quedan cartas de este color» sin `[data-elegir]`; Eventos muestra «No quedan eventos». En los dos casos `[data-filtros="hoja"]` sigue visible. Con Amarillo hay 12 cartas.
+- [x] Solo vista: después de 10 cambios en la fila de la hoja, `H.length`, `JSON.stringify(S)` y `localStorage.getItem('pandemic-tracker-v1')` no cambian.
+- [x] Solo lectura sin filtro: en Jugadores, con la hoja abierta en Azul, `document.querySelectorAll('#app [data-lista="pendientes"] [data-pend]').length` es igual al total de pendientes (53 al empezar), y lo sigue siendo tras cerrar la hoja.
+- [x] Independencia: en Tablero con `f('infeccion','B')`, `ACT.pdraw()` abre la hoja con `'todos'`. Elegir Rojo en la hoja deja `activos('infeccion')==='B'` y `filas()` sigue siendo solo azul. Elegir una carta roja cierra la hoja y el repintado del Tablero sigue en `'B'`.
 
 Cierre:
 
-- [ ] Partidas A y B de `docs/equipo/CONTEXTO.md`, cargadas y recargadas. Abren en Tablero sin errores en consola, con la franja en la segunda casilla y «1 epidemia», sin brotes y con «Montón superior · 3». Con Azul en el Tablero se ven 10 filas.
-- [ ] En el Mapa de las dos partidas, la ciudad 3 sale descartada y la 4 eliminada, con «Todos» y con Azul.
-- [ ] En Jugadores, A está en `sinApuntar` y B en `apuntando`. En B, `ACT.pdraw()` abre la hoja con 50 cartas; Azul da 11, Amarillo 11 y Eventos 4.
-- [ ] Deshacer con historial antiguo: en A, `ACT.undo()` restaura sin errores y sigue `S.board.outbreaks===2`.
-- [ ] Prueba de humo en los tres tamaños, desde `S=fresh();H=[];save();render()`. En el Tablero, registrar 2 ciudades con Todos y 1 con Rojo. En el Mapa, registrar 1 con Azul tocando el mapa (`tapEn`, espera de 400 ms). Lanzar una Epidemia desde el dock: el Tablero y el Mapa coinciden en la tasa. Deshacer lo revierte. En Jugadores, en Apuntando, robar una carta con la hoja filtrada.
-- [ ] Sin conexión a 375x812. Antes, cargar con conexión, con `pandemic-v33` en `caches.keys()` y el SW controlando la página. Después, cortar el servidor y recargar. El Tablero abre y filtra por un color. El Mapa filtra por un color y registra una ciudad tocándola. Se lanza una epidemia y se deshace. Jugadores, en Apuntando, roba con la hoja filtrada por Eventos. No hay errores en consola.
-- [ ] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres, y `grep -nE "url\(['\"]?(https?:|//)|@import|@font-face" index.html` no devuelve nada.
-- [ ] Sin arte del juego original: `git diff --name-only --diff-filter=A f23dd2b` no lista imágenes ni fuentes.
-- [ ] Español: los textos nuevos («Todos», «Eventos», «No quedan cartas de este color», «No quedan eventos», «No quedan ciudades de este color en el mazo») están en `index.html`. No hay emojis (`grep -nP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" index.html` no devuelve nada).
-- [ ] La lógica del juego no cambia. `git diff f23dd2b -- logica.js | grep -E '^-'` solo contiene la cabecera `---` y, como mucho, la línea de `listaInfeccion` que añade el índice del montón y la de `api`/exports. Los tests de mazos, epidemias, curas, tasa y brotes siguen pasando.
-- [ ] `sw.js`: `CACHE = 'pandemic-v33'`. `git diff f23dd2b -- sw.js` solo cambia la línea de `CACHE`, y cada archivo de `FILES` existe.
-- [ ] `docs/equipo/CONTEXTO.md` está al día:
+- [x] Partidas A y B de `docs/equipo/CONTEXTO.md`, cargadas y recargadas. Abren en Tablero sin errores en consola, con la franja en la segunda casilla y «1 epidemia», sin brotes y con «Montón superior · 3». Con Azul en el Tablero se ven 10 filas.
+- [x] En el Mapa de las dos partidas, la ciudad 3 sale descartada y la 4 eliminada, con «Todos» y con Azul.
+- [x] En Jugadores, A está en `sinApuntar` y B en `apuntando`. En B, `ACT.pdraw()` abre la hoja con 50 cartas; Azul da 11, Amarillo 11 y Eventos 4.
+- [x] Deshacer con historial antiguo: en A, `ACT.undo()` restaura sin errores y sigue `S.board.outbreaks===2`.
+- [x] Prueba de humo en los tres tamaños, desde `S=fresh();H=[];save();render()`. En el Tablero, registrar 2 ciudades con Todos y 1 con Rojo. En el Mapa, registrar 1 con Azul tocando el mapa (`tapEn`, espera de 400 ms). Lanzar una Epidemia desde el dock: el Tablero y el Mapa coinciden en la tasa. Deshacer lo revierte. En Jugadores, en Apuntando, robar una carta con la hoja filtrada.
+- [x] Sin conexión a 375x812. Antes, cargar con conexión, con `pandemic-v33` en `caches.keys()` y el SW controlando la página. Después, cortar el servidor y recargar. El Tablero abre y filtra por un color. El Mapa filtra por un color y registra una ciudad tocándola. Se lanza una epidemia y se deshace. Jugadores, en Apuntando, roba con la hoja filtrada por Eventos. No hay errores en consola.
+- [x] Sin recursos de red: `grep -nE "https?://" index.html logica.js mapa.js sw.js manifest.webmanifest` solo devuelve URLs de espacio de nombres, y `grep -nE "url\(['\"]?(https?:|//)|@import|@font-face" index.html` no devuelve nada.
+- [x] Sin arte del juego original: `git diff --name-only --diff-filter=A f23dd2b` no lista imágenes ni fuentes.
+- [x] Español: los textos nuevos («Todos», «Eventos», «No quedan cartas de este color», «No quedan eventos», «No quedan ciudades de este color en el mazo») están en `index.html`. No hay emojis (`grep -nP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" index.html` no devuelve nada).
+- [x] La lógica del juego no cambia. `git diff f23dd2b -- logica.js | grep -E '^-'` solo contiene la cabecera `---` y, como mucho, la línea de `listaInfeccion` que añade el índice del montón y la de `api`/exports. Los tests de mazos, epidemias, curas, tasa y brotes siguen pasando.
+- [x] `sw.js`: `CACHE = 'pandemic-v33'`. `git diff f23dd2b -- sw.js` solo cambia la línea de `CACHE`, y cada archivo de `FILES` existe.
+- [x] `docs/equipo/CONTEXTO.md` está al día:
   - `grep -c 'data-ambito' docs/equipo/CONTEXTO.md` devuelve al menos 1;
   - `grep -c 'pandemic-v33' docs/equipo/CONTEXTO.md` devuelve al menos 1;
   - `grep -nE 'Elige al menos un color|outUp|outDown|marcador="brotes"' docs/equipo/CONTEXTO.md` solo devuelve, como mucho, frases que digan que ya no existen;
   - la deuda de `changeOutbreaks` y `MAX_OUTBREAKS` está anotada.
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0. No hay errores en consola durante las pruebas.
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0. No hay errores en consola durante las pruebas.

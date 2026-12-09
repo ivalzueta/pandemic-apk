@@ -232,13 +232,22 @@ function cartasPendientes(pl){
   };
 }
 
+/* Filtra el resultado de cartasPendientes por 'B'|'Y'|'K'|'R'|'E'|'todos'. Mismo formato {colores, eventos}:
+   un color deja solo ese grupo y eventos null; 'E' deja colores [] y los eventos; 'todos' devuelve lo recibido.
+   No muta la entrada. */
+function filtrarPendientes(P, sel){
+  if (sel==='todos') return P;
+  if (sel==='E') return { colores: [], eventos: P.eventos };
+  return { colores: P.colores.filter(g=>g.col===sel), eventos: null };
+}
+
 /* Regla de selección de los filtros de vista (valores 'B'|'Y'|'K'|'R'|'E'|'todos'): uno a la vez;
    pulsar el activo o «todos» vuelve a «todos». */
 const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actual ? 'todos' : pulsado;
 
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, drawPlayer, siguienteFiltro };
+  probEpidemic, drawPlayer, siguienteFiltro, filtrarPendientes };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;

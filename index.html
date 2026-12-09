@@ -75,9 +75,12 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
 .ftr:active{transform:scale(.95)}
 .ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
-.ftr .sy{width:26px;height:26px}
+.ftr .sy,.ftr .ic{width:26px;height:26px}
 .ftr.todos{flex:1.5 1 64px;color:var(--tx)}
 /* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
+#sheet .filtros{gap:6px;padding:4px 0 10px}
+#sheet .ftr{flex:1 1 44px;padding:0 4px}
+#sheet .ftr.todos{flex:1.4 1 56px}
 main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
@@ -492,7 +495,7 @@ function linksD(vis){
 const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="${etiqueta}">`
   + opciones.map(k=>k==='todos'
     ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
-    : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}"><svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg></button>`).join('')
+    : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}">${k==='E'?'<svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg>':`<svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg>`}</button>`).join('')
   + `</div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
@@ -737,7 +740,7 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 function viewMapa(){
   const I = S.inf;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa) + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
 }
 
 function viewBoard(){
@@ -783,11 +786,14 @@ function cardGrid(){
 const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
    o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
-   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»). Lo reutiliza la hoja del ticket 06. */
+   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
+   (sin él no se filtra). Lo reutiliza la hoja del ticket 06. */
 function listaPendientes(pl, o={}){
-  const P = Logica.cartasPendientes(pl);
+  const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
   const grupos = P.colores.map(g=>({ k:g.col, ...g }));
   if (P.eventos) grupos.push({ k:'E', ...P.eventos });
+  if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
+    return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
   return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
       <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
       <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
@@ -897,13 +903,15 @@ function askEpidemic(){
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
-function askPlayerCard(){
+function htmlHoja(){
   const P = Logica.cartasPendientes(S.pl);
   const hay = P.colores.some(g=>g.quedan) || (P.eventos && P.eventos.quedan);
-  openModal(`<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
-    + (hay ? listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir'}) : '<p class="mut">No quedan cartas por apuntar.</p>')
-    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`);
+  return `<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
+    + (hay ? filaFiltros('hoja', [...COLS, 'E', 'todos'], FILTROS.hoja, 'Filtrar cartas por color')
+        + listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir', filtro:FILTROS.hoja}) : '<p class="mut">No quedan cartas por apuntar.</p>')
+    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`;
 }
+function askPlayerCard(){ FILTROS.hoja = 'todos'; openModal(htmlHoja()); }
 
 /* ---------- Acciones ---------- */
 const ACT = {
@@ -916,6 +924,7 @@ const ACT = {
     FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
     if (amb==='mapa'){ reenc = true; render(); }
     else if (amb==='infeccion') render();
+    else $('#sheet').innerHTML = htmlHoja();   // la hoja se repinta sola: la pestaña de debajo no cambia
     const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
   },
   close:()=>closeModal(),
