@@ -93,7 +93,11 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 #sheet .filtros{gap:6px;padding:4px 0 10px}
 #sheet .ftr{flex:1 1 44px;padding:0 4px}
 #sheet .ftr.todos{flex:1.4 1 56px}
-main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px}
+main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+main.board .ftr,main.board .ftr.todos{min-width:0;min-height:44px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mut);opacity:1;font:600 15px var(--f-disp);letter-spacing:.06em}
+main.board .ftr .sy{width:20px;height:20px;opacity:.6;color:var(--c)}
+main.board .ftr[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus);color:var(--tx);box-shadow:none}
+main.board .ftr[aria-pressed="true"] .sy,main.board .filtros:has(.todos[aria-pressed="true"]) .sy{opacity:1}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
@@ -153,17 +157,19 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
   .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
 }
 
-/* ---- Franja del Tablero: tasa (solo lectura), arriba de la lista ----
-   Propia, sin cqw: no vive dentro de .map. */
-.franja{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:4px 8px 4px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line);min-width:0}
-.franja .fr-tasa{display:flex;flex-direction:column;gap:3px;min-width:0}
-.franja .lb{font:600 12px/1 var(--f-body);color:var(--mut);white-space:nowrap}
-.franja .rate{gap:2px}
-.franja .rate li{width:24px;height:26px;font-size:13px}
-@media (min-width:900px){
-  .franja .rate li{width:34px;height:34px;font-size:18px}
-  .franja .lb{font-size:13px}
-}
+/* ---- Franja del Tablero: ritmo de infección (pista de 7 casillas, solo lectura) ---- */
+.franja{margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line2);min-width:0}
+.franja [data-marcador]{display:flex;flex-direction:column;gap:10px}
+.franja .fr-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.franja .lb{font:400 12px/1.2 var(--f-body);color:var(--mut)}
+.franja .fr-t{margin:0;font-size:13px;color:var(--chip)}
+.franja .fr-t b{color:var(--tx);font-weight:600}
+.franja .rate{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.franja .rate li{width:auto;height:36px;border-radius:8px;font:700 20px/1 var(--f-disp);background:var(--s2);color:var(--chip);box-shadow:none}
+.franja .rate li.past{background:var(--ground);color:var(--dim)}
+.franja .rate li.past span{text-decoration:none}
+.franja .rate li .ic{display:none}
+.franja .rate li.now{background:var(--alarm);color:var(--alarm-tx)}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -179,26 +185,22 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 
 /* ---- Estado del mazo de infección (estratos resumidos) ---- */
 .deck{display:flex;flex-direction:column;gap:8px}
-.stratum{padding:10px 12px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
-.stratum.top{background:#17405a;border-color:var(--focus);box-shadow:0 0 0 3px #6ec8ff29}
-.stratum .hd{display:flex;align-items:baseline;gap:6px;font:700 16px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
-.stratum .hd .n{font-variant-numeric:tabular-nums}
-.stratum:not(.top) .hd{color:var(--mut)}
-.stratum .cols{display:flex;gap:6px;margin-top:10px}
-.stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
-.stratum.top .cols span{background:#0d2c3e}
-.stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:10px}
-.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 15px/1.1 var(--f-disp);letter-spacing:.01em}
-.stratum.top .fila{background:#0d2c3e}
-.fila svg{width:18px;height:18px;flex:none;color:var(--c)}
+.stratum{border-radius:16px;background:var(--s1);border:1px solid var(--line2);overflow:hidden}
+.stratum.top{border-color:var(--focus)}
+.stratum .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--line2);font:600 17px/1.2 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.stratum.top .hd{background:#13232D;color:var(--focus)}
+.stratum .hd small{font:500 11px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--mut)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.fila{display:flex;text-align:left;color:var(--tx);align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid #18252E;border-radius:0;background:none;font:400 14px/1.2 var(--f-body)}
+.fila .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.fila .pp{font:700 13px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
-.fila[data-level=mid] .pp{color:var(--amber)}
-.fila[data-level=hi] .pp{color:var(--alarm)}
-.fila[data-level=hi]{border-color:var(--alarm)}
-.fila[data-level=mid]{border-color:var(--amber)}
-.fila[data-level=none]{opacity:.5;background:var(--s1);border-style:dashed}
+.fila .bar{width:64px;height:4px;border-radius:99px;background:var(--ground);display:flex;flex:none}
+.fila .bar i{display:block;height:100%;border-radius:99px;background:var(--amber)}
+.fila .pp{width:40px;text-align:right;font:600 17px/1 var(--f-disp);color:var(--amber);font-variant-numeric:tabular-nums}
+.fila[data-r=or] .bar i{background:var(--alarm)}
+.fila[data-r=or] .pp{color:var(--alarm)}
+.fila[data-r=cero] .bar i{background:var(--mut)}
+.fila[data-r=cero] .pp{color:var(--mut)}
 .stratum.pop{animation:layerIn .6s var(--ease) both}
 .deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
 @keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
@@ -400,12 +402,19 @@ main.board{max-width:none}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
   body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
   body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
+  /* Tablero apaisado: como el Mapa, filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
+     en columna a la derecha; la lista ocupa el centro. */
+  body:has(main.board) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0;background:none}
+  body:has(main.board) #dock .btn{padding:0 10px;font-size:15px}
+  main.board{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:start;padding-right:calc(var(--dockw) + env(safe-area-inset-right) + 8px)}
+  main.board>*{grid-column:2;min-width:0}
+  main.board>.filtros{grid-column:1;grid-row:1/span 30;align-self:start;display:flex;flex-direction:column;gap:4px;width:60px;margin:0;padding:8px 0}
+  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none;min-height:44px}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
 @media (min-width:900px){
   .fila{font-size:16px;min-height:48px}
-  .fila .pp{font-size:14px}
   .stratum .hd{font-size:18px}
 }
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
@@ -521,6 +530,12 @@ const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L
 /* La parte fija del mapa (fondo, tierra, conexiones) se cachea; las ciudades se dibujan en cada
    render porque su anillo (probabilidad) y su marca (estado) cambian con la partida. */
 let mapBase = '';
+/* Nivel de la fila del Tablero (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
+function nivelFila(p){
+  if (p<=0) return 'cero';
+  if (p>=.5) return 'or';
+  return 'am';
+}
 const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
 const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
@@ -529,8 +544,9 @@ const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><s
     ${listaTasa(ri)}</div>`;
 /* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
 const franja = (ri, epi) => `<div class="franja" data-franja>
-  <div class="fr-tasa" data-marcador="tasa">${listaTasa(ri)}
-    <span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
+  <div data-marcador="tasa"><div class="fr-h"><span class="etq">Ritmo de infección</span><span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
+    ${listaTasa(ri)}
+    <p class="fr-t">Roba <b>${Logica.infectionRate(epi)} cartas</b> de infección al final de cada turno.</p></div>
 </div>`;
 /* Filtros: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
    ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
@@ -818,10 +834,16 @@ function viewBoard(){
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
   else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
   const resumen = Logica.resumenEstratos(I);
-  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
-      <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
-      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
-      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
+  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g];
+    const ultimo = m.g===0;
+    let tit = `${e.nombre} · ${e.cartas}`, nota = '';
+    if (e.superior) {
+      tit = `ARRIBA · ${e.cartas} CARTA${e.cartas===1?'':'S'}`;
+      nota = ultimo ? 'mazo completo' : 'salen primero';
+    } else if (ultimo) tit = `Mazo completo · ${e.cartas}`;
+    return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
+      <div class="hd"><span>${tit}</span>${nota?`<small>${nota}</small>`:''}</div>
+      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
   return h + `</div>`;
 }
 

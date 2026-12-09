@@ -4,13 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ganchos intactos: `.deck[data-lista="infeccion"]`, `section[data-stratum][data-g]`, `button[data-a="draw"][data-carta][data-level]`; tocar una fila registra la carta como antes (y conserva el anclaje de scroll).
-- [ ] El montón superior tiene borde cian (#5CC8FF) y su cabecera dice «ARRIBA · N CARTAS» con N = tamaño del montón superior.
-- [ ] Cada fila con porcentaje lleva barra cuyo ancho es p×100 % del carril y el número al lado; los porcentajes coinciden con `Logica.listaInfeccion(S.inf)`.
-- [ ] El último montón se rotula «Mazo completo».
-- [ ] `[data-marcador="tasa"]` tiene 7 casillas, exactamente una con `aria-current="step"` y en naranja (#FF6B3D); tocarla no cambia nada.
-- [ ] El snippet `pegada()` del CONTEXTO da `true` tras hacer scroll; con filtro activo se omiten montones sin el color y, si no queda ninguno, aparece «No quedan ciudades de este color en el mazo».
-- [ ] A 375×812 y 390×844 coincide en estructura con `diseno/Tablero.dc.html`; contraste ≥ 4.5:1; filas ≥ 44 px.
-- [ ] `node --test` pasa; prueba de humo correcta.
+- [x] Ganchos intactos: `.deck[data-lista="infeccion"]`, `section[data-stratum][data-g]`, `button[data-a="draw"][data-carta][data-level]`; tocar una fila registra la carta como antes (y conserva el anclaje de scroll).
+- [x] El montón superior tiene borde cian (#5CC8FF) y su cabecera dice «ARRIBA · N CARTAS» con N = tamaño del montón superior.
+- [x] Cada fila con porcentaje lleva barra cuyo ancho es p×100 % del carril y el número al lado; los porcentajes coinciden con `Logica.listaInfeccion(S.inf)`.
+- [x] El último montón se rotula «Mazo completo».
+- [x] `[data-marcador="tasa"]` tiene 7 casillas, exactamente una con `aria-current="step"` y en naranja (#FF6B3D); tocarla no cambia nada.
+- [x] El snippet `pegada()` del CONTEXTO da `true` tras hacer scroll; con filtro activo se omiten montones sin el color y, si no queda ninguno, aparece «No quedan ciudades de este color en el mazo».
+- [x] A 375×812 y 390×844 coincide en estructura con `diseno/Tablero.dc.html`; contraste ≥ 4.5:1; filas ≥ 44 px.
+- [x] `node --test` pasa; prueba de humo correcta.

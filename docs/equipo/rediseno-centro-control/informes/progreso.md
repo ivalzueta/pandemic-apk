@@ -29,3 +29,11 @@
 ## Ticket 04 — Jugadores: preparación y pendientes: HECHO
 - Revisor APROBADO, verificador PASA a la primera (contraste mínimo 5.38:1).
 - Mejorables: separadores `<div style="height:…">` y `style="margin-top:8px"` en línea en viewPl; gancho `data-mano` a documentar; las reglas `.pend` ya tiñen la hoja «¿Qué carta salió?» (tenerlo en cuenta en el 08); con 6 epidemias a 375 px la fila `.plan` se sale 2 px del panel (texto «N + epidemia» fija el ancho mínimo).
+
+## Ticket 05 — Tablero: HECHO (2 vueltas de corrección)
+- Ajuste previo del jefe: colores de barra/% con los umbrales del panel de riesgo (0 gris, <50 ámbar, ≥50 naranja; `data-r` y `nivelFila`).
+- Vuelta 1: revisor CAMBIOS — iconos del filtro del Tablero salían grises (`color:var(--mut)` pisaba `--c`) → `main.board .ftr .sy{color:var(--c)}`.
+- Vuelta 2: el jefe pidió filtros en columna en apaisado creyendo que era regresión; en HEAD el Tablero apaisado también tenía fila (la columna solo era del Mapa). Se dejó como mejora: en apaisado bajo el Tablero tiene filtros en columna a la izquierda y dock a la derecha (patrón del Mapa). Revisor APROBADO, verificador PASA.
+- Decisiones aceptadas: filas en todos los montones (también «Mazo completo»); con un solo montón «ARRIBA · N CARTAS» con nota «mazo completo»; barras también a 0 %; sin la fila de contadores por color.
+- Mejorables: icono azul atenuado (opacidad .6) 2.79:1 (< 3:1 no textual); umbrales duplicados en `nivelFila` y panel de riesgo (mover a logica.js); color con p exacta vs número redondeado (0,497 → «50%» ámbar); borde doble en la última fila; falta nota «0 % este turno» en montones no superiores; `grid-row:1/span 30` mágico; hueco inferior grande en Tablero apaisado; CONTEXTO a actualizar (filtros del Tablero en columna en apaisado, data-r).
+- Lección: comprobar en HEAD antes de llamar regresión a algo del CONTEXTO.
