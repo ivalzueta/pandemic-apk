@@ -4,11 +4,11 @@
 
 **Blocked by:** 01, 03, 05, 06 (repasa el apaisado de esas pantallas; mismo bloque CSS de `index.html`)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] En Apuntando, Robar abre la hoja con `[data-filtros="hoja"]` (con `E`) entre la cabecera y `[data-lista="elegir"]`; vacíos «No quedan cartas de este color», «No quedan eventos» y «No quedan cartas por apuntar» como antes; `ACT.elegir(id)` funciona.
-- [ ] Con la animación terminada, todos los botones de la hoja y del modal miden ≥ 44 px.
-- [ ] Las confirmaciones siguen saltando (forzables con `window.confirm=()=>true`) en los mismos casos.
-- [ ] En apaisado bajo (p. ej. 844×390) en Tablero y Mapa: filtros en columna a la izquierda, dock (Epidemia) a la derecha; `pegada()` y snippets del mapa siguen dando los resultados esperados; al girar se repinta el encuadre.
-- [ ] Contraste ≥ 4.5:1 en hoja, modal y toast; botones de solo icono con nombre accesible.
-- [ ] `node --test` pasa; prueba de humo correcta.
+- [x] En Apuntando, Robar abre la hoja con `[data-filtros="hoja"]` (con `E`) entre la cabecera y `[data-lista="elegir"]`; vacíos «No quedan cartas de este color», «No quedan eventos» y «No quedan cartas por apuntar» como antes; `ACT.elegir(id)` funciona.
+- [x] Con la animación terminada, todos los botones de la hoja y del modal miden ≥ 44 px.
+- [x] Las confirmaciones siguen saltando (forzables con `window.confirm=()=>true`) en los mismos casos.
+- [x] En apaisado bajo (p. ej. 844×390) en Tablero y Mapa: filtros en columna a la izquierda, dock (Epidemia) a la derecha; `pegada()` y snippets del mapa siguen dando los resultados esperados; al girar se repinta el encuadre.
+- [x] Contraste ≥ 4.5:1 en hoja, modal y toast; botones de solo icono con nombre accesible.
+- [x] `node --test` pasa; prueba de humo correcta.

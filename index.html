@@ -98,20 +98,20 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .prox .vacio{margin:0;padding:12px;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center}
 /* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
 .filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
-.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
+.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);display:grid;place-items:center;font:600 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),background .2s,border-color .2s}
 .ftr:active{transform:scale(.95)}
-.ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
-.ftr .sy,.ftr .ic{width:26px;height:26px}
-.ftr.todos{flex:1.5 1 64px;color:var(--tx)}
+.ftr[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus);color:var(--tx)}
+.ftr .sy,.ftr .ic{width:24px;height:24px;color:var(--c);opacity:.6}
+.ftr[aria-pressed="true"] .sy,.ftr[aria-pressed="true"] .ic,.filtros:has(.todos[aria-pressed="true"]) .sy,.filtros:has(.todos[aria-pressed="true"]) .ic{opacity:1}
+.ftr.todos{flex:1.5 1 64px}
 /* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
 #sheet .filtros{gap:6px;padding:4px 0 10px}
-#sheet .ftr{flex:1 1 44px;padding:0 4px}
+#sheet .ftr{padding:0 4px;background:var(--s2)}
+#sheet .ftr[aria-pressed="true"]{background:#1B3240}
 #sheet .ftr.todos{flex:1.4 1 56px}
 main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-main.board .ftr,main.board .ftr.todos{min-width:0;min-height:44px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mut);opacity:1;font:600 15px var(--f-disp);letter-spacing:.06em}
-main.board .ftr .sy{width:20px;height:20px;opacity:.6;color:var(--c)}
-main.board .ftr[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus);color:var(--tx);box-shadow:none}
-main.board .ftr[aria-pressed="true"] .sy,main.board .filtros:has(.todos[aria-pressed="true"]) .sy{opacity:1}
+main.board .ftr{min-width:0}
+main.board .ftr .sy{width:20px;height:20px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
@@ -314,13 +314,13 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .mh em .num{font-size:15px;color:var(--tx)}
 
 /* ---- Botones ---- */
-.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font:700 16px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);font:700 17px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.4}
-.btn.alarm{background:var(--alarm);border-color:var(--alarm);color:#1c0a03;box-shadow:0 6px 18px #ff6a3d38}
+.btn.alarm{background:var(--alarm);border-color:var(--alarm);color:var(--alarm-tx)}
 .btn.go{background:var(--focus);border-color:var(--focus);color:#06202e}
-.btn.ghost{background:transparent}
-.btn.warn{border-color:#7a3a22;color:#ff9a78;background:#2a150e}
+.btn.ghost{background:var(--s1);color:var(--tx)}
+.btn.warn{border-color:var(--alarm-ln);color:var(--alarm-lt);background:var(--alarm-bg)}
 .btn+.btn{margin-top:8px}
 #dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
 #dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
@@ -342,28 +342,31 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 /* ---- Hojas y avisos ---- */
 #modal{position:fixed;inset:0;z-index:20;background:#02080bb3;display:none;align-items:flex-end;justify-content:center}
 #modal.show{display:flex}
-#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetIn .4s var(--ease)}
+#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:sheetIn .4s var(--ease)}
+#sheet .icon-btn{background:var(--s2)}
 #sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 @keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #sheet .shd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:var(--s1);padding:2px 0;z-index:1}
 #sheet h3{margin:0 0 4px;font:700 24px/1.1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
 #sheet h3.alarm{color:var(--alarm)}
 #sheet h3.ok{color:var(--ok)}
+#sheet .mut{margin:12px 2px;font-size:14px}
 .steps{margin:12px 0;padding:0;list-style:none;counter-reset:s}
-.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut);counter-increment:s}
-.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font:700 13px var(--f-disp);color:var(--tx)}
+.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px;color:var(--mut);counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font:500 12px var(--f-mono);color:var(--tx)}
 .steps li b{color:var(--tx);font-weight:600}
-.big-ask{margin:14px 0 8px;font:700 16px var(--f-disp);letter-spacing:.04em;text-transform:uppercase}
-.result{margin:14px 0;padding:14px;border-radius:14px;background:#2a150e;border:1px solid #7a3a22}
-.result b{font:700 20px var(--f-disp)}
-.result p{margin:6px 0 0;color:#e0b5a3;font-size:14px}
+.big-ask{margin:14px 2px 8px;font:700 17px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--tx)}
+.result{margin:14px 0;padding:14px;border-radius:var(--r-card);background:var(--alarm-bg);border:1px solid var(--alarm-ln)}
+.result b{font:700 20px var(--f-disp);color:var(--tx)}
+.result p{margin:6px 0 0;color:var(--chip);font-size:14px}
+.result p b{color:var(--alarm-lt)}
 #flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,#ff6a3d00 20%,#ff6a3dbb 120%)}
 #flash.go{animation:flash .9s ease-out}
 @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#e9f1f3;color:#0a1a21;padding:6px 16px;border-radius:14px;font:600 14px var(--f-disp);letter-spacing:.02em;z-index:15;transition:.3s var(--ease);max-width:92%;white-space:nowrap;box-shadow:0 8px 28px #0008}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:var(--s2);color:var(--tx);border:1px solid var(--line);padding:6px 16px;min-height:56px;border-radius:var(--r-card);font:600 15px/1.2 var(--f-disp);letter-spacing:.02em;z-index:15;transition:.3s var(--ease);width:max-content;max-width:92%;box-shadow:0 8px 28px #0009}
 #toast:has(button){padding-right:6px}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-#toast button{border:0;background:#0a1a21;color:#fff;border-radius:10px;height:44px;min-width:44px;padding:0 14px;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+#toast button{flex:none;border:1px solid var(--line);background:var(--ground);color:var(--focus);border-radius:var(--r-btn);height:44px;min-width:44px;padding:0 14px;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
 
 /* ---- Partida ---- */
 .pg{display:flex;flex-direction:column;gap:22px;padding-top:14px}
@@ -428,7 +431,11 @@ main.board{max-width:none}
   main.board{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:start;padding-right:calc(var(--dockw) + env(safe-area-inset-right) + 8px)}
   main.board>*{grid-column:2;min-width:0}
   main.board>.filtros{grid-column:1;grid-row:1/span 30;align-self:start;display:flex;flex-direction:column;gap:4px;width:60px;margin:0;padding:8px 0}
-  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none;min-height:44px}
+  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none}
+  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Tablero y Mapa (dock a la derecha; en Jugadores el dock ocupa todo el ancho y el aviso sigue encima) */
+  #sheet{max-height:94vh;padding-top:6px}
+  #sheet::before{margin-bottom:6px}
+  body:has(main.board) #toast,body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
