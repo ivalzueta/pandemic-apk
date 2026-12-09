@@ -55,3 +55,10 @@
 - Vuelta 1 (revisor CAMBIOS): el toast en apaisado tapaba el dock de Jugadores (Deshacer sobre Epidemia) → limitado a Tablero/Mapa; se había perdido el atenuado de los filtros no pulsados en Mapa y hoja → generalizado a opacidad .6 en los tres sitios (no .45 del diseño, por coherencia y contraste). Revisor APROBADO, verificador PASA.
 - Mejorables: `#1B3240` repetido 3 veces (token); iconos .ftr a 24 px (el diseño del Mapa usa puntos de 14); comentarios de --dockh/--dockw dicen solo Mapa; toast con mensajes muy largos (>~100 car.) podría invadir el dock en apaisado (no ocurre con los avisos reales); iconos azul/rojo atenuados 2,6-2,8:1 (< 3:1 no textual).
 - A investigar en verificación final (pre-existente, no de esta rama): con el modal de Epidemia abierto, `ACT.undo()` baja epi pero deja el modal con texto viejo (no alcanzable al dedo: el modal tapa Deshacer); `removeFromGame` de una ciudad del montón superior no la elimina aunque salte el confirm.
+
+## Ticket 09 — Cierre: HECHO
+- nav `aria-label="Pestañas"` + `aria-current="page"`; `.prox` a 22vh en vertical con alto ≤ 700 px (corrige las 5 ciudades tapadas a 375×667); manifest #0B1217; CACHE sigue en v35 (sin archivos nuevos). CONTEXTO actualizado por el jefe (1 bloqueante del revisor en el propio CONTEXTO, corregido: el «fallo» de removeFromGame era comportamiento correcto).
+- Revisor APROBADO, verificador PASA: 0 botones < 44 px, 0 sin nombre, contraste mínimo 5.41 en 24 combinaciones (4 pestañas + hoja + modal × 4 tamaños), partidas A y B idénticas a la base 7d5ccb6 (main no tiene logica.js), sin conexión con las 4 fuentes.
+- Mejorables: comentario de `proximas()` en index.html dice aún «montón superior».
+
+## Estado: fase 3 terminada (9/9). Siguiente: fase 4, verificación final.

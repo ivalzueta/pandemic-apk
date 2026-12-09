@@ -85,6 +85,7 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 /* Próximas infecciones: bajo el mapa, alto fijo (caben 8 filas en 2 columnas y «y N más») para que el alto del mapa no cambie al registrar cartas.
    Barra y número con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %. */
 .prox{flex:none;display:flex;flex-direction:column;gap:8px;height:min(236px,34vh);padding-top:10px;overflow:auto}
+@media (max-height:700px) and (orientation:portrait){.prox{height:min(236px,22vh)}}   /* pantallas bajas (375x667): con 34vh el mapa quedaba en 164 px y tapaba 5 ciudades; la lista hace scroll */
 .prox .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .prox ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .prox li{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);overflow:hidden;--rc:var(--amber)}
@@ -491,7 +492,7 @@ main.board{max-width:none}
 </header>
 <main id="app"></main>
 <div id="dock"></div>
-<nav id="tabs">
+<nav id="tabs" aria-label="Pestañas">
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
   <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
@@ -1015,7 +1016,12 @@ function render(){
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
   if (tab==='mapa') medirMapa(entra || reenc);
   reenc = false;
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    const on = b.dataset.v===tab;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
