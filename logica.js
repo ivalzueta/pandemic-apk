@@ -137,6 +137,17 @@ function filtrarLista(lista, sel){
   return lista.map(m => ({ ...m, cartas: m.cartas.filter(c => c.col===sel) })).filter(m => m.cartas.length);
 }
 
+/* «Próximas infecciones» del Mapa: las cartas que pueden salir en el próximo robo (p > 0 de listaInfeccion, de
+   cualquier montón: con el montón superior más corto que la tasa entra también el siguiente) del color sel
+   ('B'|'Y'|'K'|'R'|'todos'), ordenadas por p descendente y luego por nombre (es), recortadas a `max` filas.
+   Devuelve { filas:[{id,col,p}], mas } con `mas` = las que no caben. Mazo vacío: { filas:[], mas:0 }.
+   No muta la entrada. */
+function proximasInfecciones(inf, sel, max=8){
+  const todas = listaInfeccion(inf).flatMap(m => m.cartas).filter(c => c.p > 0 && (sel==='todos' || c.col===sel))
+    .sort((a, b) => b.p - a.p || CITIES[a.id].name.localeCompare(CITIES[b.id].name, 'es'));
+  return { filas: todas.slice(0, max), mas: Math.max(0, todas.length - max) };
+}
+
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
    pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
 function cityState(inf, id){
@@ -257,7 +268,7 @@ function filtrarPendientes(P, sel){
    pulsar el activo o «todos» vuelve a «todos». */
 const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actual ? 'todos' : pulsado;
 
-const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, cityState, drawInfection,
+const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes };
 

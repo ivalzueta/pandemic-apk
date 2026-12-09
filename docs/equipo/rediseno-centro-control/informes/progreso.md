@@ -43,3 +43,9 @@
 - Revisor APROBADO; verificador PASA (snippets tapadas/fuera [] con todos los filtros en 3 tamaños, pellizco sintético, contraste ≥ 4.5, «Ver todo» no choca con la leyenda).
 - Mejorables: comentario de FIT_PX desactualizado; textos de LEYENDA duplican ST_TXT; aria-label sin role en .ley; con «Todos» el mapa ya no gradúa probabilidad (lo cubre el ticket 07); descartes en clústeres densos poco legibles a 1x; r-discard 3.82:1 sobre continente (gráfico, ≥ 3).
 - Observación a investigar en verificación final: con `fresh()` el marcador de tasa mostró «0 epidemias» con la casilla 2 activa.
+
+## Ticket 07 — Mapa: Próximas infecciones: HECHO (1 vuelta de corrección)
+- `Logica.proximasInfecciones(inf, sel, max=8)` → {filas, mas} con tests; lista bajo el mapa (vertical, 2 columnas, alto fijo min(236px,34vh)) y columna sobre el dock en apaisado bajo (scroll interno). Ganchos: `[data-lista="proximas"]`, `li[data-prox][data-r]`, `[data-mas]`.
+- Vuelta 1 (decisión del usuario, ticket enmendado): incluir todas las cartas con p > 0 de cualquier montón (caso cruce: montón superior con menos cartas que la tasa). Tests de cruce añadidos (155 pasan). Revisor APROBADO, verificador PASA.
+- Mejorables: comentario de `proximas()` y título de un test dicen aún «montón superior»; `.prox li[data-r=cero]` ya no se usa; `.ph` con space-between y un hijo (el diseño trae «robas 2 de 7», no implementado); texto «No quedan ciudades arriba del mazo» con mazo vacío no está en el ticket; `max` configurable sin uso.
+- PENDIENTE para ticket 09 / verificación final: a 375×667 (pantalla baja) con «Todos» el mapa queda en 343×164 y 5 ciudades quedan tapadas (San Petersburgo, Buenos Aires, Johannesburgo, Santiago, São Paulo); en apaisado la 4.ª fila de la lista queda cortada.

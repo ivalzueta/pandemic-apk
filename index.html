@@ -82,6 +82,20 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
    mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
 main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
 main.mapa>.map{flex:1;min-width:0;min-height:0}
+/* Próximas infecciones: bajo el mapa, alto fijo (caben 8 filas en 2 columnas y «y N más») para que el alto del mapa no cambie al registrar cartas.
+   Barra y número con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %. */
+.prox{flex:none;display:flex;flex-direction:column;gap:8px;height:min(236px,34vh);padding-top:10px;overflow:auto}
+.prox .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prox ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.prox li{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);overflow:hidden;--rc:var(--amber)}
+.prox li[data-r=or]{--rc:var(--alarm)}.prox li[data-r=cero]{--rc:var(--mut)}
+.prox .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.prox .nm{flex:1;min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.prox .pp{font:600 16px/1 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.prox .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ground)}
+.prox .bar i{display:block;height:100%;width:var(--w);background:var(--rc)}
+.prox .mas{margin:0;font-size:12px;color:var(--mut)}
+.prox .vacio{margin:0;padding:12px;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center}
 /* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
 .filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
 .ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
@@ -396,11 +410,15 @@ main.board{max-width:none}
   nav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   /* Pestaña Mapa apaisada: el alto es lo escaso (812x375 deja ~250 px entre cabecera y barra). Los
      filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
-     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. */
+     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. main llega al borde derecho:
+     la columna derecha (lista «Próximas infecciones» sobre el dock) va dentro de él. */
   body:has(main.mapa){--dockh:0px}
-  main.mapa{right:calc(var(--dockw) + env(safe-area-inset-right));padding:0 8px 6px var(--padl);flex-direction:row;gap:8px}
+  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px var(--padl);flex-direction:row;gap:8px}
   main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  /* La lista pasa a la columna derecha, encima del dock (Epidemia): una columna con scroll propio. */
+  main.mapa .prox{width:calc(var(--dockw) + env(safe-area-inset-right) - max(8px,env(safe-area-inset-right)));height:auto;margin-bottom:60px;padding-top:0}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
+  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
   body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
   body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
   /* Tablero apaisado: como el Mapa, filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
@@ -817,7 +835,21 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 function viewMapa(){
   const I = S.inf;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)) + proximas(I);
+}
+
+/* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
+function proximas(I){
+  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa);
+  let cuerpo;
+  if (filas.length) {
+    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
+    cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
+  } else {
+    const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
+    cuerpo = `<p class="vacio">${texto}</p>`;
+  }
+  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${cuerpo}</section>`;
 }
 
 function viewBoard(){
