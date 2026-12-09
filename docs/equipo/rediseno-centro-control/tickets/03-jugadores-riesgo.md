@@ -4,14 +4,14 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Nuevos tests en `test/logica.test.js` para la frase: caso normal, singular (N=1), epidemia ya salida, robo que cruza dos montones (texto exacto «Robas 2 cartas: la última del montón X y la primera del montón Y.») y cruce con la epidemia del montón actual ya salida (gana la de cruce); `node --test` pasa.
-- [ ] El porcentaje del panel es el mismo valor que hoy (`Logica.probEpidemic(S.pl,2)`); con 0 % el color computado es `rgb(147, 164, 174)`, con 0 < p < 50 % `rgb(255, 178, 62)` y con ≥ 50 % `rgb(255, 107, 61)`; la barra usa el mismo color y su ancho corresponde al porcentaje.
-- [ ] «Turnos de margen» muestra `Math.floor(restantes/2)`; el panel no existe sin montones (preparación).
-- [ ] Con el mazo agotado se ve el aviso actual («Mazo agotado» y su texto), sin frase de riesgo.
-- [ ] La nota de Epidemia aparece solo si el montón actual tiene `data-epi="oculta"`, nombra el montón siguiente, y en el último dice «hasta el final del mazo.».
-- [ ] Ganchos `[data-pile][data-estado][data-epi]` intactos; el montón `data-estado="actual"` tiene borde/acento cian (#5CC8FF); los `data-estado="hecho"` tienen texto `rgb(122, 140, 150)` (#7A8C96), fondo más oscuro que los pendientes y la etiqueta «Agotado»; la leyenda contiene «epidemia ya salió» y «aún oculta» y no contiene «turnos».
-- [ ] Botón Epidemia naranja (#FF6B3D, texto #1A0A04), ≥ 44 px, y sigue abriendo el flujo de epidemia; contraste ≥ 4.5:1 en todo el panel.
-- [ ] A 375×812 y 390×844 coincide en estructura con `diseno/Jugadores.dc.html`.
-- [ ] Prueba de humo correcta y apaisado bajo mantiene el dock a la derecha.
+- [x] Nuevos tests en `test/logica.test.js` para la frase: caso normal, singular (N=1), epidemia ya salida, robo que cruza dos montones (texto exacto «Robas 2 cartas: la última del montón X y la primera del montón Y.») y cruce con la epidemia del montón actual ya salida (gana la de cruce); `node --test` pasa.
+- [x] El porcentaje del panel es el mismo valor que hoy (`Logica.probEpidemic(S.pl,2)`); con 0 % el color computado es `rgb(147, 164, 174)`, con 0 < p < 50 % `rgb(255, 178, 62)` y con ≥ 50 % `rgb(255, 107, 61)`; la barra usa el mismo color y su ancho corresponde al porcentaje.
+- [x] «Turnos de margen» muestra `Math.floor(restantes/2)`; el panel no existe sin montones (preparación).
+- [x] Con el mazo agotado se ve el aviso actual («Mazo agotado» y su texto), sin frase de riesgo.
+- [x] La nota de Epidemia aparece solo si el montón actual tiene `data-epi="oculta"`, nombra el montón siguiente, y en el último dice «hasta el final del mazo.».
+- [x] Ganchos `[data-pile][data-estado][data-epi]` intactos; el montón `data-estado="actual"` tiene borde/acento cian (#5CC8FF); los `data-estado="hecho"` tienen texto `rgb(122, 140, 150)` (#7A8C96), fondo más oscuro que los pendientes y la etiqueta «Agotado»; la leyenda contiene «epidemia ya salió» y «aún oculta» y no contiene «turnos».
+- [x] Botón Epidemia naranja (#FF6B3D, texto #1A0A04), ≥ 44 px, y sigue abriendo el flujo de epidemia; contraste ≥ 4.5:1 en todo el panel.
+- [x] A 375×812 y 390×844 coincide en estructura con `diseno/Jugadores.dc.html`.
+- [x] Prueba de humo correcta y apaisado bajo mantiene el dock a la derecha.

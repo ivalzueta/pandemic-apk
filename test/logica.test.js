@@ -605,3 +605,37 @@ test('filtrarPendientes: todos es igual a cartasPendientes; sin eventos E no dej
   assert.deepEqual(P, copia);
   assert.equal(idsDe(L.filtrarPendientes(L.cartasPendientes(plPend({ events:false })), 'E')).length, 0);
 });
+
+/* ---------- fraseRiesgo ---------- */
+const mazoJ = (...ps) => ({ piles: ps.map(([size, n, e]) => ({ size, n, e })) });
+
+test('fraseRiesgo: caso normal, 2 de las N cartas del montón actual', () => {
+  const pl = mazoJ([10, 2, false], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'normal', texto: 'Robas 2 de las 8 cartas que quedan en el montón 1.' });
+  const q = mazoJ([10, 10, true], [10, 2, false]);
+  assert.equal(L.fraseRiesgo(q).texto, 'Robas 2 de las 8 cartas que quedan en el montón 2.');
+});
+
+test('fraseRiesgo: singular con una sola carta en el último montón', () => {
+  const pl = mazoJ([10, 10, true], [10, 9, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'normal', texto: 'Robas la única carta que queda en el montón 2.' });
+});
+
+test('fraseRiesgo: epidemia del montón actual ya salida', () => {
+  const pl = mazoJ([10, 3, true], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'salida', texto: 'La epidemia del montón 1 ya salió.' });
+});
+
+test('fraseRiesgo: el robo cruza de un montón al siguiente', () => {
+  const pl = mazoJ([10, 9, false], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'cruce', texto: 'Robas 2 cartas: la última del montón 1 y la primera del montón 2.' });
+});
+
+test('fraseRiesgo: el cruce gana aunque la epidemia del montón actual ya haya salido', () => {
+  const pl = mazoJ([10, 9, true], [10, 0, false]);
+  assert.equal(L.fraseRiesgo(pl).texto, 'Robas 2 cartas: la última del montón 1 y la primera del montón 2.');
+});
+
+test('fraseRiesgo: mazo agotado devuelve null', () => {
+  assert.equal(L.fraseRiesgo(mazoJ([10, 10, true], [10, 10, true])), null);
+});

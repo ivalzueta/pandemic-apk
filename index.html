@@ -226,33 +226,47 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
 #sheet .pend .sect:first-child{margin-top:8px}
 .gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
-.gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
+.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
 .gauge .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .gauge .gh span{font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.gauge .gh b{font:700 34px/1 var(--f-disp);color:var(--gc);font-variant-numeric:tabular-nums}
-.bar{height:8px;border-radius:5px;background:var(--s3);margin:10px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;width:var(--w);background:var(--gc);border-radius:5px;transition:width .6s var(--ease)}
-.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
-.gauge p b{color:var(--tx);font-weight:600}
-.piles{display:flex;gap:6px;margin-top:12px}
-.pile{position:relative;flex:1;min-width:0;height:168px;border-radius:14px;border:1px solid var(--line);background:var(--s1);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
-.pile .lvl{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:#6ec8ff1c;transition:height .5s var(--ease)}
-.pile b{position:relative;font:700 44px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.pile .pn{position:relative;font:700 11px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.pile .pe{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
-.pile .ic{width:20px;height:20px}
-.pile.out .ic{color:var(--alarm)}
-.pile.hid .ic{color:var(--dim)}
-.pile.cur{border:2px solid var(--focus);background:#6ec8ff14;box-shadow:0 0 0 3px #6ec8ff33}
-.pile.done{opacity:.35}
-.pile.done b{text-decoration:line-through}
-.gauge .gf{display:flex;align-items:baseline;gap:6px;font-size:13.5px;color:var(--mut)}
 .gauge .tot{font-size:13.5px;color:var(--mut)}
 .gauge .tot b{font:700 20px var(--f-disp);color:var(--tx)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:12px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend .ic{width:15px;height:15px}
+.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
+/* Panel de riesgo «Epidemia en este turno» (--rc: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
+.rk{--rc:var(--mut);display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;margin-bottom:6px}
+.rk.warm{--rc:var(--amber)}.rk.hot{--rc:var(--alarm)}
+.rk .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rk .etq{color:var(--rc)}
+.rk .frase{margin:6px 0 0;font-size:13px;color:var(--mut);max-width:190px}
+.rk .pc{font:700 64px/.85 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.rk .pc small{font-size:30px}
+.rk .bar{height:8px;border-radius:99px;background:var(--ground);margin:0;overflow:hidden}
+.rk .bar i{display:block;height:100%;width:var(--w);background:var(--rc);border-radius:99px;transition:width .6s var(--ease)}
+.rk .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rk .dos div{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:var(--r-btn);background:var(--ground)}
+.rk .dos b{font:600 28px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.rk .dos span{font-size:12px;line-height:1.2;color:var(--mut)}
+.mh{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px}
+.mh .etq{margin:0}.mh em{font:400 12px var(--f-body);font-style:normal;color:var(--mut)}
+.piles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:10px}
+.pile{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border-radius:var(--r-btn);border:1px solid var(--s3);background:var(--s1);text-align:center}
+.pile .pn{font:500 9px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pile b{font:600 34px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.pile .pe{font-size:10px;line-height:1.3;padding:2px 6px;border-radius:4px}
+.pile.out .pe{background:var(--ok);color:var(--ground)}
+.pile.hid .pe{border:1px solid var(--amber);color:var(--amber)}
+.pile.cur{border:2px solid var(--focus);background:var(--s2)}
+.pile.done{background:var(--nav-bg);border-color:var(--line2);color:var(--dim)}
+.pile.done .pn,.pile.done .pe{color:var(--dim)}
+.pile.done .pe{background:none;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px;box-sizing:border-box}
+.legend .l-out{background:var(--ok)}.legend .l-hid{border:1.5px solid var(--amber)}
+.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip)}
+.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--focus)}
+.nota b{color:var(--alarm-lt);font-weight:600}
 .sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 15px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
 .sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
 
@@ -264,8 +278,9 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
 .seg.modo small{font-size:12px}
-.modotag{margin:0 2px 10px;font-size:14px;color:var(--mut)}
-.modotag b{color:var(--focus)}
+.modotag{color:var(--focus)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.sh h2,.mh h2{margin:0}
 .seg small{display:block;font:500 10.5px var(--f-body);letter-spacing:.02em;opacity:.85}
 .check{display:flex;gap:12px;align-items:center;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--focus)}
@@ -285,7 +300,10 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 #dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
 #dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
 #dock .btn{margin:0}
-#dock .btn.sub{flex:1}#dock .btn.main{flex:1.2}
+#dock .btn-s{flex:1}#dock .btn.main,#dock .btn-p{flex:1.2}
+#dock .btn-s,#dock .btn-p{margin:0;min-height:56px;font-size:19px;transition:transform .12s var(--ease)}
+#dock .btn-s:active,#dock .btn-p:active{transform:scale(.97)}
+#dock .btn-s:disabled,#dock .btn-p:disabled{opacity:.4}
 #dock:empty{display:none}
 
 /* ---- Navegación ---- */
@@ -385,21 +403,16 @@ main.board{max-width:none}
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
    el dock se hace más bajo para tapar menos (--dockh = su alto: botón de 46 px + padding inferior de 8 px). */
 @media (orientation:landscape) and (max-height:540px){
-  .modotag{margin:0 2px 6px}
-  .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
-  .gauge .gh{gap:12px}
-  .gauge .gh b{font-size:28px}
-  .gauge .bar{margin:0}
-  .gauge p{grid-column:2 / -1;margin:0!important}
-  .gauge .gf{white-space:nowrap}
-  .piles{margin-top:8px}
-  .pile{height:100px;gap:2px}
-  .pile b{font-size:36px}
-  .pile .ic{width:18px;height:18px}
-  .legend{margin-top:6px}
+  .rk{padding:10px 14px;gap:8px}
+  .rk .pc{font-size:44px}.rk .pc small{font-size:22px}
+  .rk .dos div{padding:6px 10px}
+  .piles{margin-top:6px}
+  .pile{padding:6px 4px}
+  .pile b{font-size:28px}
+  .nota{margin-top:8px;padding:8px 12px}
   :root{--dockh:54px}
   #dock{padding-top:12px;padding-bottom:8px}
-  #dock .btn{min-height:46px}
+  #dock .btn,#dock .btn-s,#dock .btn-p{min-height:46px}
 }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
@@ -422,6 +435,7 @@ main.board{max-width:none}
   <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -854,21 +868,29 @@ function viewPl(){
   }
   const piles = pl.piles, ci = curPile(), rem = remaining();
   const total = `<span class="tot"><b class="num">${rem}</b> carta${rem===1?'':'s'}</span>`;
-  let h = `<div class="modotag">Modo: <b>${MODOS.find(m=>m.id===pl.modo).n}</b></div>`;
+  let h = `<div class="sh"><h2 class="etq">Mazo de jugadores</h2><span class="chip modotag">Modo · ${MODOS.find(m=>m.id===pl.modo).n}</span></div>`;
   if (ci<0){
     h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span>${total}</div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
   } else {
-    const p2 = Logica.probEpidemic(pl,2);
-    const lvl = p2>=.5?'hi':p2>=.2?'mid':'';
-    h += `<div class="gauge ${lvl}"><div class="gh"><span>Epidemia en este turno</span><b>${pct(p2)}</b></div>
-      <div class="bar"><i style="--w:${p2*100}%"></i></div><div class="gf">${total}<span>en el mazo de jugadores</span></div></div>`;
+    const p2 = Logica.probEpidemic(pl,2), fr = Logica.fraseRiesgo(pl);
+    const lvl = p2>=.5?'hot':p2>0?'warm':'';
+    h += `<section class="panel-c rk ${lvl}" data-riesgo><div class="top"><div><span class="etq">Epidemia en este turno</span><p class="frase" data-frase="${fr.tipo}">${fr.texto}</p></div><span class="pc" data-pct>${Math.round(p2*100)}<small>%</small></span></div>
+      <div class="bar"><i style="--w:${p2*100}%"></i></div>
+      <div class="dos"><div><b data-mazo>${rem}</b><span>cartas en el mazo</span></div><div><b data-margen>${Math.floor(rem/2)}</b><span>turnos de margen</span></div></div></section>`;
   }
-  h += `<div class="piles">${piles.map((p,i)=>{
+  const salidas = piles.filter(p=>p.e).length;
+  h += `<div class="mh"><h2 class="etq">Montones</h2><em>${salidas} de ${piles.length} epidemias</em></div>
+    <div class="piles" style="--n:${piles.length}">${piles.map((p,i)=>{
       const left = p.size-p.n, est = p.n>=p.size?'hecho':i===ci?'actual':'pendiente';
       const epi = p.e?'salida':'oculta';
-      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" style="--h:${(1-p.n/p.size)*100}%" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><div class="lvl"></div><small class="pn">Montón ${i+1}</small><b>${left}</b><span class="pe">${ic(p.e?'virus':'q')}${p.e?'Salió':'Oculta'}</span></div>`;
+      const etq = est==='hecho'?'Agotado':p.e?'Salió':'Oculta';
+      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><span class="pn">Montón ${i+1}</span><b>${left}</b><span class="pe">${etq}</span></div>`;
     }).join('')}</div>
-    <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${Math.floor(rem/2)} turnos</span></div>`;
+    <div class="legend"><span><i class="l-out"></i>epidemia ya salió</span><span><i class="l-hid"></i>aún oculta</span></div>`;
+  if (ci>=0 && !piles[ci].e){
+    const sig = ci+1<piles.length ? `el montón ${ci+2}` : 'el final del mazo';
+    h += `<div class="nota" data-nota-epi>${ic('info')}<span>Si sale la epidemia, pulsa <b>Epidemia</b> y el riesgo baja a 0 % hasta ${sig}.</span></div>`;
+  }
   if (pl.modo==='apuntando') h += `<h2>Cartas que quedan<em>por salir</em></h2>${listaPendientes(pl)}`;
   return h;
 }
@@ -925,7 +947,7 @@ function render(){
   if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   else if (tab==='pl' && S.pl.piles){
     const out = curPile()<0;
-    d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
+    d = `<button class="btn-s" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn-p" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
   } else if (tab==='pl') d = `<button class="btn go main" data-a="start">Preparar mazo y empezar</button>`;
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);

@@ -19,3 +19,9 @@
 - Revisor APROBADO, verificador PASA a la primera (contrastes 6.78–10.67:1, sin recortes a 375).
 - Incidencia: el desarrollador instaló puppeteer-core en el scratchpad para probar (no en el repo) sin permiso; avisado al usuario; prohibido en los siguientes briefs.
 - Mejorables: `ic()` sin parámetro de clase (replace frágil y svg a mano con style en línea); `.pg .sh h2` duplica `.etq`; #5A2A1C/#140F0E sin variable; `.btn.warn` muerto; «Reiniciar mazo» peso 700 vs 600 del diseño; zona de peligro no anclada abajo; chip con letter-spacing .04em hace que el 3.º chip baje de fila.
+
+## Ticket 03 — Jugadores en partida (riesgo): HECHO
+- Revisor APROBADO, verificador PASA a la primera. 146 tests (6 nuevos de `Logica.fraseRiesgo`).
+- Decisión del desarrollador aceptada por el revisor (validar con el usuario en la aprobación b): N=1 → «Robas la única carta que queda en el montón X.»; «Salió» en verde para montón con epidemia salida y cartas; «Agotado» en gris.
+- Mejorables: Robar/Epidemia 1:1.2 en vez de 1fr/1fr y Robar con fondo --s1 en vez de #16232C; `Math.round(p2*100)` duplica `pct()`; ganchos nuevos (data-riesgo, data-frase, data-pct, data-mazo, data-margen, data-nota-epi) a documentar en CONTEXTO (ticket 09); en apaisado bajo «Mazo agotado» sin compactar.
+- Observación a investigar en verificación final: tras Deshacer una epidemia, la hoja «Epidemia 1» puede quedar abierta (¿preexistente?).

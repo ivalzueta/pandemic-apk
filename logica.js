@@ -209,6 +209,18 @@ function probEpidemic(pl, k){
   return 1-none;
 }
 
+/* Frase del panel de riesgo (solo texto; la interfaz la pinta). null con el mazo agotado.
+   Prioridad: cruce (queda 1 carta en el montón actual y hay otro con cartas) > epidemia ya salida > normal. */
+function fraseRiesgo(pl){
+  const i = currentPile(pl);
+  if (i<0) return null;
+  const p = pl.piles[i], r = p.size-p.n;
+  const sig = r===1 ? pl.piles.findIndex((q,j)=>j>i && q.size-q.n>0) : -1;
+  if (sig>=0) return { tipo:'cruce', texto:`Robas 2 cartas: la última del montón ${i+1} y la primera del montón ${sig+1}.` };
+  if (p.e) return { tipo:'salida', texto:`La epidemia del montón ${i+1} ya salió.` };
+  return { tipo:'normal', texto: r===1 ? `Robas la única carta que queda en el montón ${i+1}.` : `Robas 2 de las ${r} cartas que quedan en el montón ${i+1}.` };
+}
+
 function drawPlayer(state, cardId){
   const S = clone(state), i = S.pl.piles ? currentPile(S.pl) : -1;
   if (i<0) return S;
@@ -247,7 +259,7 @@ const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actu
 
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, drawPlayer, siguienteFiltro, filtrarPendientes };
+  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;
