@@ -401,9 +401,9 @@ main.board{max-width:none}
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs">
-  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
-  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
+  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
+  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
   <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Mapa</button>
 </nav>
 <div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -429,7 +429,7 @@ const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){
 /* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
    partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'board', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'game', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
@@ -973,7 +973,7 @@ const ACT = {
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
   start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='board'; animTab=true; save(); render(); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='game'; animTab=true; save(); render(); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
