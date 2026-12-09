@@ -44,3 +44,9 @@
 
 - Entre 04 y 06, en Apuntando, Robar avanza sin pedir carta (estado intermedio aceptado).
 - `normalize` pasa a tocar `pl`: proteger el caso de `pl` ausente.
+
+## Ampliación: mapa y marcadores (tickets 10-12)
+
+- 2026-12-09: aprobación (a) del usuario («Sí»). Antes de guardar, la base de los criterios pasa de `ddeb6fa` (hash anterior a la reescritura del correo) a `c3e8abc`, y las versiones de `CACHE` suben un paso (10: v23, 11: v24, 12: v25), porque el cambio a Madrás ya usó la v22.
+- La app publicada en GitHub Pages sale de `feat/montones-y-lista`: hacer push de esta rama actualiza la app de los usuarios. Solo con la aprobación (b).
+- Ticket 10: en curso.
