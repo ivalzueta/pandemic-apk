@@ -25,3 +25,7 @@
 - Decisión del desarrollador aceptada por el revisor (validar con el usuario en la aprobación b): N=1 → «Robas la única carta que queda en el montón X.»; «Salió» en verde para montón con epidemia salida y cartas; «Agotado» en gris.
 - Mejorables: Robar/Epidemia 1:1.2 en vez de 1fr/1fr y Robar con fondo --s1 en vez de #16232C; `Math.round(p2*100)` duplica `pct()`; ganchos nuevos (data-riesgo, data-frase, data-pct, data-mazo, data-margen, data-nota-epi) a documentar en CONTEXTO (ticket 09); en apaisado bajo «Mazo agotado» sin compactar.
 - Observación a investigar en verificación final: tras Deshacer una epidemia, la hoja «Epidemia 1» puede quedar abierta (¿preexistente?).
+
+## Ticket 04 — Jugadores: preparación y pendientes: HECHO
+- Revisor APROBADO, verificador PASA a la primera (contraste mínimo 5.38:1).
+- Mejorables: separadores `<div style="height:…">` y `style="margin-top:8px"` en línea en viewPl; gancho `data-mano` a documentar; las reglas `.pend` ya tiñen la hoja «¿Qué carta salió?» (tenerlo en cuenta en el 08); con 6 epidemias a 375 px la fila `.plan` se sale 2 px del panel (texto «N + epidemia» fija el ancho mínimo).

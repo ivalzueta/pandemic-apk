@@ -220,7 +220,12 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
 /* ---- Jugadores ---- */
-.pend .ev{margin-top:18px;padding-top:6px;border-top:1px dashed var(--line)}
+.pend section{--c:var(--tx);padding-left:10px;border-left:3px solid var(--c);margin-top:6px}
+.pend section[data-grupo=B]{--c:var(--B)}.pend section[data-grupo=Y]{--c:var(--Y)}.pend section[data-grupo=K]{--c:var(--K)}.pend section[data-grupo=R]{--c:var(--R)}.pend section[data-grupo=E]{--c:var(--E)}
+.pend .sect{color:var(--c)}
+.pend .sect span{color:var(--mut)}
+.pend .sect span .num{color:var(--tx);font-size:16px}
+.pend .ev{margin-top:18px;padding-top:6px}
 .pend .tile:disabled{color:var(--tx)}
 .pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
 .pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
@@ -271,22 +276,25 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
 
 /* ---- Formulario de preparación ---- */
-.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
-.panel label.t{display:block;font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
-.seg{display:flex;gap:6px;margin-bottom:16px}
-.seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font:700 20px var(--f-disp);transition:transform .12s var(--ease),background .2s}
+.prep{display:flex;flex-direction:column;gap:6px;padding:16px 14px;margin-top:10px}
+.prep .etq{display:block;margin:6px 2px 4px}
+.prep .etq:first-child{margin-top:0}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;min-height:52px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font:700 22px var(--f-disp);transition:transform .12s var(--ease),background .2s,border-color .2s}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
 .seg.modo small{font-size:12px}
 .modotag{color:var(--focus)}
 .sh{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
 .sh h2,.mh h2{margin:0}
-.seg small{display:block;font:500 10.5px var(--f-body);letter-spacing:.02em;opacity:.85}
-.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.seg small{display:block;font:500 11px var(--f-body);letter-spacing:.02em}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 12px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2)}
 .check input{width:22px;height:22px;accent-color:var(--focus)}
 .plan{display:flex;gap:6px}
-.plan div{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--s2);font:700 20px var(--f-disp)}
-.plan div small{display:block;font:500 10px var(--f-body);color:var(--mut)}
+.plan div{flex:1;text-align:center;padding:10px 0;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--s1);font:600 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.plan div small{display:block;margin-top:4px;font:500 10px var(--f-mono);letter-spacing:.04em;color:var(--mut)}
+.prep-nota{margin:0 2px 4px;font-size:13px;color:var(--mut)}
+.mh em .num{font-size:15px;color:var(--tx)}
 
 /* ---- Botones ---- */
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font:700 16px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
@@ -851,19 +859,20 @@ function viewPl(){
   const pl = S.pl;
   if (!pl.piles){
     const plan = Logica.planPiles(pl);
-    return `<div class="panel">
-      <label class="t">Jugadores</label>
+    return `<div class="panel-c prep">
+      <span class="etq">Jugadores</span>
       <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
-      <label class="t">Epidemias</label>
+      <span class="etq">Epidemias</span>
       <div class="seg">${[4,5,6].map(n=>`<button class="${pl.epis===n?'on':''}" data-a="set" data-k="epis" data-v="${n}">${n}<small>${DIFF[n]}</small></button>`).join('')}</div>
-      <label class="t">Modo de juego</label>
+      <span class="etq">Modo de juego</span>
       <div class="seg modo">${MODOS.map(m=>`<button class="${pl.modo===m.id?'on':''}" aria-pressed="${pl.modo===m.id}" data-a="modo" data-v="${m.id}">${m.n}<small>${m.d}</small></button>`).join('')}</div>
       <label class="check"><input type="checkbox" ${pl.events?'checked':''} data-a="toggleEv"> Incluir las 5 cartas de evento</label>
     </div>
-    <h2>Montones resultantes<em>${plan.total} cartas tras repartir</em></h2>
+    <div class="mh"><h2 class="etq">Montones resultantes</h2><em><b class="num">${plan.total}</b> cartas tras repartir</em></div>
+    <div style="height:10px"></div>
     <div class="plan">${plan.cards.map(c=>`<div>${c+1}<small>${c} + epidemia</small></div>`).join('')}</div>
-    <h2>Mano inicial<em>${pl.dealt.length}/${HAND[pl.players]*pl.players} · opcional</em></h2>
-    <p class="mut" style="margin:0 2px 4px;font-size:13px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
+    <div class="mh"><h2 class="etq">Mano inicial</h2><em data-mano><b class="num">${pl.dealt.length}/${HAND[pl.players]*pl.players}</b> · opcional</em></div>
+    <p class="prep-nota" style="margin-top:8px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
     ${cardGrid()}`;
   }
   const piles = pl.piles, ci = curPile(), rem = remaining();
@@ -891,7 +900,7 @@ function viewPl(){
     const sig = ci+1<piles.length ? `el montón ${ci+2}` : 'el final del mazo';
     h += `<div class="nota" data-nota-epi>${ic('info')}<span>Si sale la epidemia, pulsa <b>Epidemia</b> y el riesgo baja a 0 % hasta ${sig}.</span></div>`;
   }
-  if (pl.modo==='apuntando') h += `<h2>Cartas que quedan<em>por salir</em></h2>${listaPendientes(pl)}`;
+  if (pl.modo==='apuntando') h += `<div class="mh"><h2 class="etq">Cartas que quedan</h2><em>por salir</em></div><div style="height:8px"></div>${listaPendientes(pl)}`;
   return h;
 }
 
