@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1217}
+a{color:inherit;text-decoration:none}a:hover{color:#FFFFFF}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #0B1217; color: #E8EEF1; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.4; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 12px; padding: 18px 16px 14px; border-bottom: 1px solid #1C2A33">
+    <div style="width: 38px; height: 38px; border-radius: 10px; background: #FF6B3D; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A0A04" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.08em; line-height: 1">PANDEMIC</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #93A4AE; text-transform: uppercase; margin-top: 3px">Control de mazos</span>
+    </div>
+    <button aria-label="Deshacer" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #22323D; background: #111B22; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8EEF1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>
+    </button>
+  </header>
+
+  <main style="flex-grow: 1; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+
+    <div role="group" aria-label="Filtrar mapa por color" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="5">
+        <button aria-label="{{ f.nombre }}" onClick="{{ f.onClick }}" style="{{ f.style }}">
+          <span style="{{ f.dot }}"></span>{{ f.txt }}
+        </button>
+      </sc-for>
+    </div>
+
+    <section style="position: relative; height: 196px; border-radius: 18px; border: 1px solid #1C2A33; overflow: hidden; background-color: #0E1A21; background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px); background-size: 29px 29px">
+      <h1 style="position: absolute; left: 12px; top: 10px; margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.16em; color: #93A4AE">MAPA DE INFECCIÓN</h1>
+      <span style="position: absolute; right: 12px; top: 8px; display: flex; gap: 3px">
+        <sc-for list="{{ ritmo }}" as="r" hint-placeholder-count="7">
+          <span style="{{ r.style }}">{{ r.v }}</span>
+        </sc-for>
+      </span>
+      <sc-for list="{{ ciudades }}" as="c" hint-placeholder-count="48">
+        <span title="{{ c.n }}" style="{{ c.style }}"></span>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #93A4AE">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid #FFB23E; box-sizing: border-box"></span>arriba del mazo</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #93A4AE"></span>en el mazo</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #4A5B66; box-sizing: border-box"></span>en el descarte</span>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.16em; color: #93A4AE">PRÓXIMAS INFECCIONES</h2>
+        <span style="font-size: 12px; color: #93A4AE">robas 2 de 7</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ arriba }}" as="c" hint-placeholder-count="7">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: #111B22; border: 1px solid #1C2A33">
+            <span style="{{ c.dot }}"></span>
+            <span style="flex-grow: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</span>
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 16px; color: #FFB23E">29%</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+
+  <div style="padding: 10px 16px 12px">
+    <button style="width: 100%; min-height: 56px; border-radius: 14px; border: 0; background: #FF6B3D; color: #1A0A04; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: 0.08em">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"></path></svg>EPIDEMIA
+    </button>
+  </div>
+
+
+  <nav aria-label="Pestañas" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #1C2A33; background: #0E161C; padding: 0 6px 14px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+      <a href="{{ t.href }}" style="{{ t.style }}">
+        <span style="{{ t.bar }}"></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em">{{ t.label }}</span>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const activo = 'Mapa';
+    const tabs = [
+      { id: 'Main', label: 'PARTIDA', d: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4' },
+      { id: 'Jugadores', label: 'JUGADORES', d: 'M8 4h10a2 2 0 0 1 2 2v12M5 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z' },
+      { id: 'Tablero', label: 'TABLERO', d: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14' },
+      { id: 'Mapa', label: 'MAPA', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9z' }
+    ].map((t) => {
+      const on = t.id === activo;
+      return {
+        ...t,
+        href: t.id + '.dc.html',
+        style: 'position: relative; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: ' + (on ? '#5CC8FF' : '#93A4AE'),
+        bar: 'position: absolute; top: -1px; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: ' + (on ? '#5CC8FF' : 'transparent')
+      };
+    });
+    const COL = { B: '#4C8DFF', Y: '#F5C33B', K: '#B4BEC8', R: '#FF4D5E' };
+    const dot = (g) => 'width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: ' + COL[g];
+    const sel = (this.state && this.state.sel) || 'todos';
+    const ver = (g) => sel === 'todos' || sel === g;
+    const ritmo = [2, 2, 2, 3, 3, 4, 4].map((v, i) => ({
+      v,
+      style: "width: 16px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; " +
+        (i === 2 ? 'background: #FF6B3D; color: #1A0A04' : 'background: #16232C; color: #93A4AE')
+    }));
+    const filtros = [
+      { id: 'B', nombre: 'Azul' }, { id: 'Y', nombre: 'Amarillo' }, { id: 'K', nombre: 'Negro' }, { id: 'R', nombre: 'Rojo' }, { id: 'todos', nombre: 'Todos', txt: 'TODOS' }
+    ].map((f) => {
+      const on = sel === f.id;
+      return {
+        ...f,
+        txt: f.txt || '',
+        onClick: () => this.setState({ sel: f.id }),
+        style: "min-height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.06em; " +
+          (on ? 'background: #1B3240; border: 2px solid #5CC8FF; color: #E8EEF1' : 'background: #111B22; border: 1px solid #22323D; color: #93A4AE'),
+        dot: f.id === 'todos' ? 'display: none' : 'width: 14px; height: 14px; border-radius: 50%; background: ' + COL[f.id] + (on || sel === 'todos' ? '' : '; opacity: 0.45')
+      };
+    });
+    const C = [
+      ['Atlanta','B',-84,34],['Chicago','B',-88,42],['Essen','B',7,51],['Londres','B',0,51],['Madrid','B',-4,40],['Milán','B',9,45],['Montreal','B',-74,46],['Nueva York','B',-74,41],['París','B',2,49],['San Francisco','B',-122,38],['San Petersburgo','B',30,60],['Washington','B',-77,39],
+      ['Bogotá','Y',-74,5],['Buenos Aires','Y',-58,-35],['Jartum','Y',33,16],['Johannesburgo','Y',28,-26],['Kinsasa','Y',15,-4],['Lagos','Y',3,6],['Lima','Y',-77,-12],['Los Ángeles','Y',-118,34],['México','Y',-99,19],['Miami','Y',-80,26],['Santiago','Y',-71,-33],['São Paulo','Y',-47,-24],
+      ['Argel','K',3,37],['Bagdad','K',44,33],['Bombay','K',73,19],['Calcuta','K',88,23],['Delhi','K',77,29],['El Cairo','K',31,30],['Estambul','K',29,41],['Karachi','K',67,25],['Madrás','K',80,13],['Moscú','K',38,56],['Riad','K',47,25],['Teherán','K',51,36],
+      ['Bangkok','R',100,14],['Ho Chi Minh','R',107,11],['Hong Kong','R',114,22],['Manila','R',121,15],['Osaka','R',135,35],['Pekín','R',116,40],['Seúl','R',127,37],['Shanghái','R',121,31],['Sídney','R',151,-34],['Taipéi','R',121,25],['Tokio','R',140,36],['Yakarta','R',107,-6]
+    ];
+    const ARRIBA = ['Sídney', 'Lima', 'Atlanta', 'Estambul', 'Hong Kong', 'Kinsasa', 'Londres'];
+    const DESC = ['Lagos', 'Tokio', 'Madrid', 'Bagdad'];
+    const k = 338 / 290;
+    const ciudades = C.filter((c) => ver(c[1])).map((c) => {
+      const x = 10 + (c[2] + 130) * k, y = 40 + (68 - c[3]) * k;
+      const top = ARRIBA.includes(c[0]), des = DESC.includes(c[0]);
+      const s = top ? 14 : 7;
+      const look = top ? 'background: ' + COL[c[1]] + '; border: 2px solid #FFB23E; box-shadow: 0 0 0 4px #FFB23E33'
+        : des ? 'background: transparent; border: 1.5px solid ' + COL[c[1]] + '; opacity: 0.55'
+        : 'background: ' + COL[c[1]];
+      return { n: c[0], style: 'position: absolute; box-sizing: border-box; border-radius: 50%; width: ' + s + 'px; height: ' + s + 'px; left: ' + (x - s / 2).toFixed(1) + 'px; top: ' + (y - s / 2).toFixed(1) + 'px; ' + look };
+    });
+    const arriba = C.filter((c) => ARRIBA.includes(c[0]) && ver(c[1])).map((c) => ({ n: c[0], dot: dot(c[1]) }));
+    return { tabs, ritmo, filtros, ciudades, arriba };
+  }
+}
+</script>
+</body>
+</html>
