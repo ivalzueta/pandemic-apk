@@ -31,3 +31,7 @@
 
 - Petición del usuario (ruta corta, tras el ticket 03): orden de pestañas Partida, Jugadores, Tablero, Mapa; la app abre en Partida y «Nueva partida» lleva a Partida.
 - Ruta corta (eq-becario): pestañas reordenadas, arranque y «Nueva partida» en Partida, v34. Diff revisado por el jefe de proyecto (5 líneas) y comprobado en la vista previa a 375x812. Hecho.
+
+## Verificación final
+
+- eq-verificador (modo final): PASA. Informe en `informes/verificacion-final.md`. Pendiente: aprobación (b) del usuario para push.
