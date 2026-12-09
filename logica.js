@@ -8,15 +8,25 @@
 const CITY_DATA = {
   B:['Atlanta','Chicago','Essen','Londres','Madrid','Milán','Montreal','Nueva York','París','San Francisco','San Petersburgo','Washington'],
   Y:['Bogotá','Buenos Aires','Johannesburgo','Kinsasa','Lagos','Lima','Los Ángeles','México','Miami','Santiago','São Paulo','Jartum'],
-  K:['Argel','Bagdad','Bombay','Calcuta','Chennai','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
+  K:['Argel','Bagdad','Bombay','Calcuta','Madrás','Delhi','El Cairo','Estambul','Karachi','Moscú','Riad','Teherán'],
   R:['Bangkok','Ho Chi Minh','Hong Kong','Manila','Osaka','Pekín','Seúl','Shanghái','Sídney','Taipéi','Tokio','Yakarta']
 };
 const EVENTS = ['Puente aéreo','Población resiliente','Subsidio del gobierno','Noche tranquila','Predicción'];
+/* Los ids de carta no pueden cambiar (las partidas guardadas los usan): Madrás ordena
+   como el antiguo «Chennai» para conservar el id 28. */
+const claveId = n => n==='Madrás' ? 'Chennai' : n;
 const CITIES = [];
 for (const k of ['B','Y','K','R'])
-  [...CITY_DATA[k]].sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
+  [...CITY_DATA[k]].sort((a,b)=>claveId(a).localeCompare(claveId(b),'es')).forEach(n=>CITIES.push({id:CITIES.length,name:n,col:k}));
 EVENTS.forEach(n=>CITIES.push({id:CITIES.length,name:n,col:'E',ev:true}));
 const N_CITIES = 48;
+/* Orden de presentación: por color y nombre (eventos por id); distinto del orden por id. */
+const COLORES = ['B','Y','K','R','E'];
+const ordenVista = (a,b) => {
+  const A = CITIES[a], B = CITIES[b];
+  if (A.col !== B.col) return COLORES.indexOf(A.col) - COLORES.indexOf(B.col);
+  return A.ev ? a-b : A.name.localeCompare(B.name,'es');
+};
 const RATE = [2,2,2,3,3,4,4];
 const HAND = {2:4,3:3,4:2};
 
@@ -25,7 +35,7 @@ const clone = s => JSON.parse(JSON.stringify(s));
 function fresh(){
   return {
     inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
-    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null },
+    pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'sinApuntar' },
     board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } }
   };
 }
@@ -36,11 +46,19 @@ const MAX_OUTBREAKS = 8;
 const DISEASES = ['B','Y','K','R'];
 const CURE_STATES = ['none','cured','eradicated'];
 const clampOutbreaks = n => Math.max(0, Math.min(MAX_OUTBREAKS, n));
+const MODOS = ['sinApuntar','apuntando'];
+/* Modo de juego de una configuración de jugadores. Válido se respeta; ausente o desconocido:
+   'apuntando' si ya hay cartas registradas, 'sinApuntar' si no. */
+function resolveModo(pl){
+  if (pl && MODOS.includes(pl.modo)) return pl.modo;
+  return pl && Array.isArray(pl.drawn) && pl.drawn.length ? 'apuntando' : 'sinApuntar';
+}
 function normalize(state){
   const S = clone(state), o = S.board && S.board.outbreaks, c = (S.board && S.board.cures) || {};
   const cures = {};
   for (const k of DISEASES) cures[k] = CURE_STATES.includes(c[k]) ? c[k] : 'none';
   S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
+  if (S.pl && typeof S.pl === 'object') S.pl.modo = resolveModo(S.pl);
   return S;
 }
 
@@ -97,6 +115,18 @@ function resumenEstratos(inf){
     out.push({ nombre: nombreEstrato(i, gs.length), cartas: gs[i].length, porColor, superior: i===gs.length-1 });
   }
   return out;
+}
+
+/* Lista de infección: por montón (superior primero, mismos nombres y orden que resumenEstratos),
+   sus cartas ordenadas por color y nombre con su probabilidad de salir en el próximo robo
+   (la de nextProb; 0 si no sale). Solo las cartas del mazo. No muta la entrada. */
+function listaInfeccion(inf){
+  const P = nextProb(inf);
+  return resumenEstratos(inf).map((e, j) => {
+    const g = inf.groups[inf.groups.length-1-j];
+    return { nombre: e.nombre, superior: e.superior,
+      cartas: [...g].sort(ordenVista).map(id => ({ id, col: CITIES[id].col, p: P[id] || 0 })) };
+  });
 }
 
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
@@ -179,7 +209,22 @@ function drawPlayer(state, cardId){
   return S;
 }
 
-const api = { CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, cityState, drawInfection,
+/* Cartas de jugador que aún pueden salir: ciudades por color (B, Y, K, R, cada color por nombre)
+   y eventos aparte (null si pl.events es false). Se descuentan la mano inicial (dealt) y las
+   apuntadas (drawn); una carta en ambas resta una sola vez. No muta la entrada. */
+function cartasPendientes(pl){
+  const fuera = new Set([...(pl.dealt||[]), ...(pl.drawn||[])]);
+  const grupo = esDelGrupo => {
+    const ids = CITIES.filter(c=>esDelGrupo(c) && !fuera.has(c.id)).map(c=>c.id).sort(ordenVista);
+    return { ids, quedan: ids.length };
+  };
+  return {
+    colores: DISEASES.map(col => ({ col, ...grupo(c=>c.col===col) })),
+    eventos: pl.events ? grupo(c=>c.ev) : null
+  };
+}
+
+const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer };
 

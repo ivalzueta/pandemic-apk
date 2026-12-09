@@ -349,3 +349,181 @@ test('curas: normalize conserva las existentes y sanea las inválidas', () => {
   const s = L.fresh(); s.board.cures = { B:'cured', K:'eradicated', R:'raro' };
   assert.deepEqual(curas(L.normalize(s)), { B:'cured', Y:'none', K:'eradicated', R:'none' });
 });
+
+/* ---------- listaInfeccion ---------- */
+function conEpidemia(){
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  return L.epidemic(S, 47);
+}
+
+test('listaInfeccion: fresh() es un solo montón «Mazo completo» con 48 cartas, IDs 0..47 y p = 2/48', () => {
+  const r = L.listaInfeccion(L.fresh().inf);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].nombre, 'Mazo completo');
+  assert.equal(r[0].superior, true);
+  assert.deepEqual(r[0].cartas.map(c => c.id).sort((a, b) => a - b), Array.from({ length: 48 }, (_, i) => i));
+  assert.ok(r[0].cartas.every(c => c.p === 2/48));
+  assert.deepEqual(r[0].cartas[0], { id: 0, col: 'B', p: 2/48 });
+});
+
+test('listaInfeccion: tras 3 robos y una epidemia, «Montón superior» (4, p = 0.5) y «Fondo» (44, p = 0)', () => {
+  const r = L.listaInfeccion(conEpidemia().inf);
+  assert.deepEqual(r.map(m => [m.nombre, m.cartas.length, m.superior]), [['Montón superior', 4, true], ['Fondo', 44, false]]);
+  assert.ok(r[0].cartas.every(c => c.p === 0.5));
+  assert.ok(r[1].cartas.every(c => c.p === 0));
+});
+
+test('listaInfeccion: tras robar 2 de las 4 del montón superior, las 2 restantes tienen p = 1', () => {
+  let S = conEpidemia();
+  S = L.drawInfection(S, 0); S = L.drawInfection(S, 1);
+  const r = L.listaInfeccion(S.inf);
+  assert.equal(r[0].cartas.length, 2);
+  assert.ok(r[0].cartas.every(c => c.p === 1));
+});
+
+test('listaInfeccion: sin descarte ni eliminadas, cada carta una vez y suma igual al mazo', () => {
+  let S = conEpidemia();
+  S = L.drawInfection(S, 3); S = L.drawInfection(S, 4); S = L.removeFromGame(S, 4);
+  const r = L.listaInfeccion(S.inf), ids = r.flatMap(m => m.cartas.map(c => c.id));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids.length, S.inf.groups.flat().length);
+  for (const x of [...S.inf.discard, ...S.inf.removed]) assert.ok(!ids.includes(x));
+});
+
+test('listaInfeccion: p coincide con nextProb (0 si no está) y cada montón va ordenado por color y nombre', () => {
+  let S = conEpidemia();
+  for (const i of [5, 6]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  const P = L.nextProb(S.inf);
+  for (const m of L.listaInfeccion(S.inf)){
+    for (const c of m.cartas) assert.equal(c.p, P[c.id] || 0);
+    const ids = m.cartas.map(c => c.id);
+    assert.deepEqual(ids, [...ids].sort(L.ordenVista));
+  }
+});
+
+test('listaInfeccion: mismos nombres y orden que resumenEstratos', () => {
+  let S = conEpidemia();
+  for (const i of [5, 6]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, S.inf.groups[0][0]);
+  assert.deepEqual(L.listaInfeccion(S.inf).map(m => [m.nombre, m.cartas.length, m.superior]),
+    L.resumenEstratos(S.inf).map(e => [e.nombre, e.cartas, e.superior]));
+});
+
+test('listaInfeccion: con el mazo vacío devuelve [] y no muta la entrada', () => {
+  assert.deepEqual(L.listaInfeccion({ groups: [], discard: [], removed: [], epi: 0 }), []);
+  const inf = conEpidemia().inf, antes = J(inf);
+  L.listaInfeccion(inf);
+  assert.equal(J(inf), antes);
+});
+
+/* ---- Modo de juego ---- */
+const plModo = (modo, drawn) => ({ players:4, epis:5, events:true, dealt:[1], drawn, piles:null, modo });
+test('modo: ausente o inválido se decide por las cartas registradas', () => {
+  for (const m of [undefined, null, '', 'otro']){
+    assert.equal(L.resolveModo(plModo(m, [7])), 'apuntando');
+    assert.equal(L.resolveModo(plModo(m, [])), 'sinApuntar');
+  }
+  const sinCampo = plModo(undefined, [3]); delete sinCampo.modo;
+  assert.equal(L.resolveModo(sinCampo), 'apuntando');
+});
+test('modo: un valor válido se respeta aunque no cuadre con drawn', () => {
+  assert.equal(L.resolveModo(plModo('apuntando', [])), 'apuntando');
+  assert.equal(L.resolveModo(plModo('sinApuntar', [7])), 'sinApuntar');
+});
+test('modo: una partida nueva empieza en sinApuntar', () => {
+  assert.equal(L.fresh().pl.modo, 'sinApuntar');
+});
+test('modo: normalize rellena pl.modo, deja el resto de pl idéntico y no muta', () => {
+  const s = L.fresh(); s.pl.drawn = [7,12]; s.pl.dealt = [1,2]; s.pl.piles = [{size:10,n:4,e:true}]; delete s.pl.modo;
+  const antes = J(s), pl0 = J(s.pl);
+  const n = L.normalize(s);
+  assert.equal(J(s), antes);
+  assert.equal(n.pl.modo, 'apuntando');
+  const { modo, ...resto } = n.pl;
+  const { modo:_, ...resto0 } = JSON.parse(pl0);
+  assert.equal(J(resto), J(resto0));
+  const v = L.fresh(); delete v.pl.modo;
+  assert.equal(L.normalize(v).pl.modo, 'sinApuntar');
+});
+test('modo: normalize no falla sin pl ni con pl incompleto', () => {
+  assert.doesNotThrow(() => L.normalize({}));
+  assert.equal(L.normalize({}).pl, undefined);
+  assert.equal(L.normalize({ pl:{} }).pl.modo, 'sinApuntar');
+  assert.equal(L.normalize({ pl:{ drawn:'x' } }).pl.modo, 'sinApuntar');
+});
+
+/* ---------- Cartas pendientes ---------- */
+const plPend = (o={}) => ({ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'apuntando', ...o });
+const idsDe = r => [...r.colores.flatMap(g=>g.ids), ...(r.eventos?r.eventos.ids:[])];
+test('pendientes: sin mano ni apuntadas quedan 48 ciudades (12 por color) y 5 eventos', () => {
+  const r = L.cartasPendientes(plPend());
+  assert.deepEqual(r.colores.map(g=>g.quedan), [12,12,12,12]);
+  assert.equal(r.eventos.quedan, 5);
+  assert.equal(idsDe(r).length, 53);
+});
+test('pendientes: con events:false eventos es null y quedan 48', () => {
+  const r = L.cartasPendientes(plPend({ events:false }));
+  assert.equal(r.eventos, null);
+  assert.equal(idsDe(r).length, 48);
+});
+test('pendientes: una carta de dealt o de drawn no está en pendientes', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[0,12], drawn:[24,49] }));
+  const ids = idsDe(r);
+  for (const id of [0,12,24,49]) assert.ok(!ids.includes(id));
+  assert.deepEqual(r.colores.map(g=>g.quedan), [11,11,11,12]);
+  assert.equal(r.eventos.quedan, 4);
+});
+test('pendientes: una carta repetida en dealt y drawn solo resta una vez', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[3,48], drawn:[3,48] }));
+  assert.equal(r.colores[0].quedan, 11);
+  assert.equal(r.eventos.quedan, 4);
+  assert.equal(idsDe(r).length, 51);
+});
+test('pendientes: grupos en orden B, Y, K, R; quedan = longitud de ids; eventos fuera de los colores', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[5], drawn:[30] }));
+  assert.deepEqual(r.colores.map(g=>g.col), ['B','Y','K','R']);
+  for (const g of r.colores){
+    assert.equal(g.quedan, g.ids.length);
+    assert.ok(g.ids.every(id => L.CITIES[id].col===g.col && !L.CITIES[id].ev));
+  }
+  assert.equal(r.eventos.quedan, r.eventos.ids.length);
+  assert.ok(r.eventos.ids.every(id => L.CITIES[id].ev));
+});
+test('pendientes: dentro de cada color las cartas van ordenadas por nombre', () => {
+  const r = L.cartasPendientes(plPend({ dealt:[2] }));
+  for (const g of r.colores){
+    const n = g.ids.map(id=>L.CITIES[id].name);
+    assert.deepEqual(n, [...n].sort((a,b)=>a.localeCompare(b,'es')));
+  }
+});
+test('pendientes: no muta la entrada', () => {
+  const pl = plPend({ dealt:[1,2], drawn:[2,50] });
+  const antes = J(pl);
+  L.cartasPendientes(pl);
+  assert.equal(J(pl), antes);
+});
+
+test('robar eligiendo carta: baja el montón, saca la carta de pendientes y no muta el original', () => {
+  const S0 = L.startPlayerDeck(L.fresh());
+  const antes = J(S0);
+  const S1 = L.drawPlayer(S0, 12);
+  assert.equal(J(S0), antes);
+  assert.equal(S1.pl.piles[0].n, S0.pl.piles[0].n + 1);
+  const ids = L.cartasPendientes(S1.pl).colores.flatMap(g => g.ids);
+  assert.ok(!ids.includes(12));
+  assert.equal(ids.length, L.cartasPendientes(S0.pl).colores.flatMap(g => g.ids).length - 1);
+});
+
+test('ids de carta fijos: Madrás conserva el id 28 y el resto no se mueve', () => {
+  const esperado = ["Atlanta","Chicago","Essen","Londres","Madrid","Milán","Montreal","Nueva York","París","San Francisco","San Petersburgo","Washington","Bogotá","Buenos Aires","Jartum","Johannesburgo","Kinsasa","Lagos","Lima","Los Ángeles","México","Miami","Santiago","São Paulo","Argel","Bagdad","Bombay","Calcuta","Madrás","Delhi","El Cairo","Estambul","Karachi","Moscú","Riad","Teherán","Bangkok","Ho Chi Minh","Hong Kong","Manila","Osaka","Pekín","Seúl","Shanghái","Sídney","Taipéi","Tokio","Yakarta","Puente aéreo","Población resiliente","Subsidio del gobierno","Noche tranquila","Predicción"];
+  assert.deepEqual(L.CITIES.map(c=>c.name), esperado);
+  assert.equal(L.CITIES[28].name, 'Madrás');
+});
+test('presentación: Madrás va después de Karachi en la lista de infección', () => {
+  const lista = L.listaInfeccion(L.fresh().inf);
+  const k = lista[0].cartas.filter(c=>c.col==='K').map(c=>L.CITIES[c.id].name);
+  assert.ok(k.indexOf('Madrás') > k.indexOf('Karachi'));
+  assert.deepEqual(k, [...k].sort((a,b)=>a.localeCompare(b,'es')));
+});

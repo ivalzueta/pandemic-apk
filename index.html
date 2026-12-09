@@ -60,22 +60,27 @@ h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
 /* ---- Mapa del tablero ---- */
-.map{position:relative;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0a2129;touch-action:none}
-.map .fit{position:absolute;top:6px;right:6px;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
+.map{container-type:inline-size;position:relative;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
+.map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
-.map svg{display:block;width:100%;height:auto}
-.map .sea{fill:#0a2129}
+.map>svg{display:block;width:100%;height:auto}
+.map .sea{fill:url(#sea-g)}
 .map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
-.map .land{fill:#1c3d48;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
-.map .lake{fill:#0a2129;stroke:#2f5a68;stroke-width:1;stroke-linejoin:round}
-.map .links{fill:none;stroke:#d6e8ec;stroke-opacity:.5;stroke-width:1;stroke-linecap:round}
+.map .land{fill:#2a6c9e;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
+.map .lake{fill:#0a2d4d;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
+.map .links{fill:none;stroke:#eaf4fb;stroke-opacity:.8;stroke-width:1;stroke-linecap:round}
+.map .sea-a{stop-color:#11446e}
+.map .sea-b{stop-color:#0a2f52}
+.map .sea-c{stop-color:#061b32}
+.map .gl-B{stop-color:var(--B)}.map .gl-Y{stop-color:var(--Y)}.map .gl-K{stop-color:var(--K)}.map .gl-R{stop-color:var(--R)}
+.map .glow{pointer-events:none}
 /* Ciudades: anillo = probabilidad (alta/media/baja/nula), forma = estado (descarte: atenuada con marca; eliminada: más atenuada con aspa) */
 .map .city{cursor:pointer}
 .map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
 /* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
 .map .lbl{display:none;pointer-events:none}
 .map.zl .lbl{display:block}
-.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#0a2129;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
+.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#041425;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
 .map .lbl .pc{font-weight:700;fill:var(--mut);transform:translateY(calc(13px*var(--u,1)))}
 .map .lv-hi .pc{fill:var(--alarm)}
 .map .lv-mid .pc{fill:var(--amber)}
@@ -83,51 +88,37 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .lv-hi .ring{stroke:var(--alarm);stroke-width:3px}
 .map .lv-mid .ring{stroke:var(--amber);stroke-width:2.25px}
 .map .lv-low .ring{stroke:var(--mut);stroke-width:1.5px}
-.map .lv-none .ring{stroke:var(--dim);stroke-width:1px;stroke-dasharray:1.5 2.5;stroke-opacity:.7}
+.map .lv-none .ring{stroke:var(--tx);stroke-width:1px;stroke-dasharray:1.5 2.5;stroke-opacity:.75}
 .map .st-discard .sym{opacity:.4}
 .map .st-removed .sym{opacity:.22}
 .map .mark{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
 
-/* ---- Marcadores del tablero: pista de tasa y brotes ---- */
-.marc{display:grid;gap:10px;padding:10px 12px;margin:0 0 4px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
-.marc .row{display:flex;align-items:center;gap:10px}
-.marc .lb{flex:none;width:68px}
-.marc .lb b{display:block;font:700 12px/1 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.marc .lb span{display:block;margin-top:3px;font-size:12px;color:var(--dim)}
-.rate{display:flex;flex:1;min-width:0;gap:5px;margin:0;padding:0;list-style:none}
-.rate li{flex:1;min-width:0;height:44px;border-radius:8px;display:grid;place-items:center;font:700 17px var(--f-disp);background:var(--s2);color:var(--dim);position:relative}
+/* ---- Marcadores sobre el mapa: tasa (arriba a la derecha) y brotes (abajo a la izquierda) ----
+   Van dentro de .map pero fuera del svg: fijos al marco, no se mueven con el zoom. Solo ellos
+   capturan toques (el resto del mapa sigue siendo del gesto).
+   Escalan con el ancho del mapa (.map es contenedor, 1cqw = 1 % de su ancho; el alto sale de
+   su proporción 2:1). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de 12 px
+   y botones de 44 px; márgenes de al menos 4 px. */
+.map .mk{position:absolute;z-index:2;pointer-events:auto;touch-action:none}
+.mk-tasa{top:4px;right:4px;top:max(4px,.8cqw);right:max(4px,.8cqw);display:flex;align-items:center;gap:5px;gap:clamp(5px,.9cqw,8px);padding:1px 2px 1px 6px;padding:1px 2px 1px clamp(6px,1cqw,10px);border-radius:8px;background:#0a1a21d9;border:1px solid var(--line)}
+.mk-tasa .lb{font:600 10px/1 var(--f-body);font-size:clamp(10px,1.3cqw,13px);color:var(--mut);white-space:nowrap}
+.rate{display:flex;gap:2px;gap:clamp(2px,.3cqw,3px);margin:0;padding:0;list-style:none}
+.rate li{width:16px;height:19px;width:clamp(16px,3.2cqw,34px);height:clamp(19px,3.2cqw,34px);border-radius:4px;display:grid;place-items:center;font:700 12px/1 var(--f-disp);font-size:clamp(12px,1.5cqw,18px);background:var(--s2);color:var(--mut);position:relative}
 .rate li .ic{position:absolute;inset:0;width:100%;height:100%;stroke:#c98a6c;stroke-width:1.5;fill:none;opacity:.8}
-.rate li.past{background:#3a2218;color:#8a6050}
+.rate li.past{background:#3a2218;color:#c9937a}
 .rate li.past span{text-decoration:line-through}
-.rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 3px #ff6a3d33;transform:translateY(-2px)}
-.rate li.now::after{content:"";position:absolute;bottom:3px;width:14px;height:3px;border-radius:2px;background:#1c0a03}
-.brotes{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
-.brotes .pips{flex:1 1 0;width:0;min-width:0;height:22px}
-.brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1.5}
-.brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
-.brotes.max .pip.on{fill:var(--R)}
-.brotes .cnt{min-width:34px;text-align:center;font:700 26px/1 var(--f-disp)}
-.brotes .cnt small{font-size:14px;color:var(--dim)}
-
-/* ---- Curas: selector de tres estados por enfermedad (forma: aro discontinuo = sin cura, símbolo solo = curada, símbolo con aro doble = erradicada) ---- */
-.curas{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
-.curas .row{align-items:stretch}
-.curas .lb{display:flex;flex-direction:column;justify-content:center;color:var(--c)}
-.curas .lb svg{width:26px;height:26px;margin-bottom:3px}
-.curas .lb span{margin:0}
-.cseg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.cseg button{min-width:44px;min-height:52px;padding:4px 2px;border-radius:10px;border:1.5px solid var(--line);background:var(--s2);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11.5px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase}
-.cseg button span{color:var(--mut)}
-.cseg button svg{width:26px;height:26px;overflow:visible}
-.cseg .ring{fill:none;stroke:currentColor;stroke-width:1.6}
-.cseg .ring.dash{stroke-dasharray:2.5 3;stroke:var(--dim)}
-.cseg .sym-dim{opacity:.3}
-.cseg button[aria-pressed="true"]{background:var(--s3);border-color:var(--tx);box-shadow:inset 0 -3px 0 var(--tx)}
-.cseg button[aria-pressed="true"] span{color:var(--tx)}
-.result.win{background:#0e2a20;border-color:#2a7a58}
-.result.win p{color:#a9e3cb}
+.rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 2px #ff6a3d55}
+.mk-brotes{left:4px;bottom:4px;left:max(4px,.8cqw);bottom:max(4px,.8cqw);width:44px;border-radius:10px;background:#061520e6;display:flex;flex-direction:column;align-items:center;gap:1px;gap:clamp(1px,.3cqw,4px)}
+.mk-brotes .icon-btn{background:#0a1a21e6}
+.mk-brotes .cnt{font:700 14px/1 var(--f-disp);font-size:clamp(14px,2.2cqw,22px)}
+.mk-brotes .cnt small{font-size:12px;color:var(--mut)}
+.mk-brotes .pips{width:20px;height:36px;width:clamp(20px,2.8cqw,28px);height:clamp(36px,7cqw,70px);display:block}
+.mk-brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.mk-brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
+.mk-brotes.max .pip.on{fill:var(--R)}
+.mk-brotes.max .cnt{color:var(--R)}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -152,6 +143,17 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
 .stratum.top .cols span{background:#0d2c3e}
 .stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:10px}
+.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 15px/1.1 var(--f-disp);letter-spacing:.01em}
+.stratum.top .fila{background:#0d2c3e}
+.fila svg{width:18px;height:18px;flex:none;color:var(--c)}
+.fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.fila .pp{font:700 13px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
+.fila[data-level=mid] .pp{color:var(--amber)}
+.fila[data-level=hi] .pp{color:var(--alarm)}
+.fila[data-level=hi]{border-color:var(--alarm)}
+.fila[data-level=mid]{border-color:var(--amber)}
+.fila[data-level=none]{opacity:.5;background:var(--s1);border-style:dashed}
 .stratum.pop{animation:layerIn .6s var(--ease) both}
 .deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
 @keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
@@ -168,12 +170,16 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .tile.warm .heat{background:var(--amber)}.tile.warm .pp{color:var(--amber)}
 .tile.hot .heat{background:var(--alarm)}.tile.hot .pp{color:var(--alarm)}
 .tile.dim{opacity:.5;background:var(--s1)}
-.tile.seen{opacity:.32;text-decoration:line-through}
 .tile.sel{border-color:var(--focus);background:#17405a}
 .pop{animation:tilePop .55s var(--ease) both}
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
 /* ---- Jugadores ---- */
+.pend .ev{margin-top:18px;padding-top:6px;border-top:1px dashed var(--line)}
+.pend .tile:disabled{color:var(--tx)}
+.pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
+.pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
+#sheet .pend .sect:first-child{margin-top:8px}
 .gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
 .gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
@@ -185,14 +191,20 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .gauge p{margin:0;font-size:13.5px;color:var(--mut)}
 .gauge p b{color:var(--tx);font-weight:600}
 .piles{display:flex;gap:6px;margin-top:12px}
-.pile{position:relative;flex:1;min-width:0;height:84px;border-radius:12px;border:1px solid var(--line);background:var(--s1);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pile{position:relative;flex:1;min-width:0;height:168px;border-radius:14px;border:1px solid var(--line);background:var(--s1);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .pile .lvl{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:#6ec8ff1c;transition:height .5s var(--ease)}
-.pile b{position:relative;font:700 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.pile .ic{position:relative;width:18px;height:18px}
+.pile b{position:relative;font:700 44px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.pile .pn{position:relative;font:700 11px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pile .pe{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
+.pile .ic{width:20px;height:20px}
 .pile.out .ic{color:var(--alarm)}
 .pile.hid .ic{color:var(--dim)}
-.pile.cur{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.pile.cur{border:2px solid var(--focus);background:#6ec8ff14;box-shadow:0 0 0 3px #6ec8ff33}
 .pile.done{opacity:.35}
+.pile.done b{text-decoration:line-through}
+.gauge .gf{display:flex;align-items:baseline;gap:6px;font-size:13.5px;color:var(--mut)}
+.gauge .tot{font-size:13.5px;color:var(--mut)}
+.gauge .tot b{font:700 20px var(--f-disp);color:var(--tx)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:12px;color:var(--mut)}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend .ic{width:15px;height:15px}
@@ -206,6 +218,9 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font:700 20px var(--f-disp);transition:transform .12s var(--ease),background .2s}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
+.seg.modo small{font-size:12px}
+.modotag{margin:0 2px 10px;font-size:14px;color:var(--mut)}
+.modotag b{color:var(--focus)}
 .seg small{display:block;font:500 10.5px var(--f-body);letter-spacing:.02em;opacity:.85}
 .check{display:flex;gap:12px;align-items:center;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--focus)}
@@ -298,6 +313,31 @@ main.board{max-width:none}
   #dock.board{left:calc(var(--padl) + var(--mapw) + 12px);padding-left:0}
 }
 
+/* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
+@media (min-width:900px){
+  .fila{font-size:16px;min-height:48px}
+  .fila .pp{font-size:14px}
+  .stratum .hd{font-size:18px}
+}
+/* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
+   el dock de Jugadores se estrecha para tapar menos. */
+@media (orientation:landscape) and (max-height:540px){
+  .modotag{margin:0 2px 6px}
+  .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+  .gauge .gh{gap:12px}
+  .gauge .gh b{font-size:28px}
+  .gauge .bar{margin:0}
+  .gauge p{grid-column:2 / -1;margin:0!important}
+  .gauge .gf{white-space:nowrap}
+  .piles{margin-top:8px}
+  .pile{height:100px;gap:2px}
+  .pile b{font-size:36px}
+  .pile .ic{width:18px;height:18px}
+  .legend{margin-top:6px}
+  #dock:not(.board){padding-top:12px;padding-bottom:8px}
+  #dock:not(.board) .btn{min-height:46px}
+}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -376,7 +416,7 @@ const remaining = () => Logica.remainingPlayerCards(S.pl);
 function tile(id, o={}){
   const c = CITIES[id], p = o.p;
   const heat = p==null ? '' : (p>=.66?'hot':p>=.34?'warm':'');
-  const act = o.a ? `data-a="${o.a}" data-id="${id}"` : 'disabled';
+  const act = (o.a ? `data-a="${o.a}" data-id="${id}"` : 'disabled') + (o.x ? ' '+o.x : '');
   return `<button class="tile ${heat} ${o.cls||''}" style="--c:var(--${c.col});--p:${p||0}" ${act}>`
     + `<i class="cube"></i><span class="nm">${c.name}</span>`
     + (p!=null ? `<span class="pp">${pct(p)}</span><span class="heat"></span>` : '') + `</button>`;
@@ -395,7 +435,15 @@ let mapBase = '';
 const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
 const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
-function boardMap(P){
+const marcadores = (ri, ob, epi, MX) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
+    <ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol></div>
+  <div class="mk mk-brotes ${ob===MX?'max':''}" data-marcador="brotes">
+    <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
+    <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
+    <svg class="pips" viewBox="0 0 20 50" preserveAspectRatio="none" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<rect class="pip ${i<ob?'on':''}" x="1" y="${(MX-1-i)*6.25+.5}" width="18" height="5" rx="1.5"/>`).join('')}</svg>
+    <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
+  </div>`;
+function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
   if (!mapBase){
@@ -403,13 +451,16 @@ function boardMap(P){
     for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
     for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
     const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
-    mapBase = `<rect class="sea" width="${W}" height="${MH}"/>
+    const gl = ['B','Y','K','R'].map(k=>`<radialGradient id="gl-${k}"><stop class="gl-${k}" offset="0" stop-opacity=".55"/><stop class="gl-${k}" offset=".55" stop-opacity=".3"/><stop class="gl-${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('');
+    mapBase = `<defs><radialGradient id="sea-g" cx=".5" cy=".42" r=".75"><stop class="sea-a" offset="0"/><stop class="sea-b" offset=".5"/><stop class="sea-c" offset="1"/></radialGradient>
+    ${gl}</defs>
+    <rect class="sea" width="${W}" height="${MH}"/>
     <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
     <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>
     <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>`;
   }
-  const HALF = 12, RING = 16;   // mitad del lado del símbolo y radio del anillo de cada ciudad
+  const HALF = 12, RING = 16, GLOW = 24;   // mitad del lado del símbolo y radio del anillo de cada ciudad
   const cities = CITIES.slice(0, N_CITIES).map(c=>{
     const { x, y } = pos[c.name];
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
@@ -422,12 +473,13 @@ function boardMap(P){
       + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
     return `<g class="city st-${st} ${live?'lv-'+lv:''}" data-city="${c.id}" data-state="${st}" data-level="${live?lv:''}" data-a="draw" data-id="${c.id}" style="color:var(--${c.col})">`
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
+      + `<circle class="glow" cx="${x}" cy="${y}" r="${GLOW}" fill="url(#gl-${c.col})"/>`
       + `<circle class="hit" cx="${x}" cy="${y}" r="${RING}"/>`
       + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
   return `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
-    <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${fitBtn()}</div>`;
+    <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
 }
 
 /* ---------- Zoom y desplazamiento del mapa ----------
@@ -487,7 +539,7 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) resetGe
 window.addEventListener('blur', resetGesture);
 window.addEventListener('lostpointercapture', e=>{ if (G.pts.has(e.pointerId) && e.pointerType==='mouse') resetGesture(); });
 $('#app').addEventListener('pointerdown', e=>{
-  const svg = e.target.closest('.map svg');
+  const svg = e.target.closest('.map>svg');
   if (!svg || (e.pointerType==='mouse' && e.button!==0)) return;
   e.preventDefault();
   // Entradas que ya no están activas: un ratón solo tiene un puntero y un dedo sin eventos en 5 s no existe.
@@ -556,34 +608,12 @@ window.addEventListener('orientationchange', onResize);
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
-const CURE_LABEL = { none:'Sin cura', cured:'Curada', eradicated:'Erradicada' };
-const CURE_RINGS = {
-  none:'<circle class="ring dash" cx="12" cy="12" r="13"/>',
-  cured:'',
-  eradicated:'<circle class="ring" cx="12" cy="12" r="13.5"/><circle class="ring" cx="12" cy="12" r="11.2"/>'
-};
-function cureRow(k, cur){
-  const btn = st => `<button type="button" data-a="cure" data-k="${k}" data-v="${st}" aria-pressed="${cur===st}" aria-label="${COLORS[k].n}: ${CURE_LABEL[st]}">
-      <svg viewBox="-3 -3 30 30" aria-hidden="true">${CURE_RINGS[st]}<use class="${st==='none'?'sym-dim':''}" href="#d-${k}" width="24" height="24"/></svg><span>${CURE_LABEL[st]}</span></button>`;
-  return `<div class="row" role="group" aria-label="Cura ${COLORS[k].n}" style="--c:var(--${k})"><div class="lb"><svg aria-hidden="true"><use href="#d-${k}"/></svg><b>${COLORS[k].n}</b></div>
-    <div class="cseg">${['none','cured','eradicated'].map(btn).join('')}</div></div>`;
-}
 
 function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
   const ri = Logica.rateIndex(I.epi), ob = S.board.outbreaks, MX = Logica.MAX_OUTBREAKS;
-  let h = boardMap(P) + `<div class="marc">
-    <div class="row"><div class="lb"><b>Tasa</b><span>${I.epi} epidemia${I.epi===1?'':'s'}</span></div>
-      <ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol></div>
-    <div class="row"><div class="lb"><b>Brotes</b><span>de ${MX}</span></div>
-      <div class="brotes ${ob===MX?'max':''}">
-        <svg class="pips" viewBox="0 0 160 22" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<circle class="pip ${i<ob?'on':''}" cx="${10+i*20}" cy="11" r="8"/>`).join('')}</svg>
-        <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
-        <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
-        <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
-      </div></div>
-    <div class="curas" role="group" aria-label="Curas">${Logica.DISEASES.map(k=>cureRow(k, S.board.cures[k])).join('')}</div></div>`;
+  let h = boardMap(P, marcadores(ri, ob, I.epi, MX));
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -594,26 +624,41 @@ function viewBoard(){
   h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
     <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
 
-  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck">`;
+  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
-  h += Logica.resumenEstratos(I).map(e=>`<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}">
+  const resumen = Logica.resumenEstratos(I);
+  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${gs.length-1-j}">
       <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
-      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div></section>`).join('');
+      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
+      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
   return h + `</div>`;
 }
 
-function cardGrid(mode){
+function cardGrid(){
   const pl = S.pl;
-  const seen = new Set(mode==='setup' ? pl.dealt : [...pl.dealt,...pl.drawn]);
+  const seen = new Set(pl.dealt);
   let h = '';
   for (const k of ['B','Y','K','R','E']){
     if (k==='E' && !pl.events) continue;
-    const list = CITIES.filter(c=>c.col===k);
+    const list = CITIES.filter(c=>c.col===k).sort((a,b)=>Logica.ordenVista(a.id,b.id));
     const left = list.filter(c=>!seen.has(c.id)).length;
     h += `<div class="sect"><i class="cube" style="--c:var(--${k})"></i>${COLORS[k].n}<span>${left} sin salir</span></div>
-      <div class="tiles">${list.map(c=>tile(c.id,{cls:seen.has(c.id)?(mode==='setup'?'sel':'seen'):'',a:mode==='setup'?'deal':'pcard'})).join('')}</div>`;
+      <div class="tiles">${list.map(c=>tile(c.id,{cls:seen.has(c.id)?'sel':'',a:'deal'})).join('')}</div>`;
   }
   return h;
+}
+
+const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
+/* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
+   o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
+   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»). Lo reutiliza la hoja del ticket 06. */
+function listaPendientes(pl, o={}){
+  const P = Logica.cartasPendientes(pl);
+  const grupos = P.colores.map(g=>({ k:g.col, ...g }));
+  if (P.eventos) grupos.push({ k:'E', ...P.eventos });
+  return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
+      <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
+      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
 }
 
 function viewPl(){
@@ -625,33 +670,34 @@ function viewPl(){
       <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
       <label class="t">Epidemias</label>
       <div class="seg">${[4,5,6].map(n=>`<button class="${pl.epis===n?'on':''}" data-a="set" data-k="epis" data-v="${n}">${n}<small>${DIFF[n]}</small></button>`).join('')}</div>
+      <label class="t">Modo de juego</label>
+      <div class="seg modo">${MODOS.map(m=>`<button class="${pl.modo===m.id?'on':''}" aria-pressed="${pl.modo===m.id}" data-a="modo" data-v="${m.id}">${m.n}<small>${m.d}</small></button>`).join('')}</div>
       <label class="check"><input type="checkbox" ${pl.events?'checked':''} data-a="toggleEv"> Incluir las 5 cartas de evento</label>
     </div>
     <h2>Montones resultantes<em>${plan.total} cartas tras repartir</em></h2>
     <div class="plan">${plan.cards.map(c=>`<div>${c+1}<small>${c} + epidemia</small></div>`).join('')}</div>
     <h2>Mano inicial<em>${pl.dealt.length}/${HAND[pl.players]*pl.players} · opcional</em></h2>
     <p class="mut" style="margin:0 2px 4px;font-size:13px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
-    ${cardGrid('setup')}`;
+    ${cardGrid()}`;
   }
   const piles = pl.piles, ci = curPile(), rem = remaining();
-  let h = '';
+  const total = `<span class="tot"><b class="num">${rem}</b> carta${rem===1?'':'s'}</span>`;
+  let h = `<div class="modotag">Modo: <b>${MODOS.find(m=>m.id===pl.modo).n}</b></div>`;
   if (ci<0){
-    h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span></div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
+    h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span>${total}</div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
   } else {
-    const p = piles[ci], r = p.size-p.n, p2 = Logica.probEpidemic(pl,2), p1 = Logica.probEpidemic(pl,1);
+    const p2 = Logica.probEpidemic(pl,2);
     const lvl = p2>=.5?'hi':p2>=.2?'mid':'';
-    const msg = !p.e
-      ? `La epidemia de este montón sigue entre las <b>${r}</b> cartas restantes. Saldrá como muy tarde en <b>${r}</b> robos. Próxima carta: <b>${pct(p1)}</b>.`
-      : `La epidemia de este montón ya salió: los próximos <b>${r}</b> robos del montón son seguros.${p2>0?' Cruzas al siguiente montón en este turno.':''}`;
-    h += `<div class="gauge ${lvl}"><div class="gh"><span>Epidemia en el próximo turno</span><b>${pct(p2)}</b></div>
-      <div class="bar"><i style="--w:${p2*100}%"></i></div><p>${msg}</p></div>`;
+    h += `<div class="gauge ${lvl}"><div class="gh"><span>Epidemia en este turno</span><b>${pct(p2)}</b></div>
+      <div class="bar"><i style="--w:${p2*100}%"></i></div><div class="gf">${total}<span>en el mazo de jugadores</span></div></div>`;
   }
   h += `<div class="piles">${piles.map((p,i)=>{
-      const done = p.n>=p.size, left = p.size-p.n;
-      return `<div class="pile ${i===ci?'cur':''} ${done?'done':''} ${p.e?'out':'hid'}" style="--h:${(1-p.n/p.size)*100}%"><div class="lvl"></div><b>${left}</b>${ic(p.e?'virus':'q')}</div>`;
+      const left = p.size-p.n, est = p.n>=p.size?'hecho':i===ci?'actual':'pendiente';
+      const epi = p.e?'salida':'oculta';
+      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" style="--h:${(1-p.n/p.size)*100}%" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><div class="lvl"></div><small class="pn">Montón ${i+1}</small><b>${left}</b><span class="pe">${ic(p.e?'virus':'q')}${p.e?'Salió':'Oculta'}</span></div>`;
     }).join('')}</div>
-    <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${rem} cartas · ${Math.floor(rem/2)} turnos</span></div>
-    <h2>Cartas de jugador<em>toca para registrar</em></h2>${cardGrid('play')}`;
+    <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${Math.floor(rem/2)} turnos</span></div>`;
+  if (pl.modo==='apuntando') h += `<h2>Cartas que quedan<em>por salir</em></h2>${listaPendientes(pl)}`;
   return h;
 }
 
@@ -711,8 +757,16 @@ function askEpidemic(){
       <li><span><b>Intensifica:</b> baraja el descarte y colócalo encima del mazo.</span></li>
     </ol>
     <div class="big-ask">¿Qué ciudad era la carta del fondo?</div>
-    ${bottom.length ? `<div class="tiles">${[...bottom].sort((a,b)=>a-b).map(id=>tile(id,{a:'epiPick'})).join('')}</div>` : '<p class="mut">No quedan cartas en el mazo.</p>'}
+    ${bottom.length ? `<div class="tiles">${[...bottom].sort(Logica.ordenVista).map(id=>tile(id,{a:'epiPick'})).join('')}</div>` : '<p class="mut">No quedan cartas en el mazo.</p>'}
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
+}
+
+function askPlayerCard(){
+  const P = Logica.cartasPendientes(S.pl);
+  const hay = P.colores.some(g=>g.quedan) || (P.eventos && P.eventos.quedan);
+  openModal(`<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
+    + (hay ? listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir'}) : '<p class="mut">No quedan cartas por apuntar.</p>')
+    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
 /* ---------- Acciones ---------- */
@@ -763,24 +817,20 @@ const ACT = {
     if (r.state.board.outbreaks===S.board.outbreaks) return;
     haptic(8); commit(()=>{ S = r.state; });
   },
-  cure:(_,v,el)=>{
-    const k = el.dataset.k;
-    if (S.board.cures[k]===v) return;
-    const antes = Logica.allCured(S);
-    haptic(10); commit(()=>{ S = Logica.setCure(S, k, v); });
-    if (!antes && Logica.allCured(S)){
-      haptic([40,30,80]);
-      openModal(`<div class="shd"><h3 class="ok">Victoria</h3><button class="icon-btn" data-a="close" aria-label="Cerrar">${ic('x')}</button></div>
-        <div class="result win"><b>Las 4 enfermedades curadas</b><p>Habéis descubierto la cura de las cuatro enfermedades: la partida está ganada. Puedes cerrar este aviso y corregir las curas si te has equivocado.</p></div>
-        <button class="btn ghost" data-a="close">Cerrar</button>`);
-    }
+  pdraw:()=>{
+    if (curPile()<0) return;
+    haptic(10);
+    if (S.pl.modo==='apuntando'){ askPlayerCard(); return; }
+    commit(()=>{ S = Logica.drawPlayer(S, null); });
   },
-  pdraw:()=>{ if (curPile()<0) return; haptic(10); commit(()=>{ S = Logica.drawPlayer(S, null); }); },
-  pcard:(id)=>{
-    if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)) { toast('Esa carta ya había salido'); return; }
-    if (curPile()<0) { toast('El mazo de jugadores está agotado'); return; }
-    haptic(10); commit(()=>{ S = Logica.drawPlayer(S, id); });
+  elegir:(id)=>{
+    if (id==null || !S.pl.piles || curPile()<0) return;
+    if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)){ closeModal(); toast(`${CITIES[id].name} ya había salido`); return; }
+    closeModal(); haptic(12);
+    commit(()=>{ S = Logica.drawPlayer(S, id); });
+    toast(`${CITIES[id].name} robada`, true);
   },
+  modo:(id,v)=>{ if (!Logica.MODOS.includes(v) || S.pl.piles) return; S.pl.modo = v; save(); render(); },
   set:(id,v,el)=>{ S.pl[el.dataset.k] = +v; save(); render(); },
   toggleEv:()=>{ S.pl.events = !S.pl.events; if (!S.pl.events) S.pl.dealt = S.pl.dealt.filter(i=>!CITIES[i].ev); save(); render(); },
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
@@ -794,9 +844,25 @@ document.addEventListener('click', e=>{
   // En el mapa, los toques con puntero los resuelve el gestor de gestos (toque, doble toque,
   // arrastre, pellizco); aquí solo llegan los clics sin puntero (teclado, lector de pantalla).
   if (e.detail && el.closest('.map svg')) return;
+  // Desde la lista, render() reescribe #app y lo de encima puede cambiar de alto (aviso inicial,
+  // tira de descarte): se ancla un montón y se compensa el desplazamiento. Se mide antes de
+  // flushPending(), que también puede repintar. El montón se identifica por su índice en groups
+  // contado desde el fondo (data-g), no por el nombre, que se repite y cambia al vaciarse grupos.
+  const m = el.closest('.lista')?.closest('[data-g]');
+  let ancla = null;
+  if (m){
+    const g = +m.dataset.g, q = x => document.querySelector(`[data-g="${x}"]`);
+    const sel = m.querySelectorAll('.fila').length>1 ? [g,g] : q(g-1) ? [g-1,g-1] : q(g+1) ? [g+1,g] : null;
+    const a = sel ? q(sel[0]) : document.querySelector('.deck');
+    ancla = { a, g:sel?sel[1]:null, top:a.getBoundingClientRect().top };
+  }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
+  if (ancla){
+    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g}"]`) : document.querySelector('.deck');
+    if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
+  }
 });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
