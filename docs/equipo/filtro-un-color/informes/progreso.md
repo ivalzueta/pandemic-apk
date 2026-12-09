@@ -17,4 +17,11 @@
 
 ## Ticket 02: filtro de la lista del Tablero
 
+- Criterio (1) de lógica corregido por el jefe de proyecto (Yakarta, roja, está en el montón superior del escenario).
+- Desarrollador: `Logica.filtrarLista` y `g` en `listaInfeccion` (6 tests), fila fija `[data-filtros="infeccion"]` («Filtrar mazo por color»), texto de lista vacía, reinicio al entrar, ancla al montón pintado más cercano. v32. Simplificador: nada.
+- Revisor CAMBIOS (1 bloqueante) y verificador FALLA: el ancla no compensaba la renumeración de `data-g` cuando el montón tocado se vacía (saltos de 1443 y 293 px; regresión también con «Todos"). Corrección 1: `baja` → buscar `data-g−1`; fila con `margin:0 -14px` para tapar la tira del descarte. Revisor APROBADO; verificador PASA (≤0,2 px con margen). Ticket 02 hecho.
+- Mejorables: al cancelar el `confirm` de «no está en el montón superior» la página se desplaza la distancia entre montones (preexistente; decidir `baja` tras la acción); con el scroll en el límite inferior queda un salto de ~144 px por recorte del navegador (preexistente, HEAD salta 150 px); la fila del Mapa sigue con `aria-label="Filtro"`; `+x.dataset.g`; `resumenEstratos` calculado dos veces en `viewBoard`.
+
+## Ticket 03: filtro de la hoja y cierre
+
 - En curso.

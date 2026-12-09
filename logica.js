@@ -124,9 +124,17 @@ function listaInfeccion(inf){
   const P = nextProb(inf);
   return resumenEstratos(inf).map((e, j) => {
     const g = inf.groups[inf.groups.length-1-j];
-    return { nombre: e.nombre, superior: e.superior,
+    return { nombre: e.nombre, superior: e.superior, g: inf.groups.length-1-j,
       cartas: [...g].sort(ordenVista).map(id => ({ id, col: CITIES[id].col, p: P[id] || 0 })) };
   });
+}
+
+/* Filtra el resultado de listaInfeccion por color (sel: 'B'|'Y'|'K'|'R'|'todos'): quita las cartas de otro
+   color y omite los montones que se quedan vacíos. Cada montón conserva su índice g (desde el fondo) y
+   cada carta su p. Con 'todos' devuelve la lista igual. No muta la entrada. */
+function filtrarLista(lista, sel){
+  if (sel==='todos') return lista;
+  return lista.map(m => ({ ...m, cartas: m.cartas.filter(c => c.col===sel) })).filter(m => m.cartas.length);
 }
 
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
@@ -228,7 +236,7 @@ function cartasPendientes(pl){
    pulsar el activo o «todos» vuelve a «todos». */
 const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actual ? 'todos' : pulsado;
 
-const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, cityState, drawInfection,
+const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, drawPlayer, siguienteFiltro };
 

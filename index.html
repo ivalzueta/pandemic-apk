@@ -77,6 +77,8 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
 .ftr .sy{width:26px;height:26px}
 .ftr.todos{flex:1.5 1 64px;color:var(--tx)}
+/* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
+main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
@@ -487,7 +489,7 @@ function linksD(vis){
   return linksCache[key];
 }
 /* Fila de filtros común a todos los ámbitos: una opción activa a la vez (Logica.siguienteFiltro). */
-const filaFiltros = (ambito, opciones, activo) => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="Filtro">`
+const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="${etiqueta}">`
   + opciones.map(k=>k==='todos'
     ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
     : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}"><svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg></button>`).join('')
@@ -741,7 +743,7 @@ function viewMapa(){
 function viewBoard(){
   const I = S.inf, gs = I.groups;
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  let h = franja(Logica.rateIndex(I.epi), I.epi);
+  let h = franja(Logica.rateIndex(I.epi), I.epi) + filaFiltros('infeccion', [...COLS, 'todos'], FILTROS.infeccion, 'Filtrar mazo por color');
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -753,9 +755,11 @@ function viewBoard(){
     <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
 
   h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
+  const lista = Logica.filtrarLista(Logica.listaInfeccion(I), FILTROS.infeccion);
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
+  else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
   const resumen = Logica.resumenEstratos(I);
-  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${gs.length-1-j}">
+  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
       <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
       <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
       <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
@@ -852,6 +856,7 @@ function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
+  if (entra && tab==='board') FILTROS.infeccion = 'todos';
   app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
   if (tab==='mapa') medirMapa(entra || reenc);
@@ -910,6 +915,7 @@ const ACT = {
     if (!(amb in FILTROS)) return;
     FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
     if (amb==='mapa'){ reenc = true; render(); }
+    else if (amb==='infeccion') render();
     const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
   },
   close:()=>closeModal(),
@@ -973,16 +979,24 @@ document.addEventListener('click', e=>{
   const m = el.closest('.lista')?.closest('[data-g]');
   let ancla = null;
   if (m){
-    const g = +m.dataset.g, q = x => document.querySelector(`[data-g="${x}"]`);
-    const sel = m.querySelectorAll('.fila').length>1 ? [g,g] : q(g-1) ? [g-1,g-1] : q(g+1) ? [g+1,g] : null;
-    const a = sel ? q(sel[0]) : document.querySelector('.deck');
-    ancla = { a, g:sel?sel[1]:null, top:a.getBoundingClientRect().top };
+    // Con filtro hay montones sin pintar: si el tocado se queda sin filas, se ancla al pintado más
+    // cercano (a igual distancia, el de debajo).
+    const g = +m.dataset.g;
+    let a = m;
+    if (m.querySelectorAll('.fila').length<=1){
+      const o = [...document.querySelectorAll('[data-g]')].filter(x=>x!==m)
+        .sort((x,y)=>Math.abs(x.dataset.g-g)-Math.abs(y.dataset.g-g) || x.dataset.g-y.dataset.g)[0];
+      a = o || document.querySelector('.deck');
+    }
+    const ag = a.dataset.g!=null ? +a.dataset.g : null;
+    // Si el tocado se queda sin cartas, drawInfection quita el montón y los de encima bajan un índice.
+    ancla = { a, g:ag, baja:ag!=null && ag>g && S.inf.groups[g]?.length===1, top:a.getBoundingClientRect().top };
   }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
   if (ancla){
-    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g}"]`) : document.querySelector('.deck');
+    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g-(ancla.baja?1:0)}"]`) : document.querySelector('.deck');
     if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
   }
 });

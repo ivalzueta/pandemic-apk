@@ -536,3 +536,48 @@ test('siguienteFiltro: un valor a la vez; el activo o «todos» vuelve a todos',
   assert.equal(L.siguienteFiltro('E', 'E'), 'todos');
   assert.equal(L.siguienteFiltro('todos', 'todos'), 'todos');
 });
+
+/* ---------- filtrarLista ---------- */
+const SEL = ['B', 'Y', 'K', 'R'];
+
+test('filtrarLista: con epidemia y «R» quedan Yakarta arriba (g = 1) y las 11 rojas del Fondo (g = 0)', () => {
+  const r = L.filtrarLista(L.listaInfeccion(conEpidemia().inf), 'R');
+  assert.deepEqual(r.map(m => [m.nombre, m.g, m.cartas.length]), [['Montón superior', 1, 1], ['Fondo', 0, 11]]);
+  assert.equal(r[0].cartas[0].id, 47);
+  assert.ok(r.every(m => m.cartas.every(c => c.col === 'R')));
+});
+
+test('filtrarLista: se omite el montón sin cartas del color (epidemia con una azul: «R» deja solo el Fondo)', () => {
+  let S = L.fresh();
+  for (const i of [0, 1, 2]) S = L.drawInfection(S, i);
+  S = L.epidemic(S, 5);
+  const r = L.filtrarLista(L.listaInfeccion(S.inf), 'R');
+  assert.deepEqual(r.map(m => [m.nombre, m.g, m.cartas.length]), [['Fondo', 0, 12]]);
+});
+
+test('filtrarLista: con «B» quedan el montón superior (g = 1, 3 cartas) y el Fondo (g = 0, 9)', () => {
+  const r = L.filtrarLista(L.listaInfeccion(conEpidemia().inf), 'B');
+  assert.deepEqual(r.map(m => [m.g, m.cartas.length]), [[1, 3], [0, 9]]);
+  assert.ok(r.every(m => m.cartas.every(c => c.col === 'B')));
+});
+
+test('filtrarLista: conserva la p de cada carta', () => {
+  const lista = L.listaInfeccion(conEpidemia().inf);
+  const p = new Map(lista.flatMap(m => m.cartas).map(c => [c.id, c.p]));
+  for (const sel of SEL) for (const m of L.filtrarLista(lista, sel)) for (const c of m.cartas) assert.equal(c.p, p.get(c.id));
+});
+
+test('filtrarLista: «todos» devuelve la lista completa, y listaInfeccion trae g de cada montón', () => {
+  const lista = L.listaInfeccion(conEpidemia().inf);
+  assert.deepEqual(L.filtrarLista(lista, 'todos'), lista);
+  assert.deepEqual(lista.map(m => m.g), [1, 0]);
+});
+
+test('filtrarLista: no muta la entrada y un color sin ciudades en el mazo da lista vacía', () => {
+  const lista = L.listaInfeccion(conEpidemia().inf), copia = JSON.parse(JSON.stringify(lista));
+  for (const sel of [...SEL, 'todos']) L.filtrarLista(lista, sel);
+  assert.deepEqual(lista, copia);
+  let S = L.fresh();
+  for (let i = 0; i < 12; i++) S = L.drawInfection(S, i);
+  assert.deepEqual(L.filtrarLista(L.listaInfeccion(S.inf), 'B'), []);
+});
