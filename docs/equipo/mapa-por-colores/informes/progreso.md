@@ -52,3 +52,8 @@
 - `BASE.k` (375x812 / 812x375 / 1024x768 / 1200x1920): Todos 1 / 0,86 / 1 / 1 · Azul 1,83 / 1,91 / 1,97 / 2 · Amarillo 1,87 / 1,14 / 1,84 / 2,07 · Negro 2,94 / 1,65 / 2,58 / 3 · Rojo 3 / 1,04 / 1,68 / 3 · Amarillo+Rojo 1,04 / 1,03 / 1,2 / 1,21.
 - Mejorables del ticket 05: `medirMapa(reencuadrar, ajustar)` con dos booleanos excluyentes; en apaisado el foco de los brotes va de derecha a izquierda (DOM `outUp` antes que `outDown` con `order`); el modo `ajustar` acota `BASE` sin recalcularla con la reserva nueva (medido a 375x700: sin problemas); safe-area inferior en apaisado no medible en el panel.
 - Corrección 1: `.pips` oculto solo a la vista en apaisado (clip). Revisor APROBADO; verificador PASA. Criterios del verificador marcados salvo «Actualización desde v25» (pendiente, en la tablet). Commit del código antes de la prueba en la tablet.
+
+## Publicación
+
+- Aprobación (b): «Pages desde la rama nueva». Push de `feat/mapa-por-colores`, PR 3 https://github.com/ivalzueta/pandemic-apk/pull/3 (→ `feat/montones-y-lista`). Pages cambiado a `feat/mapa-por-colores` (`/`); el cambio de origen no lanzó build y hubo que pedirlo con `POST pages/builds`. Publicado f23dd2b con `pandemic-v30`.
+- Pendiente del usuario: actualizar la app en la tablet y probar (incluida la actualización desde v25).
