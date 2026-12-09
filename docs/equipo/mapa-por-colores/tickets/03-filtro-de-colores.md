@@ -6,7 +6,7 @@ Historias 10-34, 40, 48, 56 (y la respuesta a la pregunta abierta: no se puede a
 
 **Bloqueado por:** 01 (Encuadre por vista y por ciudades) y 02 (Pestaña Mapa a pantalla completa).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -45,36 +45,39 @@ En 375x812, 812x375 y 1024x768 salvo que se diga otra cosa:
 
 Botones:
 
-- [ ] `[data-filtros]` está dentro de `#app`, encima de `.map` (su `bottom` ≤ `top` del mapa) y fuera de él; tiene 4 `[data-a="filtro"][data-v]` de color en orden B, Y, K, R, cada uno con `aria-label` «Azul», «Amarillo», «Negro», «Rojo» y su `use[href="#d-<k>"]`, y uno `[data-v="todos"]` con el texto «Todos».
-- [ ] Los 5 botones miden al menos 44x44 px y caben en el ancho sin desplazamiento horizontal (`document.documentElement.scrollWidth <= innerWidth`).
-- [ ] Encendido frente a apagado se distingue sin color: entre un botón con `aria-pressed="true"` y el mismo con `"false"` cambia al menos una propiedad calculada que no sea de color (`border-width`, `opacity`, `box-shadow`, `font-weight`, `outline` o la presencia de una marca).
+- [x] `[data-filtros]` está dentro de `#app`, encima de `.map` (su `bottom` ≤ `top` del mapa) y fuera de él; tiene 4 `[data-a="filtro"][data-v]` de color en orden B, Y, K, R, cada uno con `aria-label` «Azul», «Amarillo», «Negro», «Rojo» y su `use[href="#d-<k>"]`, y uno `[data-v="todos"]` con el texto «Todos».
+- [x] Los 5 botones miden al menos 44x44 px y caben en el ancho sin desplazamiento horizontal (`document.documentElement.scrollWidth <= innerWidth`).
+- [x] Encendido frente a apagado se distingue sin color: entre un botón con `aria-pressed="true"` y el mismo con `"false"` cambia al menos una propiedad calculada que no sea de color (`border-width`, `opacity`, `box-shadow`, `font-weight`, `outline` o la presencia de una marca).
 
 Selección:
 
-- [ ] Al entrar en Mapa los cuatro tienen `aria-pressed="true"` y `cols()==='BKRY'`. Un clic en Azul lo apaga (`aria-pressed="false"`) y `cols()==='KRY'`; otro lo enciende. Se combinan: con solo Amarillo y Rojo encendidos, `cols()==='RY'`.
-- [ ] Desde solo Negro, «Todos» enciende los cuatro y `vis().length===48`.
-- [ ] **Último color:** con solo Rojo encendido, un clic en Rojo lo deja `aria-pressed="true"`, `cols()==='R'` y `#toast.show` contiene «Elige al menos un color».
-- [ ] Ciudades: con solo Azul hay 12 `[data-city]`, todas azules, cada una con su `.glow`, símbolo, anillo (si está viva) y etiqueta como en el ticket 02; `linksOk()` es `true` con cada color solo, con Amarillo+Rojo y con los cuatro.
-- [ ] Estados iguales: con la partida de prueba del ticket 11 de montones-y-lista (hay ciudades `top`, `deck`, `discard`, `removed`), el `data-state` y el `data-level` de cada ciudad visible coinciden con los que tenía con los cuatro colores.
-- [ ] Solo vista: tras 10 cambios de filtro, `H.length`, `JSON.stringify(S)` y `localStorage.getItem('pandemic-tracker-v1')` no cambian.
-- [ ] Reinicio: con solo Rojo, ir a Tablero y volver a Mapa deja los cuatro encendidos y `VIEW` igual a `Mapa.encuadreMundo(VISTA)`; tras recargar la página e ir a Mapa, también.
+- [x] Al entrar en Mapa los cuatro tienen `aria-pressed="true"` y `cols()==='BKRY'`. Un clic en Azul lo apaga (`aria-pressed="false"`) y `cols()==='KRY'`; otro lo enciende. Se combinan: con solo Amarillo y Rojo encendidos, `cols()==='RY'`.
+- [x] Desde solo Negro, «Todos» enciende los cuatro y `vis().length===48`.
+- [x] **Último color:** con solo Rojo encendido, un clic en Rojo lo deja `aria-pressed="true"`, `cols()==='R'` y `#toast.show` contiene «Elige al menos un color».
+- [x] Etiquetas (decisión del usuario tras la implementación, corregida tras ver la captura): con «Todos», en la pestaña Mapa, no se ve ningún nombre ni porcentaje a 1x, 2x ni 4x. Con cualquier selección que no sea «Todos», el porcentaje de cada ciudad viva se ve a cualquier zoom (también a `BASE`) y el nombre solo con `VIEW.k ≥ 2`. El Tablero no cambia (nombre y porcentaje con k ≥ 2). Se anotan los ganchos (clases) usados para nombre y porcentaje.
+- [x] Etiquetas sin cortar: con cada color solo, con Amarillo+Rojo y con Azul+Amarillo, a `BASE` en 375x812 y 1024x768, el rectángulo de cada etiqueta visible (porcentaje y, si se ve, nombre) está dentro del de `.map` y no corta ningún marcador ni el sitio de «Ver todo». En 812x375 se anota (el apaisado es del ticket 05).
+- [x] Si para lo anterior cambia `encuadreCiudades` (por ejemplo, un margen de etiqueta en unidades de vista que pasa `index.html`), lleva test en `test/encuadre-vista.test.js` y los tests existentes siguen pasando.
+- [x] Ciudades: con solo Azul hay 12 `[data-city]`, todas azules, cada una con su `.glow`, símbolo, anillo (si está viva) y etiqueta como en el ticket 02; `linksOk()` es `true` con cada color solo, con Amarillo+Rojo y con los cuatro.
+- [x] Estados iguales: con la partida de prueba del ticket 11 de montones-y-lista (hay ciudades `top`, `deck`, `discard`, `removed`), el `data-state` y el `data-level` de cada ciudad visible coinciden con los que tenía con los cuatro colores.
+- [x] Solo vista: tras 10 cambios de filtro, `H.length`, `JSON.stringify(S)` y `localStorage.getItem('pandemic-tracker-v1')` no cambian.
+- [x] Reinicio: con solo Rojo, ir a Tablero y volver a Mapa deja los cuatro encendidos y `VIEW` igual a `Mapa.encuadreMundo(VISTA)`; tras recargar la página e ir a Mapa, también.
 
 Encuadre:
 
-- [ ] Para cada color solo, para Amarillo+Rojo y para los cuatro: tras el clic (y un fotograma), `JSON.stringify(VIEW)===JSON.stringify(BASE)`, `BASE` es válido (`JSON.stringify(Mapa.limitarEncuadre(BASE,VISTA))===JSON.stringify(BASE)`), el snippet de ciudades fuera del mapa da `[]` y el de ciudades tapadas da `[]`. Se anotan en el ticket `BASE.k` de cada caso a 375x812.
-- [ ] Con un solo color, `VIEW.k` es mayor que el de `Mapa.encuadreMundo(VISTA)` a 375x812 (las ciudades se ven más grandes) y no pasa de `Mapa.ZOOM_ENCUADRE`.
-- [ ] Recalcula aunque se haya movido: con solo Azul, acercar a 4x y arrastrar; luego encender Rojo: `VIEW` es el nuevo `BASE` (Azul+Rojo) y «Ver todo» no está.
-- [ ] «Ver todo» vuelve a la selección: con solo Negro, doble toque en una ciudad (`VIEW.k` sube) y clic en «Ver todo»: `VIEW` igual a `BASE` de Negro, no al mundo. Dobles toques hasta pasar de `ZOOM_MAX` vuelven también a ese `BASE`.
+- [x] Para cada color solo, para Amarillo+Rojo y para los cuatro: tras el clic (y un fotograma), `JSON.stringify(VIEW)===JSON.stringify(BASE)`, `BASE` es válido (`JSON.stringify(Mapa.limitarEncuadre(BASE,VISTA))===JSON.stringify(BASE)`), el snippet de ciudades fuera del mapa da `[]` y el de ciudades tapadas da `[]`. Se anotan en el ticket `BASE.k` de cada caso a 375x812.
+- [x] Con un solo color, `VIEW.k` es mayor que el de `Mapa.encuadreMundo(VISTA)` a 375x812 (las ciudades se ven más grandes) y no pasa de `Mapa.ZOOM_ENCUADRE`.
+- [x] Recalcula aunque se haya movido: con solo Azul, acercar a 4x y arrastrar; luego encender Rojo: `VIEW` es el nuevo `BASE` (Azul+Rojo) y «Ver todo» no está.
+- [x] «Ver todo» vuelve a la selección: con solo Negro, doble toque en una ciudad (`VIEW.k` sube) y clic en «Ver todo»: `VIEW` igual a `BASE` de Negro, no al mundo. Dobles toques hasta pasar de `ZOOM_MAX` vuelven también a ese `BASE`.
 
 Toques:
 
-- [ ] Con solo Azul, `tap()` sobre el `.hit` de Londres y espera de 400 ms registra Londres (descarte, aviso con Deshacer).
-- [ ] Nunca una oculta: con solo Negro, para cada ciudad azul y roja cuyo punto (`tapEn(nombre)`) cae dentro del rectángulo del mapa, tocar y esperar 400 ms: ninguna carta de color distinto de negro entra en `S.inf.discard` (deshacer lo negro que se registre). Lo mismo con solo Amarillo y las ciudades azules.
-- [ ] Teclado: con solo Rojo, `document.querySelectorAll('#app .map [data-city][data-a="draw"]')` solo contiene ciudades rojas.
+- [x] Con solo Azul, `tap()` sobre el `.hit` de Londres y espera de 400 ms registra Londres (descarte, aviso con Deshacer).
+- [x] Nunca una oculta: con solo Negro, para cada ciudad azul y roja cuyo punto (`tapEn(nombre)`) cae dentro del rectángulo del mapa, tocar y esperar 400 ms: ninguna carta de color distinto de negro entra en `S.inf.discard` (deshacer lo negro que se registre). Lo mismo con solo Amarillo y las ciudades azules.
+- [x] Teclado: con solo Rojo, `document.querySelectorAll('#app .map [data-city][data-a="draw"]')` solo contiene ciudades rojas.
 
 No se rompe:
 
-- [ ] Tablero: la lista de infección muestra todas las cartas aunque en Mapa haya un solo color encendido (mismo número de `[data-carta]` que con los cuatro).
-- [ ] Marcadores, Epidemia y Deshacer en Mapa siguen pasando los criterios del ticket 02 con un solo color encendido (8 brotes abren «Derrota»; Epidemia avanza la tasa; Deshacer revierte).
-- [ ] `sw.js` tiene `CACHE = 'pandemic-v28'` y `FILES` sin cambios; sin recursos de red ni arte del juego (mismas comprobaciones del ticket 02).
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] Tablero: la lista de infección muestra todas las cartas aunque en Mapa haya un solo color encendido (mismo número de `[data-carta]` que con los cuatro).
+- [x] Marcadores, Epidemia y Deshacer en Mapa siguen pasando los criterios del ticket 02 con un solo color encendido (8 brotes abren «Derrota»; Epidemia avanza la tasa; Deshacer revierte).
+- [x] `sw.js` tiene `CACHE = 'pandemic-v28'` y `FILES` sin cambios; sin recursos de red ni arte del juego (mismas comprobaciones del ticket 02).
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.

@@ -70,6 +70,13 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
    mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
 main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
 main.mapa>.map{flex:1;min-height:0;margin:0}
+/* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
+.filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
+.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
+.ftr:active{transform:scale(.95)}
+.ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
+.ftr .sy{width:26px;height:26px}
+.ftr.todos{flex:1.5 1 64px;color:var(--tx)}
 main.mapa>.map>svg{position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
@@ -87,9 +94,12 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
 /* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
 .map .lbl{display:none;pointer-events:none}
-.map.zl .lbl{display:block}
+.map.zp .lbl{display:block}
+.map .lbl .nm{display:none}
+.map.zn .lbl .nm{display:inline}
 .map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#041425;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
-.map .lbl .pc{font-weight:700;fill:var(--mut);transform:translateY(calc(13px*var(--u,1)))}
+.map .lbl .pc{font-weight:700;fill:var(--mut)}
+.map.zn .lbl .pc{transform:translateY(calc(13px*var(--u,1)))}
 .map .lv-hi .pc{fill:var(--alarm)}
 .map .lv-mid .pc{fill:var(--amber)}
 .map .ring{fill:none;vector-effect:non-scaling-stroke}
@@ -454,6 +464,22 @@ const marcadores = (ri, ob, epi, MX) => `<div class="mk mk-tasa" data-marcador="
     <svg class="pips" viewBox="0 0 20 50" preserveAspectRatio="none" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<rect class="pip ${i<ob?'on':''}" x="1" y="${(MX-1-i)*6.25+.5}" width="18" height="5" rx="1.5"/>`).join('')}</svg>
     <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
   </div>`;
+/* Filtro de colores: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Se reinicia a los
+   cuatro en cada cambio de pestaña. Las conexiones se cachean por selección. */
+const COLS = ['B','Y','K','R'];
+let FILTRO = new Set(COLS);
+const linksCache = {};
+function linksD(vis){
+  const key = [...FILTRO].sort().join('');
+  if (linksCache[key]==null){
+    const n = new Set(vis.map(c=>c.name));
+    linksCache[key] = Mapa.LINKS.filter(l=>n.has(l.a)&&n.has(l.b)).flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
+  }
+  return linksCache[key];
+}
+const filtros = () => `<div class="filtros" data-filtros role="group" aria-label="Colores visibles">`
+  + COLS.map(k=>`<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-v="${k}" aria-pressed="${FILTRO.has(k)}" aria-label="${COLORS[k].n}"><svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg></button>`).join('')
+  + `<button class="ftr todos" data-a="filtro" data-v="todos" aria-pressed="${FILTRO.size===COLS.length}">Todos</button></div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
@@ -461,18 +487,17 @@ function boardMap(P, marc=''){
     let grat = '';
     for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
     for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
-    const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
     const gl = ['B','Y','K','R'].map(k=>`<radialGradient id="gl-${k}"><stop class="gl-${k}" offset="0" stop-opacity=".55"/><stop class="gl-${k}" offset=".55" stop-opacity=".3"/><stop class="gl-${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('');
     mapBase = `<defs><radialGradient id="sea-g" cx=".5" cy=".42" r=".75"><stop class="sea-a" offset="0"/><stop class="sea-b" offset=".5"/><stop class="sea-c" offset="1"/></radialGradient>
     ${gl}</defs>
     <rect class="sea" width="${W}" height="${MH}"/>
     <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
-    <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>
-    <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>`;
+    <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>`;
   }
   const HALF = 12, RING = 16, GLOW = 24;   // mitad del lado del símbolo y radio del anillo de cada ciudad
-  const cities = CITIES.slice(0, N_CITIES).map(c=>{
+  const vis = CITIES.slice(0, N_CITIES).filter(c=>FILTRO.has(c.col));
+  const cities = vis.map(c=>{
     const { x, y } = pos[c.name];
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
     const live = st==='top' || st==='deck';
@@ -480,7 +505,7 @@ function boardMap(P, marc=''){
     if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
     else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
     const q = P[c.id];
-    const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text>${c.name}</text>`
+    const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text class="nm">${c.name}</text>`
       + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
     return `<g class="city st-${st} ${live?'lv-'+lv:''}" data-city="${c.id}" data-state="${st}" data-level="${live?lv:''}" data-a="draw" data-id="${c.id}" style="color:var(--${c.col})">`
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
@@ -489,8 +514,8 @@ function boardMap(P, marc=''){
       + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
-  return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
-    <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
+  return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las ${vis.length} ciudades visibles y sus conexiones">
+    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
 }
 
 /* ---------- Zoom y desplazamiento del mapa ----------
@@ -499,19 +524,24 @@ function boardMap(P, marc=''){
    transformación del grupo .vp y el botón «Ver todo»; nunca se llama a render().
    Un toque sobre una ciudad solo registra la carta si fue con un único puntero, se movió menos
    de TAP_MOVE px y no llega otro toque en TAP_WAIT ms (eso sería un doble toque: zoom). */
-let VIEW = Mapa.ENCUADRE_INICIAL;
+let VIEW = Mapa.ENCUADRE_INICIAL, reenc = false;   // reenc: el próximo render() recalcula BASE (cambio de filtro)
 /* VISTA: tamaño del contenedor en unidades (siempre 1000 de ancho). BASE: encuadre al que vuelve «Ver todo».
    En el Tablero, 1000x500 y el encuadre inicial; en la pestaña Mapa, se miden y se calculan para esa vista. */
 let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL, lastTab = null;
 const igualEnc = (a, b) => Math.abs(a.k-b.k) < 1e-6 && Math.abs(a.x-b.x) < 1e-6 && Math.abs(a.y-b.y) < 1e-6;
 const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
+/* Etiquetas. Nombre (.nm, clase zn en .map): con k >= ZOOM_ETIQUETAS en todas las pestañas. Porcentaje (.pc,
+   clase zp): en el Tablero, con k >= ZOOM_ETIQUETAS; en Mapa, siempre con una selección que no sea «Todos»
+   y nunca con «Todos». */
+const porcentajesVisibles = () => tab==='mapa' ? FILTRO.size < COLS.length : VIEW.k >= Mapa.ZOOM_ETIQUETAS;
+const ciudadesVisibles = () => Mapa.CITIES.filter(c=>FILTRO.has(CITIES[ID_BY_NAME[c.name]].col));
 const lejosDeBase = () => !igualEnc(VIEW, BASE);
 const fitBtn = () => lejosDeBase() ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
 let vpFrame = 0;
 /* Pinta el encuadre en el DOM actual sin render(): transformación, «Ver todo», y lo que depende
    del zoom: --u (unidades del mapa por píxel, contraescala de las etiquetas), --hs (escala del
-   área táctil para medir 44 px) y la clase zl (etiquetas visibles). */
+   área táctil para medir 44 px) y las clases zp (porcentajes visibles) y zn (nombres visibles). */
 function paintView(){
   const map = $('#app .map'); if (!map) return;
   const svg = map.querySelector('svg'), k = VIEW.k;
@@ -519,7 +549,8 @@ function paintView(){
   map.querySelector('.vp').setAttribute('transform', vpTransform());
   map.style.setProperty('--u', (1/(ppu*k)).toFixed(4));
   map.style.setProperty('--hs', (Mapa.radioTactil(k, ppu)/Mapa.R_ANILLO).toFixed(3));
-  map.classList.toggle('zl', k >= Mapa.ZOOM_ETIQUETAS);
+  map.classList.toggle('zp', porcentajesVisibles());
+  map.classList.toggle('zn', k >= Mapa.ZOOM_ETIQUETAS);
   const b = map.querySelector('.fit');
   const lejos = lejosDeBase();
   if (lejos && !b) map.insertAdjacentHTML('beforeend', fitBtn());
@@ -569,7 +600,7 @@ $('#app').addEventListener('pointerdown', e=>{
     if (p && Math.hypot(e.clientX-p.x, e.clientY-p.y) > TAP_NEAR) flushPending();
     else if (p) clearTimeout(p.timer);
     // La ciudad tocada es la de centro más cercano al punto (las áreas táctiles se solapan con zoom).
-    const nom = Mapa.ciudadMasCercana(VIEW, toMapUnits(e.clientX, e.clientY), Mapa.radioTactil(VIEW.k, G.rect.width/Mapa.W));
+    const nom = Mapa.ciudadMasCercana(VIEW, toMapUnits(e.clientX, e.clientY), Mapa.radioTactil(VIEW.k, G.rect.width/Mapa.W), ciudadesVisibles());
     Object.assign(G, { tap:true, x0:e.clientX, y0:e.clientY, city:nom!=null ? ID_BY_NAME[nom] : null, pinch:null, last:{ x:e.clientX, y:e.clientY } });
   } else {
     G.tap = false;
@@ -622,17 +653,59 @@ function onResize(){
   if (tab==='mapa'){ medirMapa(true); applyView(); }
   else setView(Mapa.limitarEncuadre(VIEW, VISTA));
 }
-/* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA, BASE y el viewBox. Si está oculto (0 px)
-   no toca nada: vistaDe(0,0) daría NaN. Con `reencuadrar`, o si cambió el tamaño, VIEW = BASE. */
+/* Reserva por lado (unidades de vista) que no deben ocupar las ciudades: la tasa arriba, los brotes a
+   la izquierda y el sitio de «Ver todo» (6 px de margen + 44 de alto) abajo, esté o no visible. */
+const FIT_PX = 50, PAD_ETIQUETA = 2;   // PAD: el trazo del texto sobresale de su caja
+/* BASE para `nombres`: la reserva de etiquetas es lo que se verá en BASE. Primero solo porcentajes; si ese
+   encuadre llega a k >= ZOOM_ETIQUETAS se verán también los nombres y se recalcula con ellos. Si con nombres
+   k vuelve a quedar por debajo, se usa ese (más holgado: solo se verán porcentajes). */
+function encuadreSeleccion(map, nombres){
+  const res = reservaMapa(map), enc = nombresVisibles => {
+    map.classList.add('zp'); map.classList.toggle('zn', nombresVisibles);
+    return Mapa.encuadreCiudades(nombres, VISTA, res, medidaEtiquetas(map));
+  };
+  const b1 = enc(false);
+  return b1.k >= Mapa.ZOOM_ETIQUETAS ? enc(true) : b1;
+}
+/* Semiancho y alto (unidades de vista) de las etiquetas visibles más grandes; null si no hay ninguna. */
+function medidaEtiquetas(map){
+  const u = VISTA.w / map.clientWidth;
+  let semiancho = 0, alto = 0;
+  for (const l of map.querySelectorAll('.lbl')){
+    const r = l.getBoundingClientRect();
+    semiancho = Math.max(semiancho, r.width / 2 + PAD_ETIQUETA); alto = Math.max(alto, r.height + PAD_ETIQUETA);
+  }
+  return alto ? { semiancho: semiancho * u, alto: alto * u } : null;
+}
+function reservaMapa(map){
+  const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
+  const x0 = r.left + map.clientLeft, y0 = r.top + map.clientTop;
+  const tasa = map.querySelector('[data-marcador="tasa"]'), brotes = map.querySelector('[data-marcador="brotes"]');
+  return {
+    arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
+    izquierda: brotes ? Math.max(0, (brotes.getBoundingClientRect().right - x0) * u) : 0,
+    abajo: FIT_PX * u, derecha: 0
+  };
+}
+/* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)
+   no toca nada: vistaDe(0,0) daría NaN. BASE (encuadre de la selección con la reserva medida) y
+   VIEW = BASE solo se recalculan con `reencuadrar` (filtro, entrar, girar) o si cambió el alto de la
+   vista; en el resto de render() (p. ej. al apuntar una carta) se conservan, para que una medida
+   que varíe un poco no haga aparecer «Ver todo». */
 function medirMapa(reencuadrar){
   const map = $('#app .map'); if (!map) return;
   const w = map.clientWidth, h = map.clientHeight;
   if (!(w > 0 && h > 0)) return;
   const vista = Mapa.vistaDe(w, h);
   const cambia = reencuadrar || Math.abs(vista.h - VISTA.h) > 0.01;
-  VISTA = vista; BASE = Mapa.encuadreMundo(vista);
-  if (cambia) VIEW = BASE;
+  VISTA = vista;
   map.querySelector('svg').setAttribute('viewBox', `0 0 ${VISTA.w} ${VISTA.h}`);
+  if (cambia){
+    paintView();   // --u al día: las etiquetas se miden tal como se verán
+    const nombres = ciudadesVisibles().map(c=>c.name);
+    BASE = encuadreSeleccion(map, nombres); VIEW = BASE;
+    paintView();
+  }
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
@@ -643,7 +716,7 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 function viewMapa(){
   const I = S.inf;
-  return boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), S.board.outbreaks, I.epi, Logica.MAX_OUTBREAKS));
+  return filtros() + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), S.board.outbreaks, I.epi, Logica.MAX_OUTBREAKS));
 }
 
 function viewBoard(){
@@ -760,10 +833,12 @@ function viewGame(){
 function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
+  if (entra) FILTRO = new Set(COLS);
   if (tab !== 'mapa'){ VISTA = { w:Mapa.W, h:Mapa.H }; BASE = Mapa.ENCUADRE_INICIAL; if (entra) VIEW = BASE; }
   app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
-  if (tab==='mapa') medirMapa(entra);
+  if (tab==='mapa') medirMapa(entra || reenc);
+  reenc = false;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   paintView();
   $('#undoBtn').disabled = !H.length;
@@ -814,6 +889,16 @@ const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
   fitMap:()=>setView(BASE),
+  filtro:(id,v)=>{
+    if (v==='todos') FILTRO = new Set(COLS);
+    else if (COLS.includes(v)){
+      if (!FILTRO.has(v)) FILTRO = new Set([...FILTRO, v]);
+      else if (FILTRO.size===1){ toast('Elige al menos un color'); return; }
+      else FILTRO = new Set([...FILTRO].filter(k=>k!==v));
+    } else return;
+    reenc = true; render();
+    const b = document.querySelector(`[data-a="filtro"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
+  },
   close:()=>closeModal(),
   draw:(id)=>{
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);

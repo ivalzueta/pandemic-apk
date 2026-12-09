@@ -179,24 +179,37 @@ function encuadreMundo(vista = VISTA_MAPA){
 
 /* Encuadre que contiene los centros de las ciudades `nombres` en la zona libre de la vista (la vista
    menos `reserva` por lado, en unidades de vista), con margen para el anillo (R_ANILLO·k) y, debajo,
-   para el nombre y el porcentaje. k entre kMin(vista) y ZOOM_ENCUADRE. */
+   para el nombre y el porcentaje. k entre kMin(vista) y ZOOM_ENCUADRE.
+   `etiqueta` (opcional, unidades de vista) = { semiancho, alto }: medidas de la etiqueta visible más
+   ancha y de la más alta. Las etiquetas miden en píxeles, no escalan con k: cuelgan (R_ANILLO + 2)·k
+   bajo el centro y ocupan `alto`; el margen lateral es al menos `semiancho`. Sin `etiqueta`, se usa
+   el margen fijo MARGEN_ETIQUETA debajo y nada extra a los lados. */
 const ZOOM_ENCUADRE = 3;
-const MARGEN_LADO = 8, MARGEN_ETIQUETA = 30;
-function encuadreCiudades(nombres, vista = VISTA_MAPA, reserva = {}){
+const MARGEN_LADO = 8, MARGEN_ETIQUETA = 30, DESNIVEL_ETIQUETA = 2;
+function encuadreCiudades(nombres, vista = VISTA_MAPA, reserva = {}, etiqueta = null){
   const pos = nombres.map(n => CITIES.find(c => c.name === n)).filter(Boolean);
   if (!pos.length || CITIES.every(c => nombres.includes(c.name))) return encuadreMundo(vista);
   const r = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0, ...reserva };
   const xs = pos.map(c => c.x), ys = pos.map(c => c.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const libreW = vista.w - r.izquierda - r.derecha, libreH = vista.h - r.arriba - r.abajo;
-  const extraH = 2 * MARGEN_LADO, extraV = extraH + MARGEN_ETIQUETA;
-  const kx = (libreW - extraH) / (x1 - x0 + 2 * R_ANILLO);
-  const ky = (libreH - extraV) / (y1 - y0 + 2 * R_ANILLO);
+  const dx = x1 - x0, dy = y1 - y0, et = etiqueta;
+  const extraH = 2 * MARGEN_LADO;
+  let kx = (libreW - extraH) / (dx + 2 * R_ANILLO), ky, mAbajoK;
+  if (et){
+    if (dx > 0) kx = Math.min(kx, (libreW - extraH - 2 * et.semiancho) / dx);
+    ky = (libreH - extraH - et.alto) / (dy + 2 * R_ANILLO + DESNIVEL_ETIQUETA);
+    mAbajoK = k => (R_ANILLO + DESNIVEL_ETIQUETA) * k + et.alto + MARGEN_LADO;
+  } else {
+    ky = (libreH - extraH - MARGEN_ETIQUETA) / (dy + 2 * R_ANILLO);
+    mAbajoK = k => R_ANILLO * k + MARGEN_LADO + MARGEN_ETIQUETA;
+  }
   const k = entre(Math.min(kx, ky), kMin(vista), ZOOM_ENCUADRE);
   const m = R_ANILLO * k + MARGEN_LADO;
-  const mAbajo = m + MARGEN_ETIQUETA;
-  const x = r.izquierda + m + (libreW - 2 * m - k * (x1 - x0)) / 2 - k * x0;
-  const y = r.arriba + m + (libreH - m - mAbajo - k * (y1 - y0)) / 2 - k * y0;
+  const mLado = et ? Math.max(R_ANILLO * k, et.semiancho) + MARGEN_LADO : m;
+  const mAbajo = mAbajoK(k);
+  const x = r.izquierda + mLado + (libreW - 2 * mLado - k * dx) / 2 - k * x0;
+  const y = r.arriba + m + (libreH - m - mAbajo - k * dy) / 2 - k * y0;
   return limitarEncuadre({ k, x, y }, vista);
 }
 

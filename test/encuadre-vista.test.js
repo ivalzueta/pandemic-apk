@@ -123,3 +123,38 @@ test('ejemplo de la spec', () => {
   assert.deepEqual(M.limitarEncuadre(e, v), e);
   assert.ok(e.k > 1);
 });
+
+// Etiquetas: miden en píxeles (no escalan con k), así que el encuadre recibe su tamaño en unidades de vista.
+test('encuadreCiudades sin etiqueta no cambia con null ni con undefined', () => {
+  for (const [, v] of vistas)
+    for (const nombres of Object.values({ a: porColor('B'), b: porColor('K', 'R') })){
+      const base = M.encuadreCiudades(nombres, v);
+      assert.deepEqual(M.encuadreCiudades(nombres, v, undefined, null), base);
+      assert.deepEqual(M.encuadreCiudades(nombres, v, {}, undefined), base);
+    }
+});
+
+for (const [nombre, v] of vistas.filter(([n]) => n !== 'apaisado')){
+  test(`encuadreCiudades deja sitio a las etiquetas (${nombre})`, () => {
+    const f = v.w / 375, res = { arriba: 40 * f, izquierda: 52 * f, abajo: 52 * f, derecha: 4 * f };
+    const et = { semiancho: 45 * f, alto: 28 * f };
+    const kMundo = M.encuadreMundo(v).k;
+    for (const nombres of [porColor('B'), porColor('Y'), porColor('K'), porColor('R'), porColor('Y', 'R'), porColor('B', 'Y')]){
+      const e = M.encuadreCiudades(nombres, v, res, et);
+      valido(e, v);
+      assert.ok(e.k <= M.ZOOM_ENCUADRE + EPS);
+      if (e.k <= kMundo + EPS) continue;   // a kMin no hay holgura
+      for (const n of nombres){
+        const x = e.x + e.k * POS[n].x, y = e.y + e.k * POS[n].y;
+        // Si el borde del mapa frena el desplazamiento (limitarEncuadre), ese lado no se puede holgar.
+        const tope = (p, tam, tv) => Math.abs(e[p]) < EPS || Math.abs(e[p] - (tv - e.k * tam)) < EPS;
+        if (!tope('x', M.W, v.w))
+          assert.ok(x - et.semiancho >= res.izquierda - EPS && x + et.semiancho <= v.w - res.derecha + EPS, `x ${n}`);
+        if (!tope('y', M.H, v.h)){
+          assert.ok(y - M.R_ANILLO * e.k >= res.arriba - EPS, `arriba ${n}`);
+          assert.ok(y + (M.R_ANILLO + 2) * e.k + et.alto <= v.h - res.abajo + EPS, `etiqueta abajo ${n}`);
+        }
+      }
+    }
+  });
+}

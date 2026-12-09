@@ -137,6 +137,11 @@ El Tablero pierde el mapa y gana arriba una franja con la tasa (solo lectura) y 
 - **Caché y sin conexión.** Hay que subir la versión de la caché del service worker (hoy v25) porque cambian los archivos cacheados. Todo funciona sin conexión y sin recursos de red.
 - **Estilo.** Mismo estilo que ya existe: fondo verde petróleo, tipografía condensada, iconos SVG propios, español, sin emojis y sin arte del juego original.
 
+### Decisión posterior a la aprobación (ticket 03)
+
+- Nombres y porcentajes en la pestaña Mapa (decisión del usuario, en dos pasos): con «Todos» encendido no se muestran nombres ni porcentajes, aunque se acerque el mapa. Con uno o varios colores elegidos (no los cuatro), el porcentaje de cada ciudad se ve siempre, a cualquier zoom, y el nombre solo al acercar (k ≥ 2, el mismo umbral que el Tablero). Motivo: en vertical, con un color que va de un continente a otro, los nombres a zoom bajo se amontonaban y no se leían. El Tablero no cambia.
+- Como al filtrar las etiquetas se ven a cualquier zoom, el encuadre de la selección deja sitio para ellas: ninguna etiqueta visible (porcentaje y, si se ve, nombre) queda cortada por el borde del mapa ni bajo los marcadores.
+
 ## Testing Decisions
 
 - **Qué es un buen test.** Se prueba el comportamiento externo (qué se ve, qué se encuadra, qué carta se registra), no la implementación interna.

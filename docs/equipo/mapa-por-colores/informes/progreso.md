@@ -26,3 +26,14 @@
 ## Ticket 03: filtro de colores
 
 - En curso.
+- Desarrollador: hecho (v28). Medidas: con un color solo, k 1,6-3 en vertical y tableta; en apaisado queda en el del mundo (ticket 05). Etiquetas: los márgenes de `encuadreCiudades` no cubren los nombres (San Petersburgo, Jartum, Johannesburgo, Sídney se cortarían). Con Azul o Amarillo solos en vertical k < 2 y no se ven nombres.
+- Decisión del usuario: con «Todos» no se muestran nombres en Mapa; al filtrar se muestran siempre. Añadido a la spec y como criterios al ticket 03; el encuadre debe dejar sitio a las etiquetas (se permite tocar `encuadreCiudades` con test).
+- Tras ver la captura (Azul en vertical, k 1,38, nombres amontonados), el usuario elige «Solo porcentaje junto a la ciudad»: al filtrar se ve siempre el porcentaje y el nombre solo con k ≥ 2; con «Todos», nada. Spec y criterio del ticket 03 actualizados (corrección 2).
+- Simplificador: `ciudadesVisibles()`, comentario recolocado, `aria-label` sin ternario. Revisor APROBADO; verificador PASA (130 tests, v28). Ticket 03 hecho.
+  - `BASE.k` a 375x812: Azul 1,83 · Amarillo 1,87 · Negro 2,94 · Rojo 3 · Amarillo+Rojo 1,04 · Azul+Amarillo 1,79 · Todos 1. Nombres visibles en `BASE` solo con Negro y Rojo (k ≥ 2). En 812x375 todo queda en 0,352 (ticket 05).
+  - Sospechas medidas: ninguna etiqueta cortada (lo más justo: Sídney 6 px con Amarillo+Rojo a 375x812; Buenos Aires 13 px sobre «Ver todo» a 1024x768); «Ver todo» no aparece al apuntar.
+  - Mejoras pendientes: clave de `linksD` sacada de `FILTRO` y no de `vis`; nombre de la bandera global `reenc`; literal `['B','Y','K','R']` en `mapBase` en vez de `COLS`; con «Todos» se miden etiquetas sin necesidad; test de etiquetas se salta `k ≤ kMundo` y los ejes limitados; pulsar «Todos» con todo encendido reencuadra y pierde el zoom; unificar las dos ramas de `encuadreCiudades`; con Azul a 2x los nombres de Europa y costa este se solapan (decisión de producto si molesta).
+
+## Ticket 04: Tablero sin mapa, con franja
+
+- En curso.
