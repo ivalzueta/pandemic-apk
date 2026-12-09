@@ -17,3 +17,12 @@
 ## Ticket 02: pestaña Mapa
 
 - En curso.
+- Desarrollador: hecho (125 tests; v27). Criterio de giro corregido: `--hs` no cambia porque k ≤ 1 tras girar; se comprueba `--u`.
+  - Para el ticket 05 (no bloquea): a 375x812 con «Todos», el mundo es una franja de 343x171 en un recuadro de 618 px y el borde del `rect.sea` se nota frente al fondo `#061c33`; cualquier `resize` en Mapa vuelve a `BASE`, y en el navegador móvil mostrar u ocultar la barra de direcciones lo dispara (en la app instalada no hay barra). Valorar reencuadrar solo si cambia el ancho u la orientación.
+- Simplificador: `lejosDeBase()` para la condición repetida. Revisor APROBADO; verificador PASA. Ticket 02 hecho.
+  - Para el ticket 03 (importante): `medirMapa` recalcula `BASE` en cada `render()`; con `BASE` = `encuadreCiudades(..., reserva medida)` podría variar y hacer aparecer «Ver todo» tras apuntar una carta. Recalcular `BASE` solo cuando cambie el tamaño o el filtro.
+  - Mejoras pendientes: `--dockh` acoplado a mano al alto del botón y al padding del dock (comentar); `--hdr` duplicado en la media query apaisada; `body:has(main.mapa) #dock` podría ser una clase en el dock; `toMapUnits` usa `Mapa.W` donde sería más claro `VISTA.w`; `onResize` reencuadra aunque el tamaño no cambie; notch en apaisado (ticket 05); el Tablero ya no conserva el zoom al volver de otra pestaña (desaparece con el ticket 04, que quita el mapa del Tablero).
+
+## Ticket 03: filtro de colores
+
+- En curso.

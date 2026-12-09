@@ -19,6 +19,8 @@
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --nav:62px;
+  --hdr:calc(60px + env(safe-area-inset-top));
+  --dockh:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
@@ -64,6 +66,12 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
 .map>svg{display:block;width:100%;height:auto}
+/* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El alto del
+   mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
+main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
+main.mapa>.map{flex:1;min-height:0;margin:0}
+main.mapa>.map>svg{position:absolute;inset:0;width:100%;height:100%}
+body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
 .map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
 .map .land{fill:#2a6c9e;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
@@ -334,6 +342,7 @@ main.board{max-width:none}
   .pile b{font-size:36px}
   .pile .ic{width:18px;height:18px}
   .legend{margin-top:6px}
+  :root{--dockh:54px}
   #dock:not(.board){padding-top:12px;padding-bottom:8px}
   #dock:not(.board) .btn{min-height:46px}
 }
@@ -350,6 +359,7 @@ main.board{max-width:none}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 2.6-3.2 14.4 0 17M12 3.5c3.2 2.6 3.2 14.4 0 17"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
   <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
   <symbol id="d-B" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 19.5 10.5 19.5 15a7.5 7.5 0 01-15 0C4.5 10.5 12 2.5 12 2.5z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -372,6 +382,7 @@ main.board{max-width:none}
   <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
   <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
+  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Mapa</button>
 </nav>
 <div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="flash"></div>
@@ -478,7 +489,7 @@ function boardMap(P, marc=''){
       + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
-  return `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
+  return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
     <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
 }
 
@@ -489,9 +500,14 @@ function boardMap(P, marc=''){
    Un toque sobre una ciudad solo registra la carta si fue con un único puntero, se movió menos
    de TAP_MOVE px y no llega otro toque en TAP_WAIT ms (eso sería un doble toque: zoom). */
 let VIEW = Mapa.ENCUADRE_INICIAL;
+/* VISTA: tamaño del contenedor en unidades (siempre 1000 de ancho). BASE: encuadre al que vuelve «Ver todo».
+   En el Tablero, 1000x500 y el encuadre inicial; en la pestaña Mapa, se miden y se calculan para esa vista. */
+let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL, lastTab = null;
+const igualEnc = (a, b) => Math.abs(a.k-b.k) < 1e-6 && Math.abs(a.x-b.x) < 1e-6 && Math.abs(a.y-b.y) < 1e-6;
 const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
-const fitBtn = () => VIEW.k > 1 ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
+const lejosDeBase = () => !igualEnc(VIEW, BASE);
+const fitBtn = () => lejosDeBase() ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
 let vpFrame = 0;
 /* Pinta el encuadre en el DOM actual sin render(): transformación, «Ver todo», y lo que depende
    del zoom: --u (unidades del mapa por píxel, contraescala de las etiquetas), --hs (escala del
@@ -505,8 +521,9 @@ function paintView(){
   map.style.setProperty('--hs', (Mapa.radioTactil(k, ppu)/Mapa.R_ANILLO).toFixed(3));
   map.classList.toggle('zl', k >= Mapa.ZOOM_ETIQUETAS);
   const b = map.querySelector('.fit');
-  if (k > 1 && !b) map.insertAdjacentHTML('beforeend', fitBtn());
-  else if (k <= 1 && b) b.remove();
+  const lejos = lejosDeBase();
+  if (lejos && !b) map.insertAdjacentHTML('beforeend', fitBtn());
+  else if (!lejos && b) b.remove();
 }
 function applyView(){
   if (vpFrame) return;
@@ -519,7 +536,7 @@ const G = { pts:new Map(), tap:false, x0:0, y0:0, city:null, pinch:null, last:nu
 /* Punto de pantalla -> unidades del contenedor del mapa (viewBox). */
 function toMapUnits(cx, cy){
   const r = G.rect;
-  return { x:(cx-r.left)*Mapa.W/r.width, y:(cy-r.top)*Mapa.H/r.height };
+  return { x:(cx-r.left)*Mapa.W/r.width, y:(cy-r.top)*VISTA.h/r.height };
 }
 function startPinch(){
   const [a, b] = [...G.pts.values()];
@@ -566,7 +583,7 @@ window.addEventListener('pointermove', e=>{
     const [a, b] = [...G.pts.values()], P = G.pinch;
     const f = Math.hypot(a.x-b.x, a.y-b.y) / P.d0;
     const from = toMapUnits(P.m0.x, P.m0.y), to = toMapUnits((a.x+b.x)/2, (a.y+b.y)/2);
-    setView(Mapa.pellizcar(P.v0, from, to, f));
+    setView(Mapa.pellizcar(P.v0, from, to, f, VISTA));
     return;
   }
   if (G.pts.size!==1) return;
@@ -574,7 +591,7 @@ window.addEventListener('pointermove', e=>{
   G.tap = false;
   const p = toMapUnits(e.clientX, e.clientY), q = toMapUnits(G.last.x, G.last.y);
   G.last = { x:e.clientX, y:e.clientY };
-  setView(Mapa.desplazar(VIEW, p.x-q.x, p.y-q.y));
+  setView(Mapa.desplazar(VIEW, p.x-q.x, p.y-q.y, VISTA));
 });
 function pointerEnd(e){
   if (!G.pts.has(e.pointerId)) return;
@@ -590,7 +607,7 @@ function pointerEnd(e){
   G.tap = false;
   if (G.pending){   // segundo toque cerca y a tiempo: doble toque, zoom y nada registrado
     G.pending = null;
-    setView(Mapa.dobleToque(VIEW, toMapUnits(e.clientX, e.clientY)));
+    setView(Mapa.dobleToque(VIEW, toMapUnits(e.clientX, e.clientY), VISTA, BASE));
     return;
   }
   const p = { x:e.clientX, y:e.clientY, city:G.city };
@@ -601,13 +618,33 @@ window.addEventListener('pointerup', pointerEnd);
 window.addEventListener('pointercancel', pointerEnd);
 /* Giro o redimensionado: el encuadre vuelve a uno válido y se repintan --u y --hs, que dependen
    del ancho en píxeles del mapa. Sin render(): basta con repintar la vista en el siguiente frame. */
-function onResize(){ setView(Mapa.limitarEncuadre(VIEW)); }
+function onResize(){
+  if (tab==='mapa'){ medirMapa(true); applyView(); }
+  else setView(Mapa.limitarEncuadre(VIEW, VISTA));
+}
+/* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA, BASE y el viewBox. Si está oculto (0 px)
+   no toca nada: vistaDe(0,0) daría NaN. Con `reencuadrar`, o si cambió el tamaño, VIEW = BASE. */
+function medirMapa(reencuadrar){
+  const map = $('#app .map'); if (!map) return;
+  const w = map.clientWidth, h = map.clientHeight;
+  if (!(w > 0 && h > 0)) return;
+  const vista = Mapa.vistaDe(w, h);
+  const cambia = reencuadrar || Math.abs(vista.h - VISTA.h) > 0.01;
+  VISTA = vista; BASE = Mapa.encuadreMundo(vista);
+  if (cambia) VIEW = BASE;
+  map.querySelector('svg').setAttribute('viewBox', `0 0 ${VISTA.w} ${VISTA.h}`);
+}
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
 // Safari iOS: que el pellizco no haga zoom de la página.
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
+
+function viewMapa(){
+  const I = S.inf;
+  return boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), S.board.outbreaks, I.epi, Logica.MAX_OUTBREAKS));
+}
 
 function viewBoard(){
   const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
@@ -722,13 +759,16 @@ function viewGame(){
 
 function render(){
   const app = $('#app');
-  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : viewGame();
-  app.className = (animTab ? 'enter ' : '') + (tab==='board' ? 'board' : ''); animTab = false;
+  const entra = tab !== lastTab; lastTab = tab;
+  if (tab !== 'mapa'){ VISTA = { w:Mapa.W, h:Mapa.H }; BASE = Mapa.ENCUADRE_INICIAL; if (entra) VIEW = BASE; }
+  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
+  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
+  if (tab==='mapa') medirMapa(entra);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   else if (tab==='pl' && S.pl.piles){
     const out = curPile()<0;
     d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
@@ -773,7 +813,7 @@ function askPlayerCard(){
 const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
-  fitMap:()=>setView(Mapa.ENCUADRE_INICIAL),
+  fitMap:()=>setView(BASE),
   close:()=>closeModal(),
   draw:(id)=>{
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
