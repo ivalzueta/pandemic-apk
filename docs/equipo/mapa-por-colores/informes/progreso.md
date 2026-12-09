@@ -45,3 +45,10 @@
 ## Ticket 05: diseño adaptable, cierre y tablet
 
 - Pendiente.
+- Desarrollador: apaisado bajo con filtros en columna a la izquierda y dock a la derecha (`--dockw`), mapa 137 → 247 px; marcadores con `cqmin` (`.map` `container-type:size`); safe-area; limpiezas (rama del Tablero en `porcentajesVisibles`, `else` de `onResize`, CSS `.map` pisado, comentarios); `onResize` no reencuadra si el ancho no cambia y el alto varía < 20 %. v30. Simplificador: quitado un `min-height` repetido.
+- CONTEXTO actualizado por el jefe de proyecto (pestaña Mapa, `FILTRO`/`VISTA`/`BASE`, ganchos, apaisado, franja, snippets `tapEn` y de ciudades fuera, v30, lecciones).
+- Revisor: CAMBIOS (2 bloqueantes): CONTEXTO decía que «Ver todo» sale con `VIEW.k>1` y faltaba `tapEn` (corregido por el jefe de proyecto); en apaisado `.pips{display:none}` quita el nombre accesible «n de 8 brotes» (corrección 1 al desarrollador).
+- Verificador: PASA salvo «Actualización desde v25» NO VERIFICABLE en el panel (no registra el SW servido desde otra copia; 304 del servidor). Se comprobará en la tablet, que tiene instalada la versión publicada (v25).
+- `BASE.k` (375x812 / 812x375 / 1024x768 / 1200x1920): Todos 1 / 0,86 / 1 / 1 · Azul 1,83 / 1,91 / 1,97 / 2 · Amarillo 1,87 / 1,14 / 1,84 / 2,07 · Negro 2,94 / 1,65 / 2,58 / 3 · Rojo 3 / 1,04 / 1,68 / 3 · Amarillo+Rojo 1,04 / 1,03 / 1,2 / 1,21.
+- Mejorables del ticket 05: `medirMapa(reencuadrar, ajustar)` con dos booleanos excluyentes; en apaisado el foco de los brotes va de derecha a izquierda (DOM `outUp` antes que `outDown` con `order`); el modo `ajustar` acota `BASE` sin recalcularla con la reserva nueva (medido a 375x700: sin problemas); safe-area inferior en apaisado no medible en el panel.
+- Corrección 1: `.pips` oculto solo a la vista en apaisado (clip). Revisor APROBADO; verificador PASA. Criterios del verificador marcados salvo «Actualización desde v25» (pendiente, en la tablet). Commit del código antes de la prueba en la tablet.

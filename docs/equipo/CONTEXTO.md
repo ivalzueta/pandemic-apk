@@ -22,9 +22,9 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 
 - Probar a tamaño móvil (375x812): es una app para el teléfono.
 - El estado se guarda en `localStorage` con la clave `pandemic-tracker-v1` (`{S, H, tab}`). Para empezar limpio desde la consola: `S=fresh();H=[];save();render()`. **No** recargar la página desde un script en mitad de una prueba.
-- Desde el ticket 03 la pestaña principal es `board` (Tablero) y la app ya no guarda la pestaña: siempre arranca en Tablero. Cada ciudad del mapa es un `[data-city="<id>"]`.
+- Desde el ticket 03 la pestaña principal es `board` (Tablero) y la app ya no guarda la pestaña: siempre arranca en Tablero. Desde mapa-por-colores hay cuatro pestañas (`board`, `pl`, `game`, `mapa`) y **el mapa solo está en la pestaña `mapa`** (cuarta): el Tablero ya no tiene mapa. Cada ciudad del mapa es un `[data-city="<id>"]`.
 - Funciones globales útiles en la consola: `ACT.draw(id)`, `ACT.epiPick(id)`, `ACT.start()`, `ACT.pdraw()`, `ACT.undo()`.
-- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v25`).
+- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v30`).
 - Si la app sale en blanco con `Logica.X is not a function` tras actualizar, es la mezcla de versiones de un SW antiguo (v9–v12): recargar una vez más, o desregistrar el SW y borrar `caches` desde la consola.
 - En el mapa, un toque simple registra ~300 ms después (espera de doble toque); el `click` global ignora clics con `detail>0` dentro del svg. En pruebas, esperar más de 400 ms o usar `ACT.draw(id)`.
 - Sin conexión en el panel: `preview_stop` del servidor y recargar (el SW sirve desde caché); luego volver a arrancarlo.
@@ -33,13 +33,25 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 - **Ganchos para pruebas:**
   - Tablero: la lista de infección es `.deck[data-lista="infeccion"]`, con una `section[data-stratum][data-g]` por montón (`data-g` = índice desde el fondo) y filas `button[data-a="draw"][data-carta="<id>"][data-level]`.
   - Jugadores en partida: montones `[data-pile][data-estado="actual|hecho|pendiente"][data-epi="salida|oculta"]`; en Apuntando, la lista de pendientes `[data-lista="pendientes"]` con grupos `[data-grupo="B|Y|K|R|E"]` y cartas `[data-pend="<id>"]`.
-  - Tablero, marcadores sobre el mapa (desde la ampliación; el antiguo panel `.marc` bajo el mapa ya no existe): `[data-marcador="tasa"]` (arriba a la derecha, `ol.rate` con 7 `li`, la actual con `aria-current="step"`, las anteriores con `.past`; solo lectura) y `[data-marcador="brotes"]` (abajo a la izquierda, `role="img"` con `aria-label="<n> de 8 brotes"`, contador `aria-live`, botones `[data-a="outUp"]`/`[data-a="outDown"]`, clase `max` a 8). Cada ciudad lleva un halo `circle.glow` (`pointer-events:none`) con degradado `#gl-B|Y|K|R`; el océano usa `#sea-g`.
+  - Pestaña Mapa (mapa-por-colores): filtros `[data-filtros]` con `[data-a="filtro"][data-v="B|Y|K|R|todos"]` y `aria-pressed`; el último color no se apaga y sale el aviso «Elige al menos un color». Globales de vista (fuera de `S`, no se guardan ni crean pasos de Deshacer): `FILTRO` (Set de colores; se reinicia a los cuatro al entrar en la pestaña y se conserva al girar), `VISTA` (vista en unidades, `w` siempre 1000; `Mapa.vistaDe(anchoPx, altoPx)`), `BASE` (encuadre de la selección, recalculado solo al entrar, al cambiar el filtro o al cambiar mucho el tamaño) y `VIEW`. «Ver todo» aparece cuando `VIEW` difiere de `BASE` (`lejosDeBase()`) y vuelve a `BASE`. Solo se pintan y se pueden tocar las ciudades de `FILTRO` (`ciudadesVisibles()`). Etiquetas: `.lbl .nm` (nombre) y `.lbl .pc` (porcentaje); en `.map`, `zp` (porcentajes: al filtrar, a cualquier zoom; con «Todos», nunca) y `zn` (nombres: `VIEW.k ≥ 2`).
+  - Apaisado bajo (`orientation:landscape` y `max-height:540px`): filtros en columna a la izquierda, dock (Epidemia) en columna a la derecha (`--dockw`), brotes en fila sin casillas.
+  - Tablero: franja `[data-franja]` (primer hijo de `#app`) con `[data-marcador="tasa"]` y `[data-marcador="brotes"]` (botones − y +).
+  - Marcadores en la pestaña Mapa (dentro de `#app .map`, fuera del `svg`; escalan con `cqmin`, `.map` es `container-type:size`): `[data-marcador="tasa"]` (arriba a la derecha, `ol.rate` con 7 `li`, la actual con `aria-current="step"`, las anteriores con `.past`; solo lectura) y `[data-marcador="brotes"]` (abajo a la izquierda; dentro, el `svg.pips` lleva `role="img"` con `aria-label="<n> de 8 brotes"`, contador `aria-live`, botones `[data-a="outUp"]`/`[data-a="outDown"]`, clase `max` a 8). Cada ciudad lleva un halo `circle.glow` (`pointer-events:none`) con degradado `#gl-B|Y|K|R`; el océano usa `#sea-g`.
   - Ciudades tapadas por los marcadores a 1x (debe dar `[]`):
     ```js
     const ms=[...document.querySelectorAll('#app .map [data-marcador], #app .map .fit')].map(e=>e.getBoundingClientRect());
     [...document.querySelectorAll('#app .map [data-city] .hit')].filter(h=>{const r=h.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return ms.some(m=>x>=m.left&&x<=m.right&&y>=m.top&&y<=m.bottom)}).map(h=>CITIES[+h.closest('[data-city]').dataset.city].name)
     ```
-  - «Ver todo» (`.fit`) aparece cuando `VIEW.k>1`, pero tras un `setView` lo pinta `paintView` en el siguiente fotograma (rAF): esperar un fotograma antes de buscarlo.
+  - Ciudades visibles fuera del mapa (debe dar `[]`; comprobar también que `VIEW` es igual a `Mapa.limitarEncuadre(VIEW, VISTA)`):
+    ```js
+    const mr=document.querySelector('#app .map').getBoundingClientRect();
+    [...document.querySelectorAll('#app .map [data-city] .hit')].filter(h=>{const r=h.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return x<mr.left||x>mr.right||y<mr.top||y>mr.bottom}).map(h=>CITIES[+h.closest('[data-city]').dataset.city].name)
+    ```
+  - «Ver todo» (`.fit`) aparece cuando `VIEW` difiere de `BASE` (`lejosDeBase()`; con un filtro `BASE.k` suele ser > 1 y no sale), pero tras un `setView` lo pinta `paintView` en el siguiente fotograma (rAF): esperar un fotograma antes de buscarlo.
+  - Toque sintético en la posición de una ciudad (también oculta), a partir de `VIEW` y `VISTA`; esperar 400 ms antes de mirar el resultado:
+    ```js
+    const tapEn=(nombre)=>{const c=Mapa.CITIES.find(c=>c.name===nombre),svg=document.querySelector('#app .map>svg'),r=svg.getBoundingClientRect(),s=r.width/VISTA.w,o={bubbles:true,pointerId:9,pointerType:'touch',clientX:r.x+(VIEW.x+VIEW.k*c.x)*s,clientY:r.y+(VIEW.y+VIEW.k*c.y)*s};svg.dispatchEvent(new PointerEvent('pointerdown',o));window.dispatchEvent(new PointerEvent('pointerup',o));return o};
+    ```
   - Hoja «¿Qué carta salió?» (Robar en Apuntando): `[data-lista="elegir"]` con cartas `[data-a="elegir"][data-elegir="<id>"]` (`ACT.elegir(id)`). Al cerrarse, `#sheet` conserva el contenido oculto: comprobar que el modal está abierto antes de contar `[data-elegir]`.
   - El snippet de áreas táctiles da `false` durante unos 0,4 s mientras entra la hoja: medir con la animación terminada.
 - **Partidas de la versión anterior** (sin `pl.modo`) para probar compatibilidad: pegar en consola y recargar a mano. A no tiene cartas apuntadas y B tiene tres (7, 12 y 49).
@@ -56,7 +68,8 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H
 ## Patrones del código
 
 - Lógica pura en `logica.js` (reglas, `normalize`, brotes, curas, tasa) y datos y geometría del mapa en `mapa.js` (ciudades, conexiones, encuadre, toque más cercano). Todo lo nuevo que sea cálculo va ahí con su test; `index.html` solo pinta y conecta eventos.
-- El encuadre del mapa (`VIEW`) vive fuera de `S`; los gestos llaman a `setView`, nunca a `render()`.
+- El encuadre del mapa (`VIEW`) vive fuera de `S`; los gestos llaman a `setView`, nunca a `render()`. La selección de colores (`FILTRO`) es también estado de vista fuera de `S`.
+- El encuadre se calcula para una vista de cualquier proporción: `Mapa.vistaDe`, `Mapa.limitarEncuadre(v, vista)`, `Mapa.encuadreMundo(vista)` y `Mapa.encuadreCiudades(nombres, vista, reserva, etiqueta)` (la reserva de marcadores y el tamaño de etiqueta se miden en el DOM y se pasan en unidades de vista). `onResize` reencuadra solo si cambia el ancho o el alto más de un 20 % (la barra de direcciones del móvil no pierde el zoom).
 - Estado global `S` con `inf` (grupos del mazo de infección: `groups[0]` = fondo, el último = montón superior; `discard`, `removed`, `epi`) `pl` (configuración y montones de jugadores) y `board` (`outbreaks` 0–8, `cures` B/Y/K/R con `none|cured|eradicated`). `normalize` se aplica en `load()` y `undo()`. Historial de deshacer `H` con instantáneas JSON (`commit(fn)`).
 - IDs de carta: 0-47 ciudades por color (B, Y, K, R) y nombre; 48-52 eventos. **Los ids no pueden cambiar** (las partidas guardadas los usan): al renombrar una ciudad, `claveId` en `logica.js` mantiene su posición (Madrás ordena como el antiguo «Chennai», id 28). Para mostrar en orden alfabético se usa `Logica.ordenVista`, no el id.
 - Funciones de `logica.js` para las vistas nuevas: `listaInfeccion(inf)` (montones de arriba abajo con `%` de la próxima carta), `resolveModo(pl)`, `cartasPendientes(pl)` (cartas de jugador sin salir, descontando `dealt` y `drawn`). En `index.html`, `listaPendientes(pl,{a,dato,lista})` pinta la lista de solo lectura o la de la hoja.
@@ -74,4 +87,6 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H
 - **Scroll al registrar desde la lista:** al tocar una fila el repintado cambia la altura; la compensación se ancla al montón por su índice `data-g`, no por su nombre (hay varios «Intermedio») (montones-y-lista, ticket 02).
 - **Briefs:** no añadir al encargo arreglos fuera de los criterios aunque parezcan obvios (p. ej. el de Deshacer con partidas antiguas sin modo): van a mejoras pendientes.
 - **Tablet del usuario (Xiaomi, MIUI):** al girarla, la página de la app instalada se recarga y vuelve a Tablero (el estado se conserva). Si el usuario usa la tablet a la vez que una prueba, aparecen cambios ajenos: respaldar antes su partida (`localStorage`) y restaurarla al final.
+- **Criterios imposibles:** en mapa-por-colores dos criterios de encuadre (San Francisco–Sídney, zona libre en apaisado) y uno de giro (`--hs`) eran geométricamente imposibles; el jefe de proyecto los corrigió en el ticket. Antes de pasar un criterio numérico, comprobar que es alcanzable.
+- **Etiquetas del mapa con zoom bajo se amontonan:** con un color que cruza continentes, en vertical los nombres a k < 2 no se leen; se decidió mostrar solo porcentajes al filtrar y nombres desde k ≥ 2.
 - `load()` solo sanea `board`: una partida manipulada con `S` incompleto deja la app en blanco (mejora pendiente).

@@ -20,7 +20,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
   --nav:62px;
   --hdr:calc(60px + env(safe-area-inset-top));
-  --dockh:64px;
+  --dockh:64px;   /* alto del dock en la pestaña Mapa: depende del botón (.btn 54 px) y del padding inferior del dock (10 px); si cambia uno, cambiar este */
+  --dockw:148px;  /* ancho de la columna del dock en la pestaña Mapa apaisada */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
@@ -42,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-family:var(--f-disp);font-variant-numeric:tabular-nums}
 
 /* ---- Cabecera ---- */
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(var(--ground) 70%,transparent)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:linear-gradient(var(--ground) 70%,transparent)}
 .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
 .mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#ff7a4a,#e0382e);display:grid;place-items:center;color:#1a0904;box-shadow:0 2px 10px #ff6a3d40}
 .mark .ic{width:20px;height:20px;stroke-width:2}
@@ -62,14 +63,13 @@ h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
 /* ---- Mapa del tablero ---- */
-.map{container-type:inline-size;position:relative;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
+.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
 .map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
-.map>svg{display:block;width:100%;height:auto}
-/* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El alto del
+/* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El tamaño del
    mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
 main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
-main.mapa>.map{flex:1;min-height:0;margin:0}
+main.mapa>.map{flex:1;min-width:0;min-height:0}
 /* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
 .filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
 .ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
@@ -77,7 +77,8 @@ main.mapa>.map{flex:1;min-height:0;margin:0}
 .ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
 .ftr .sy{width:26px;height:26px}
 .ftr.todos{flex:1.5 1 64px;color:var(--tx)}
-main.mapa>.map>svg{position:absolute;inset:0;width:100%;height:100%}
+/* svg absoluto: ver arriba */
+.map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
 .map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
@@ -116,27 +117,35 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 /* ---- Marcadores sobre el mapa: tasa (arriba a la derecha) y brotes (abajo a la izquierda) ----
    Van dentro de .map pero fuera del svg: fijos al marco, no se mueven con el zoom. Solo ellos
    capturan toques (el resto del mapa sigue siendo del gesto).
-   Escalan con el ancho del mapa (.map es contenedor, 1cqw = 1 % de su ancho; el alto sale de
-   su proporción 2:1). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de 12 px
-   y botones de 44 px; márgenes de al menos 4 px. */
+   Escalan con el lado menor del mapa (.map es contenedor de tamaño, 1cqmin = 1 % de min(ancho, alto)):
+   el mapa ya no es 2:1, así que el ancho solo no vale (apaisado el alto es lo que falta; en la tablet
+   vertical el ancho es enorme). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de
+   12 px (14 en tableta, más abajo) y botones de 44 px; márgenes de al menos 4 px. */
 .map .mk{position:absolute;z-index:2;pointer-events:auto;touch-action:none}
-.mk-tasa{top:4px;right:4px;top:max(4px,.8cqw);right:max(4px,.8cqw);display:flex;align-items:center;gap:5px;gap:clamp(5px,.9cqw,8px);padding:1px 2px 1px 6px;padding:1px 2px 1px clamp(6px,1cqw,10px);border-radius:8px;background:#0a1a21d9;border:1px solid var(--line)}
-.mk-tasa .lb{font:600 10px/1 var(--f-body);font-size:clamp(10px,1.3cqw,13px);color:var(--mut);white-space:nowrap}
-.rate{display:flex;gap:2px;gap:clamp(2px,.3cqw,3px);margin:0;padding:0;list-style:none}
-.rate li{width:16px;height:19px;width:clamp(16px,3.2cqw,34px);height:clamp(19px,3.2cqw,34px);border-radius:4px;display:grid;place-items:center;font:700 12px/1 var(--f-disp);font-size:clamp(12px,1.5cqw,18px);background:var(--s2);color:var(--mut);position:relative}
+.mk-tasa{top:4px;right:4px;top:max(4px,.8cqmin);right:max(4px,.8cqmin);display:flex;align-items:center;gap:5px;gap:clamp(5px,.9cqmin,8px);padding:1px 2px 1px 6px;padding:1px 2px 1px clamp(6px,1cqmin,10px);border-radius:8px;background:#0a1a21d9;border:1px solid var(--line)}
+.mk-tasa .lb{font:600 12px/1 var(--f-body);font-size:clamp(12px,1.3cqmin,14px);color:var(--mut);white-space:nowrap}
+.rate{display:flex;gap:2px;gap:clamp(2px,.3cqmin,3px);margin:0;padding:0;list-style:none}
+.rate li{width:16px;height:19px;width:clamp(16px,3.2cqmin,34px);height:clamp(19px,3.2cqmin,34px);border-radius:4px;display:grid;place-items:center;font:700 12px/1 var(--f-disp);font-size:clamp(12px,1.5cqmin,18px);background:var(--s2);color:var(--mut);position:relative}
 .rate li .ic{position:absolute;inset:0;width:100%;height:100%;stroke:#c98a6c;stroke-width:1.5;fill:none;opacity:.8}
 .rate li.past{background:#3a2218;color:#c9937a}
 .rate li.past span{text-decoration:line-through}
 .rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 2px #ff6a3d55}
-.mk-brotes{left:4px;bottom:4px;left:max(4px,.8cqw);bottom:max(4px,.8cqw);width:44px;border-radius:10px;background:#061520e6;display:flex;flex-direction:column;align-items:center;gap:1px;gap:clamp(1px,.3cqw,4px)}
+.mk-brotes{left:4px;bottom:4px;left:max(4px,.8cqmin);bottom:max(4px,.8cqmin);width:44px;border-radius:10px;background:#061520e6;display:flex;flex-direction:column;align-items:center;gap:1px;gap:clamp(1px,.3cqmin,4px)}
 .mk-brotes .icon-btn{background:#0a1a21e6}
-.mk-brotes .cnt{font:700 14px/1 var(--f-disp);font-size:clamp(14px,2.2cqw,22px)}
+.mk-brotes .cnt{font:700 14px/1 var(--f-disp);font-size:clamp(14px,2.2cqmin,22px)}
 .mk-brotes .cnt small{font-size:12px;color:var(--mut)}
-.mk-brotes .pips{width:20px;height:36px;width:clamp(20px,2.8cqw,28px);height:clamp(36px,7cqw,70px);display:block}
+.mk-brotes .pips{width:20px;height:36px;width:clamp(20px,2.8cqmin,28px);height:clamp(36px,7cqmin,70px);display:block}
 .mk-brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
 .mk-brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
 .mk-brotes.max .pip.on{fill:var(--R)}
 .mk-brotes.max .cnt{color:var(--R)}
+/* Tableta (1024x768 y mayores): letra de al menos 14 px y casillas más grandes */
+@media (min-width:900px) and (min-height:541px){
+  .mk-tasa .lb{font-size:clamp(14px,1.3cqmin,16px)}
+  .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
+  .mk-brotes .cnt{font-size:clamp(16px,2.2cqmin,22px)}
+  .mk-brotes .cnt small{font-size:14px}
+}
 
 /* ---- Franja del Tablero: tasa (solo lectura) y brotes, arriba de la lista ----
    Propia, sin cqw: no vive dentro de .map. Alto de unos 56 px; botones de 44 px. */
@@ -277,7 +286,7 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .btn.ghost{background:transparent}
 .btn.warn{border-color:#7a3a22;color:#ff9a78;background:#2a150e}
 .btn+.btn{margin-top:8px}
-#dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px 14px 10px;background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
+#dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
 #dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
 #dock .btn{margin:0}
 #dock .btn.sub{flex:1}#dock .btn.main{flex:1.2}
@@ -334,14 +343,29 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 
 /* ---- Diseño adaptable ----
    Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
-   Móvil apaisado: cabecera más baja y márgenes laterales seguros; una sola columna. */
+   Móvil apaisado (alto <= 540 px): márgenes laterales seguros (muesca) en todas las pestañas. */
 main.board{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
-  :root{
-    --hdr:calc(60px + env(safe-area-inset-top));
-    --padl:max(14px, env(safe-area-inset-left));
-  }
+  :root{--padl:max(14px, env(safe-area-inset-left))}
   main{padding-left:var(--padl);padding-right:max(14px, env(safe-area-inset-right))}
+  nav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  /* Pestaña Mapa apaisada: el alto es lo escaso (812x375 deja ~250 px entre cabecera y barra). Los
+     filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
+     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. */
+  body:has(main.mapa){--dockh:0px}
+  main.mapa{right:calc(var(--dockw) + env(safe-area-inset-right));padding:0 8px 6px var(--padl);flex-direction:row;gap:8px}
+  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
+  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
+  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
+  /* Brotes en una fila ([-] n/8 [+], sin las casillas) en la esquina inferior izquierda: una columna de
+     144 px no cabe en el cuarto inferior de un mapa de ~250 px y taparía una franja de ciudades. */
+  .mk-brotes{flex-direction:row;width:auto;gap:4px;padding:0 2px}
+  .mk-brotes [data-a="outDown"]{order:-1}
+  .mk-brotes [data-a="outUp"]{order:1}
+  /* Casillas ocultas solo a la vista (no display:none): el svg conserva role="img" y su aria-label «n de 8 brotes» */
+  .mk-brotes .pips{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+  .mk-brotes .cnt{min-width:3.2em;text-align:center}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
@@ -351,7 +375,7 @@ main.board{max-width:none}
   .stratum .hd{font-size:18px}
 }
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
-   el dock de Jugadores se estrecha para tapar menos. */
+   el dock se hace más bajo para tapar menos (--dockh = su alto: botón de 46 px + padding inferior de 8 px). */
 @media (orientation:landscape) and (max-height:540px){
   .modotag{margin:0 2px 6px}
   .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
@@ -556,10 +580,9 @@ let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL, lastTab = null
 const igualEnc = (a, b) => Math.abs(a.k-b.k) < 1e-6 && Math.abs(a.x-b.x) < 1e-6 && Math.abs(a.y-b.y) < 1e-6;
 const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
-/* Etiquetas. Nombre (.nm, clase zn en .map): con k >= ZOOM_ETIQUETAS en todas las pestañas. Porcentaje (.pc,
-   clase zp): en el Tablero, con k >= ZOOM_ETIQUETAS; en Mapa, siempre con una selección que no sea «Todos»
-   y nunca con «Todos». */
-const porcentajesVisibles = () => tab==='mapa' ? FILTRO.size < COLS.length : VIEW.k >= Mapa.ZOOM_ETIQUETAS;
+/* Etiquetas. Nombre (.nm, clase zn en .map): con k >= ZOOM_ETIQUETAS. Porcentaje (.pc,
+   clase zp): siempre con una selección que no sea «Todos» y nunca con «Todos». */
+const porcentajesVisibles = () => FILTRO.size < COLS.length;
 const ciudadesVisibles = () => Mapa.CITIES.filter(c=>FILTRO.has(CITIES[ID_BY_NAME[c.name]].col));
 const lejosDeBase = () => !igualEnc(VIEW, BASE);
 const fitBtn = () => lejosDeBase() ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
@@ -672,14 +695,21 @@ function pointerEnd(e){
 }
 window.addEventListener('pointerup', pointerEnd);
 window.addEventListener('pointercancel', pointerEnd);
-/* Giro o redimensionado: el encuadre vuelve a uno válido y se repintan --u y --hs, que dependen
-   del ancho en píxeles del mapa. Sin render(): basta con repintar la vista en el siguiente frame. */
+/* Giro o redimensionado (solo la pestaña Mapa tiene mapa): se recalculan VISTA, BASE y VIEW = BASE y se
+   repintan --u y --hs, que dependen del ancho en píxeles del mapa. Sin render(): basta con repintar la
+   vista en el siguiente frame. Si el ancho no cambia y el alto varía menos de un 20 % (la barra de
+   direcciones del navegador móvil al mostrarse u ocultarse), no es un giro: se ajusta la vista y se
+   conservan el zoom y el desplazamiento del usuario (acotados a la vista nueva). */
 function onResize(){
-  if (tab==='mapa'){ medirMapa(true); applyView(); }
-  else setView(Mapa.limitarEncuadre(VIEW, VISTA));
+  const map = tab==='mapa' ? $('#app .map') : null; if (!map) return;
+  const w = map.clientWidth, h = map.clientHeight;
+  if (!(w > 0 && h > 0) || (w===MEDIDA.w && h===MEDIDA.h)) return;
+  const barra = w===MEDIDA.w && Math.abs(h - MEDIDA.h) < .2 * MEDIDA.h;
+  medirMapa(!barra, barra); applyView();
 }
 /* Reserva por lado (unidades de vista) que no deben ocupar las ciudades: la tasa arriba, los brotes a
-   la izquierda y el sitio de «Ver todo» (6 px de margen + 44 de alto) abajo, esté o no visible. */
+   la izquierda (en columna) o abajo (en fila, apaisado) y el sitio de «Ver todo» (6 px de margen + 44 de
+   alto) abajo, esté o no visible. */
 const FIT_PX = 50, PAD_ETIQUETA = 2;   // PAD: el trazo del texto sobresale de su caja
 /* BASE para `nombres`: la reserva de etiquetas es lo que se verá en BASE. Primero solo porcentajes; si ese
    encuadre llega a k >= ZOOM_ETIQUETAS se verán también los nombres y se recalcula con ellos. Si con nombres
@@ -706,26 +736,30 @@ function reservaMapa(map){
   const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
   const x0 = r.left + map.clientLeft, y0 = r.top + map.clientTop;
   const tasa = map.querySelector('[data-marcador="tasa"]'), brotes = map.querySelector('[data-marcador="brotes"]');
+  const rb = brotes && brotes.getBoundingClientRect(), fila = rb && rb.width > rb.height;
   return {
     arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
-    izquierda: brotes ? Math.max(0, (brotes.getBoundingClientRect().right - x0) * u) : 0,
-    abajo: FIT_PX * u, derecha: 0
+    izquierda: rb && !fila ? Math.max(0, (rb.right - x0) * u) : 0,
+    abajo: Math.max(FIT_PX, fila ? r.bottom - rb.top : 0) * u, derecha: 0
   };
 }
 /* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)
    no toca nada: vistaDe(0,0) daría NaN. BASE (encuadre de la selección con la reserva medida) y
    VIEW = BASE solo se recalculan con `reencuadrar` (filtro, entrar, girar) o si cambió el alto de la
    vista; en el resto de render() (p. ej. al apuntar una carta) se conservan, para que una medida
-   que varíe un poco no haga aparecer «Ver todo». */
-function medirMapa(reencuadrar){
+   que varíe un poco no haga aparecer «Ver todo». Con `ajustar` solo se actualiza la vista y se acotan
+   VIEW y BASE a ella (cambio pequeño de alto, sin giro). */
+let MEDIDA = { w:0, h:0 };   // última medida de .map en px
+function medirMapa(reencuadrar, ajustar=false){
   const map = $('#app .map'); if (!map) return;
   const w = map.clientWidth, h = map.clientHeight;
   if (!(w > 0 && h > 0)) return;
   const vista = Mapa.vistaDe(w, h);
-  const cambia = reencuadrar || Math.abs(vista.h - VISTA.h) > 0.01;
-  VISTA = vista;
+  const cambia = !ajustar && (reencuadrar || Math.abs(vista.h - VISTA.h) > 0.01);
+  VISTA = vista; MEDIDA = { w, h };
   map.querySelector('svg').setAttribute('viewBox', `0 0 ${VISTA.w} ${VISTA.h}`);
-  if (cambia){
+  if (ajustar){ VIEW = Mapa.limitarEncuadre(VIEW, VISTA); BASE = Mapa.limitarEncuadre(BASE, VISTA); }
+  else if (cambia){
     paintView();   // --u al día: las etiquetas se miden tal como se verán
     const nombres = ciudadesVisibles().map(c=>c.name);
     BASE = encuadreSeleccion(map, nombres); VIEW = BASE;
