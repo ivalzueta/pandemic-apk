@@ -37,3 +37,9 @@
 - Decisiones aceptadas: filas en todos los montones (también «Mazo completo»); con un solo montón «ARRIBA · N CARTAS» con nota «mazo completo»; barras también a 0 %; sin la fila de contadores por color.
 - Mejorables: icono azul atenuado (opacidad .6) 2.79:1 (< 3:1 no textual); umbrales duplicados en `nivelFila` y panel de riesgo (mover a logica.js); color con p exacta vs número redondeado (0,497 → «50%» ámbar); borde doble en la última fila; falta nota «0 % este turno» en montones no superiores; `grid-row:1/span 30` mágico; hueco inferior grande en Tablero apaisado; CONTEXTO a actualizar (filtros del Tablero en columna en apaisado, data-r).
 - Lección: comprobar en HEAD antes de llamar regresión a algo del CONTEXTO.
+
+## Ticket 06 — Mapa: estilo y marcas: HECHO (a la primera)
+- Paleta nueva del mapa (océano #14252F→#0B1217, continentes #1B3240), retícula .grat quitada, anillo por estado `circle.ring.r-top|r-deck|r-discard` (sustituye al anillo por nivel .lv-* y al check del descarte), aspa de eliminadas intacta, leyenda `div.ley[data-marcador="leyenda"]` con pointer-events:none, `reservaMapa` reserva max(FIT_PX, alto de la leyenda).
+- Revisor APROBADO; verificador PASA (snippets tapadas/fuera [] con todos los filtros en 3 tamaños, pellizco sintético, contraste ≥ 4.5, «Ver todo» no choca con la leyenda).
+- Mejorables: comentario de FIT_PX desactualizado; textos de LEYENDA duplican ST_TXT; aria-label sin role en .ley; con «Todos» el mapa ya no gradúa probabilidad (lo cubre el ticket 07); descartes en clústeres densos poco legibles a 1x; r-discard 3.82:1 sobre continente (gráfico, ≥ 3).
+- Observación a investigar en verificación final: con `fresh()` el marcador de tasa mostró «0 epidemias» con la casilla 2 activa.

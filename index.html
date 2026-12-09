@@ -75,7 +75,7 @@ h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
 /* ---- Mapa del tablero ---- */
-.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
+.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0E1A21;touch-action:none}
 .map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
 /* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El tamaño del
@@ -102,16 +102,15 @@ main.board .ftr[aria-pressed="true"] .sy,main.board .filtros:has(.todos[aria-pre
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
-.map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
-.map .land{fill:#2a6c9e;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
-.map .lake{fill:#0a2d4d;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
-.map .links{fill:none;stroke:#eaf4fb;stroke-opacity:.8;stroke-width:1;stroke-linecap:round}
-.map .sea-a{stop-color:#11446e}
-.map .sea-b{stop-color:#0a2f52}
-.map .sea-c{stop-color:#061b32}
+.map .land{fill:#1B3240;stroke:#3F6074;stroke-width:1;stroke-linejoin:round}
+.map .lake{fill:#0E1A21;stroke:#3F6074;stroke-width:1;stroke-linejoin:round}
+.map .links{fill:none;stroke:#8FB3C7;stroke-opacity:.7;stroke-width:1;stroke-linecap:round}
+.map .sea-a{stop-color:#14252F}
+.map .sea-b{stop-color:#0E1A21}
+.map .sea-c{stop-color:#0B1217}
 .map .gl-B{stop-color:var(--B)}.map .gl-Y{stop-color:var(--Y)}.map .gl-K{stop-color:var(--K)}.map .gl-R{stop-color:var(--R)}
 .map .glow{pointer-events:none}
-/* Ciudades: anillo = probabilidad (alta/media/baja/nula), forma = estado (descarte: atenuada con marca; eliminada: más atenuada con aspa) */
+/* Ciudades: forma = enfermedad; anillo = dónde está su carta (arriba del mazo: ámbar grueso; en el mazo: fino; descarte: discontinuo y atenuada; eliminada: más atenuada con aspa). El porcentaje conserva su color por nivel. */
 .map .city{cursor:pointer}
 .map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
 /* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
@@ -119,21 +118,23 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .map.zp .lbl{display:block}
 .map .lbl .nm{display:none}
 .map.zn .lbl .nm{display:inline}
-.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#041425;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
+.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#0B1217;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
 .map .lbl .pc{font-weight:700;fill:var(--mut)}
 .map.zn .lbl .pc{transform:translateY(calc(13px*var(--u,1)))}
 .map .lv-hi .pc{fill:var(--alarm)}
 .map .lv-mid .pc{fill:var(--amber)}
 .map .ring{fill:none;vector-effect:non-scaling-stroke}
-.map .lv-hi .ring{stroke:var(--alarm);stroke-width:3px}
-.map .lv-mid .ring{stroke:var(--amber);stroke-width:2.25px}
-.map .lv-low .ring{stroke:var(--mut);stroke-width:1.5px}
-.map .lv-none .ring{stroke:var(--tx);stroke-width:1px;stroke-dasharray:1.5 2.5;stroke-opacity:.75}
+.map .r-top{stroke:var(--amber);stroke-width:3px}
+.map .r-deck{stroke:var(--mut);stroke-width:1.5px}
+.map .r-discard{stroke:var(--dim);stroke-width:1.5px;stroke-dasharray:3 3}
 .map .st-discard .sym{opacity:.4}
 .map .st-removed .sym{opacity:.22}
 .map .mark{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
-.map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
+/* Leyenda de marcas: dentro de .map (abajo a la izquierda, sin tocar gestos), reservada en el encuadre; deja libre «Ver todo» */
+.map .ley{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 104px);display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 8px;border-radius:8px;background:#0a1a21e6;border:1px solid var(--line);font:500 12px/16px var(--f-body);color:var(--mut);pointer-events:none;z-index:1}
+.ley span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ley svg{width:14px;height:14px;flex:none}
 
 /* ---- Marcador sobre el mapa: tasa (arriba a la derecha) ----
    Va dentro de .map pero fuera del svg: fijo al marco, no se mueve con el zoom. Solo él
@@ -538,7 +539,7 @@ function nivelFila(p){
 }
 const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
-const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
+const ST_TXT = { top:'arriba del mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
 const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
 const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
     ${listaTasa(ri)}</div>`;
@@ -569,18 +570,22 @@ const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class
     ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
     : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}">${k==='E'?'<svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg>':`<svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg>`}</button>`).join('')
   + `</div>`;
+const itemLeyenda = (icono, texto) => `<span><svg viewBox="0 0 14 14" aria-hidden="true">${icono}</svg>${texto}</span>`;
+const anilloLeyenda = clase => `<circle class="ring ${clase}" cx="7" cy="7" r="5.5"/>`;
+const LEYENDA = `<div class="ley" data-marcador="leyenda" aria-label="Leyenda de marcas">`
+  + itemLeyenda(anilloLeyenda('r-top'), 'arriba del mazo')
+  + itemLeyenda(anilloLeyenda('r-deck'), 'en el mazo')
+  + itemLeyenda(anilloLeyenda('r-discard'), 'en el descarte')
+  + itemLeyenda('<path class="mark mk-removed" d="M3 3L11 11M11 3L3 11"/>', 'eliminada del juego')
+  + `</div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
   if (!mapBase){
-    let grat = '';
-    for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
-    for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
     const gl = ['B','Y','K','R'].map(k=>`<radialGradient id="gl-${k}"><stop class="gl-${k}" offset="0" stop-opacity=".55"/><stop class="gl-${k}" offset=".55" stop-opacity=".3"/><stop class="gl-${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('');
     mapBase = `<defs><radialGradient id="sea-g" cx=".5" cy=".42" r=".75"><stop class="sea-a" offset="0"/><stop class="sea-b" offset=".5"/><stop class="sea-c" offset="1"/></radialGradient>
     ${gl}</defs>
     <rect class="sea" width="${W}" height="${MH}"/>
-    <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
     <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>`;
   }
@@ -591,8 +596,7 @@ function boardMap(P, marc=''){
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
     const live = st==='top' || st==='deck';
     let mark = '';
-    if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
-    else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
+    if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
     const q = P[c.id];
     const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text class="nm">${c.name}</text>`
       + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
@@ -600,11 +604,11 @@ function boardMap(P, marc=''){
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
       + `<circle class="glow" cx="${x}" cy="${y}" r="${GLOW}" fill="url(#gl-${c.col})"/>`
       + `<circle class="hit" cx="${x}" cy="${y}" r="${RING}"/>`
-      + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
+      + (st!=='removed' ? `<circle class="ring r-${st}" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
   return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las ${vis.length} ciudades visibles y sus conexiones">
-    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
+    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${LEYENDA}${fitBtn()}</div>`;
 }
 
 /* ---------- Zoom y desplazamiento del mapa ----------
@@ -774,10 +778,11 @@ function medidaEtiquetas(map){
 function reservaMapa(map){
   const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
   const y0 = r.top + map.clientTop;
-  const tasa = map.querySelector('[data-marcador="tasa"]');
+  const tasa = map.querySelector('[data-marcador="tasa"]'), ley = map.querySelector('[data-marcador="leyenda"]');
+  const altoLeyenda = ley ? r.bottom - map.clientTop - ley.getBoundingClientRect().top : 0;
   return {
     arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
-    izquierda: 0, abajo: FIT_PX * u, derecha: 0
+    izquierda: 0, abajo: Math.max(FIT_PX, altoLeyenda) * u, derecha: 0
   };
 }
 /* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)

@@ -4,12 +4,12 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Cada `[data-city]` lleva una marca distinguible por estado (p. ej. clase o atributo derivado de `cityState`): una carta registrada con `ACT.draw(id)` pasa a marca de descarte; tras una epidemia, las del descarte pasan a marca «arriba».
-- [ ] Hay una leyenda visible con las tres marcas («arriba del mazo», «en el mazo», «en el descarte») más el aspa «eliminada del juego»; las ciudades eliminadas conservan el aspa.
-- [ ] Snippet «Ciudades tapadas por los marcadores» del CONTEXTO da `[]` a 375×812, 390×844 y apaisado bajo; snippet «Ciudades visibles fuera del mapa» da `[]`.
-- [ ] Zoom, arrastre, doble toque, «Ver todo» y filtro (`[data-filtros="mapa"]`) funcionan como antes; `tapEn('Madrid')` registra tras 400 ms.
-- [ ] No existe contador de brotes (`document.body.innerText` no contiene «brote»).
-- [ ] Contraste ≥ 4.5:1 de etiquetas `.lbl` y leyenda sobre el océano; el océano mantiene luminosidad ≤ 25 %.
-- [ ] `node --test` pasa (incluido `test/mapa.test.js`).
+- [x] Cada `[data-city]` lleva una marca distinguible por estado (p. ej. clase o atributo derivado de `cityState`): una carta registrada con `ACT.draw(id)` pasa a marca de descarte; tras una epidemia, las del descarte pasan a marca «arriba».
+- [x] Hay una leyenda visible con las tres marcas («arriba del mazo», «en el mazo», «en el descarte») más el aspa «eliminada del juego»; las ciudades eliminadas conservan el aspa.
+- [x] Snippet «Ciudades tapadas por los marcadores» del CONTEXTO da `[]` a 375×812, 390×844 y apaisado bajo; snippet «Ciudades visibles fuera del mapa» da `[]`.
+- [x] Zoom, arrastre, doble toque, «Ver todo» y filtro (`[data-filtros="mapa"]`) funcionan como antes; `tapEn('Madrid')` registra tras 400 ms.
+- [x] No existe contador de brotes (`document.body.innerText` no contiene «brote»).
+- [x] Contraste ≥ 4.5:1 de etiquetas `.lbl` y leyenda sobre el océano; el océano mantiene luminosidad ≤ 25 %.
+- [x] `node --test` pasa (incluido `test/mapa.test.js`).
