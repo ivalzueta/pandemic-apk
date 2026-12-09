@@ -37,3 +37,11 @@
 ## Ticket 04: Tablero sin mapa, con franja
 
 - En curso.
+- Desarrollador: franja `[data-franja]` (54 px; 60 en tableta), lista 114,5 px más arriba que en 19bd815; quitada rejilla apaisada, `#dock.board` y reinicio de `VISTA`/`BASE`. Simplificador: `listaTasa(ri)` compartida. Revisor APROBADO; verificador PASA (130 tests, v29). Ticket 04 hecho.
+  - Sospechas medidas: franja cabe a 375 (14 px por lado) y a 320; botones de brotes pegados al contador pero sin solaparse; ancla < 0,2 px; girar en Tablero y entrar en Mapa da `BASE`.
+  - Mejorables para el ticket 05: rama muerta del Tablero en `porcentajesVisibles` y su comentario; `onResize` rama `else` sobra; CSS `.map{margin}` y `.map>svg{height:auto}` pisados y comentario «proporción 2:1» obsoleto; comentario de la media query de Jugadores; duplicación de botones/contador/etiqueta de epidemias entre `franja()` y `marcadores()`; icono `#i-map` en la pestaña Tablero (fuera de alcance).
+  - Apaisado 812x375: el Mapa mide 778x137 px — es lo que rehace el ticket 05.
+
+## Ticket 05: diseño adaptable, cierre y tablet
+
+- Pendiente.

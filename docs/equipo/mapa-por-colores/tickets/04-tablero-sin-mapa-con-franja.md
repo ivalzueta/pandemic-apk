@@ -6,7 +6,7 @@ Historias 63-72.
 
 **Bloqueado por:** 02 (Pestaña Mapa a pantalla completa). No depende del 03, pero ambos tocan `index.html` y `CACHE`: no hacerlos a la vez. Si el 03 no está hecho al empezar, usar la siguiente versión de `CACHE` libre.
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -22,22 +22,22 @@ Historias 63-72.
 
 En 375x812, 812x375 y 1024x768, en el Tablero, salvo que se diga otra cosa:
 
-- [ ] `document.querySelector('#app .map')===null` y `document.querySelector('#app svg [data-city]')===null`.
-- [ ] `#app > [data-franja]` es el primer hijo de `#app`; le sigue la nota de infección inicial (partida limpia) o el título «Descarte» (con `S.inf.epi>0`), y `[data-lista="infeccion"]` sigue presente.
-- [ ] Franja: mide como mucho 80 px de alto, está dentro del ancho (`scrollWidth <= clientWidth` en la franja y `document.documentElement.scrollWidth <= innerWidth`), y los textos de las casillas, la etiqueta «n epidemias» y el contador no están cortados (`scrollWidth <= clientWidth` en cada uno).
-- [ ] Tasa: 7 `li` con 2,2,2,3,3,4,4. Desde partida limpia, con 0, 1 y 3 epidemias (`ACT.epiPick(id)` con una ciudad del fondo) y tras `ACT.undo()`: el índice de `li[aria-current="step"]` es `Logica.rateIndex(S.inf.epi)`, hay ese mismo número de `li.past`, y la etiqueta dice «0 epidemias», «1 epidemia», «3 epidemias». `document.querySelectorAll('[data-franja] [data-marcador="tasa"] button, [data-franja] [data-marcador="tasa"] [data-a]').length===0`.
-- [ ] Brotes: desde 0, `[data-a="outDown"]` está `disabled`; 8 clics en `[data-a="outUp"]` dejan `S.board.outbreaks===8`, `H.length===8`, `outUp` `disabled`, clase `max` y `aria-label` «8 de 8 brotes»; en cada paso el `aria-label` y el contador `aria-live="polite"` muestran el valor. El octavo clic abre «Derrota»; tras cerrar, − deja 7 y el aviso no reaparece; `ACT.undo()` sube a 8 sin abrir el aviso.
-- [ ] `[data-a="outUp"]` y `[data-a="outDown"]` miden al menos 44x44 px.
-- [ ] Igual en ambas pestañas: con 3 brotes y 2 epidemias puestos desde la franja, la pestaña Mapa muestra 3 brotes y la tercera casilla actual; subir un brote desde el Mapa y volver al Tablero muestra 4.
-- [ ] La lista no se filtra: con solo Rojo encendido en Mapa (si el ticket 03 está hecho), el Tablero muestra el mismo número de `[data-carta]` que con los cuatro.
-- [ ] Más espacio para la lista: a 375x812, partida limpia, el `top` de `[data-lista="infeccion"]` está al menos 80 px más arriba (el mapa medía unos 174 px más 12 de margen) que en `19bd815` con la misma partida (se anotan ambos valores en el ticket).
-- [ ] A 812x375: `getComputedStyle(document.querySelector('#app')).gridTemplateColumns` es `none` (o una sola columna); el dock no tiene la clase `board` con desplazamiento a la derecha (`#dock .in` empieza a menos de 40 px del borde izquierdo o está centrado como en Jugadores).
+- [x] `document.querySelector('#app .map')===null` y `document.querySelector('#app svg [data-city]')===null`.
+- [x] `#app > [data-franja]` es el primer hijo de `#app`; le sigue la nota de infección inicial (partida limpia) o el título «Descarte» (con `S.inf.epi>0`), y `[data-lista="infeccion"]` sigue presente.
+- [x] Franja: mide como mucho 80 px de alto, está dentro del ancho (`scrollWidth <= clientWidth` en la franja y `document.documentElement.scrollWidth <= innerWidth`), y los textos de las casillas, la etiqueta «n epidemias» y el contador no están cortados (`scrollWidth <= clientWidth` en cada uno).
+- [x] Tasa: 7 `li` con 2,2,2,3,3,4,4. Desde partida limpia, con 0, 1 y 3 epidemias (`ACT.epiPick(id)` con una ciudad del fondo) y tras `ACT.undo()`: el índice de `li[aria-current="step"]` es `Logica.rateIndex(S.inf.epi)`, hay ese mismo número de `li.past`, y la etiqueta dice «0 epidemias», «1 epidemia», «3 epidemias». `document.querySelectorAll('[data-franja] [data-marcador="tasa"] button, [data-franja] [data-marcador="tasa"] [data-a]').length===0`.
+- [x] Brotes: desde 0, `[data-a="outDown"]` está `disabled`; 8 clics en `[data-a="outUp"]` dejan `S.board.outbreaks===8`, `H.length===8`, `outUp` `disabled`, clase `max` y `aria-label` «8 de 8 brotes»; en cada paso el `aria-label` y el contador `aria-live="polite"` muestran el valor. El octavo clic abre «Derrota»; tras cerrar, − deja 7 y el aviso no reaparece; `ACT.undo()` sube a 8 sin abrir el aviso.
+- [x] `[data-a="outUp"]` y `[data-a="outDown"]` miden al menos 44x44 px.
+- [x] Igual en ambas pestañas: con 3 brotes y 2 epidemias puestos desde la franja, la pestaña Mapa muestra 3 brotes y la tercera casilla actual; subir un brote desde el Mapa y volver al Tablero muestra 4.
+- [x] La lista no se filtra: con solo Rojo encendido en Mapa (si el ticket 03 está hecho), el Tablero muestra el mismo número de `[data-carta]` que con los cuatro.
+- [x] Más espacio para la lista: a 375x812, partida limpia, el `top` de `[data-lista="infeccion"]` está al menos 80 px más arriba (el mapa medía unos 174 px más 12 de margen) que en `19bd815` con la misma partida (se anotan ambos valores en el ticket).
+- [x] A 812x375: `getComputedStyle(document.querySelector('#app')).gridTemplateColumns` es `none` (o una sola columna); el dock no tiene la clase `board` con desplazamiento a la derecha (`#dock .in` empieza a menos de 40 px del borde izquierdo o está centrado como en Jugadores).
 
 No se rompe:
 
-- [ ] Registrar desde la lista: un clic en una fila `[data-carta]` la pasa al descarte, sale el aviso con «Deshacer», y la fila del montón anclado no salta (su `top` cambia menos de 2 px).
-- [ ] Epidemia desde el dock del Tablero: la tasa de la franja avanza y la lista muestra «Montón superior»; Deshacer lo revierte.
-- [ ] La pestaña Mapa sigue pasando los criterios del ticket 02 (y del 03 si está hecho), y Jugadores y Partida se ven y funcionan como en `19bd815`.
-- [ ] Partida A de `docs/equipo/CONTEXTO.md` cargada y recargada: el Tablero muestra 2 brotes y la tasa en la segunda casilla con «1 epidemia».
-- [ ] `sw.js` tiene `CACHE = 'pandemic-v29'` (o la siguiente libre) y `FILES` sin cambios; sin recursos de red ni arte del juego (comprobaciones del ticket 02).
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
+- [x] Registrar desde la lista: un clic en una fila `[data-carta]` la pasa al descarte, sale el aviso con «Deshacer», y la fila del montón anclado no salta (su `top` cambia menos de 2 px).
+- [x] Epidemia desde el dock del Tablero: la tasa de la franja avanza y la lista muestra «Montón superior»; Deshacer lo revierte.
+- [x] La pestaña Mapa sigue pasando los criterios del ticket 02 (y del 03 si está hecho), y Jugadores y Partida se ven y funcionan como en `19bd815`.
+- [x] Partida A de `docs/equipo/CONTEXTO.md` cargada y recargada: el Tablero muestra 2 brotes y la tasa en la segunda casilla con «1 epidemia».
+- [x] `sw.js` tiene `CACHE = 'pandemic-v29'` (o la siguiente libre) y `FILES` sin cambios; sin recursos de red ni arte del juego (comprobaciones del ticket 02).
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0; sin errores en consola durante las pruebas.
