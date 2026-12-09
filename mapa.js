@@ -138,30 +138,79 @@ function segments(link){
 
 /* Encuadre del mapa (zoom y desplazamiento), solo de vista. Es {k, x, y}: escala y
    desplazamiento en unidades del mapa; el punto (mx, my) del mapa se ve en (x + k*mx, y + k*my).
-   El mapa escalado siempre cubre todo su contenedor: nunca queda espacio vacío a un lado. */
+   La vista {w, h} es el tamaño del contenedor en unidades; por defecto, el propio mapa (2:1).
+   Si el mapa escalado es mayor que la vista en un eje no queda hueco en el borde; si es menor, se centra. */
 const ZOOM_MIN = 1, ZOOM_MAX = 4;
 const ENCUADRE_INICIAL = Object.freeze({ k: 1, x: 0, y: 0 });
+const VISTA_MAPA = Object.freeze({ w: W, h: H });
 const entre = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-function limitarEncuadre(v){
-  const k = entre(v.k, ZOOM_MIN, ZOOM_MAX);
-  return { k, x: entre(v.x, W - k * W, 0), y: entre(v.y, H - k * H, 0) };
+/* Vista de un contenedor de anchoPx x altoPx: siempre W unidades de ancho. */
+function vistaDe(anchoPx, altoPx){ return { w: W, h: W * altoPx / anchoPx }; }
+/* Escala mínima: el mundo entero cabe en la vista. */
+const kMin = vista => Math.min(vista.w / W, vista.h / H);
+const eje = (pos, k, tamMapa, tamVista) =>
+  k * tamMapa <= tamVista ? (tamVista - k * tamMapa) / 2 : entre(pos, tamVista - k * tamMapa, 0);
+function limitarEncuadre(v, vista = VISTA_MAPA){
+  const k = entre(v.k, kMin(vista), ZOOM_MAX);
+  return { k, x: eje(v.x, k, W, vista.w), y: eje(v.y, k, H, vista.h) };
 }
-function desplazar(v, dx, dy){
-  return limitarEncuadre({ k: v.k, x: v.x + dx, y: v.y + dy });
+function desplazar(v, dx, dy, vista = VISTA_MAPA){
+  return limitarEncuadre({ k: v.k, x: v.x + dx, y: v.y + dy }, vista);
 }
 /* Pellizco: el punto del mapa que estaba bajo `desde` (centro de los dedos al empezar, con el
    encuadre v0) pasa a verse bajo `hasta` (centro actual), con la escala multiplicada por `factor`. */
-function pellizcar(v0, desde, hasta, factor){
-  const k = entre(v0.k * factor, ZOOM_MIN, ZOOM_MAX);
+function pellizcar(v0, desde, hasta, factor, vista = VISTA_MAPA){
+  const k = entre(v0.k * factor, kMin(vista), ZOOM_MAX);
   const mx = (desde.x - v0.x) / v0.k, my = (desde.y - v0.y) / v0.k;
-  return limitarEncuadre({ k, x: hasta.x - mx * k, y: hasta.y - my * k });
+  return limitarEncuadre({ k, x: hasta.x - mx * k, y: hasta.y - my * k }, vista);
 }
-/* Doble toque: acerca x2 (hasta 4x) y lleva el punto tocado al centro; a 4x vuelve a 1x. */
-function dobleToque(v, p){
-  if (v.k >= ZOOM_MAX - 1e-6) return { ...ENCUADRE_INICIAL };
+/* Doble toque: acerca x2 (hasta 4x) y lleva el punto tocado al centro de la vista; a 4x vuelve a `base`. */
+function dobleToque(v, p, vista = VISTA_MAPA, base = ENCUADRE_INICIAL){
+  if (v.k >= ZOOM_MAX - 1e-6) return { ...base };
   const k = Math.min(ZOOM_MAX, v.k * 2);
   const mx = (p.x - v.x) / v.k, my = (p.y - v.y) / v.k;
-  return limitarEncuadre({ k, x: W / 2 - mx * k, y: H / 2 - my * k });
+  return limitarEncuadre({ k, x: vista.w / 2 - mx * k, y: vista.h / 2 - my * k }, vista);
+}
+
+/* El mundo entero, a la escala mínima y centrado. */
+function encuadreMundo(vista = VISTA_MAPA){
+  return limitarEncuadre({ k: kMin(vista), x: 0, y: 0 }, vista);
+}
+
+/* Encuadre que contiene los centros de las ciudades `nombres` en la zona libre de la vista (la vista
+   menos `reserva` por lado, en unidades de vista), con margen para el anillo (R_ANILLO·k) y, debajo,
+   para el nombre y el porcentaje. k entre kMin(vista) y ZOOM_ENCUADRE.
+   `etiqueta` (opcional, unidades de vista) = { semiancho, alto }: medidas de la etiqueta visible más
+   ancha y de la más alta. Las etiquetas miden en píxeles, no escalan con k: cuelgan (R_ANILLO + 2)·k
+   bajo el centro y ocupan `alto`; el margen lateral es al menos `semiancho`. Sin `etiqueta`, se usa
+   el margen fijo MARGEN_ETIQUETA debajo y nada extra a los lados. */
+const ZOOM_ENCUADRE = 3;
+const MARGEN_LADO = 8, MARGEN_ETIQUETA = 30, DESNIVEL_ETIQUETA = 2;
+function encuadreCiudades(nombres, vista = VISTA_MAPA, reserva = {}, etiqueta = null){
+  const pos = nombres.map(n => CITIES.find(c => c.name === n)).filter(Boolean);
+  if (!pos.length || CITIES.every(c => nombres.includes(c.name))) return encuadreMundo(vista);
+  const r = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0, ...reserva };
+  const xs = pos.map(c => c.x), ys = pos.map(c => c.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const libreW = vista.w - r.izquierda - r.derecha, libreH = vista.h - r.arriba - r.abajo;
+  const dx = x1 - x0, dy = y1 - y0, et = etiqueta;
+  const extraH = 2 * MARGEN_LADO;
+  let kx = (libreW - extraH) / (dx + 2 * R_ANILLO), ky, mAbajoK;
+  if (et){
+    if (dx > 0) kx = Math.min(kx, (libreW - extraH - 2 * et.semiancho) / dx);
+    ky = (libreH - extraH - et.alto) / (dy + 2 * R_ANILLO + DESNIVEL_ETIQUETA);
+    mAbajoK = k => (R_ANILLO + DESNIVEL_ETIQUETA) * k + et.alto + MARGEN_LADO;
+  } else {
+    ky = (libreH - extraH - MARGEN_ETIQUETA) / (dy + 2 * R_ANILLO);
+    mAbajoK = k => R_ANILLO * k + MARGEN_LADO + MARGEN_ETIQUETA;
+  }
+  const k = entre(Math.min(kx, ky), kMin(vista), ZOOM_ENCUADRE);
+  const m = R_ANILLO * k + MARGEN_LADO;
+  const mLado = et ? Math.max(R_ANILLO * k, et.semiancho) + MARGEN_LADO : m;
+  const mAbajo = mAbajoK(k);
+  const x = r.izquierda + mLado + (libreW - 2 * mLado - k * dx) / 2 - k * x0;
+  const y = r.arriba + m + (libreH - m - mAbajo - k * dy) / 2 - k * y0;
+  return limitarEncuadre({ k, x, y }, vista);
 }
 
 /* Legibilidad por zoom y área táctil. A partir de ZOOM_ETIQUETAS se ven nombre y porcentaje.
@@ -186,7 +235,7 @@ function ciudadMasCercana(v, p, radio, ciudades = CITIES){
 }
 
 const api = { W, H, CITIES, LINKS, neighbors, segments,
-  ZOOM_MIN, ZOOM_MAX, ENCUADRE_INICIAL, limitarEncuadre, desplazar, pellizcar, dobleToque,
+  ZOOM_MIN, ZOOM_MAX, ZOOM_ENCUADRE, ENCUADRE_INICIAL, vistaDe, encuadreMundo, encuadreCiudades, limitarEncuadre, desplazar, pellizcar, dobleToque,
   ZOOM_ETIQUETAS, R_ANILLO, TACTIL_PX, radioTactil, ciudadMasCercana };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

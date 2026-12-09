@@ -19,6 +19,9 @@
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --nav:62px;
+  --hdr:calc(60px + env(safe-area-inset-top));
+  --dockh:64px;   /* alto del dock en la pestaña Mapa: depende del botón (.btn 54 px) y del padding inferior del dock (10 px); si cambia uno, cambiar este */
+  --dockw:148px;  /* ancho de la columna del dock en la pestaña Mapa apaisada */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
@@ -40,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-family:var(--f-disp);font-variant-numeric:tabular-nums}
 
 /* ---- Cabecera ---- */
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(var(--ground) 70%,transparent)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:linear-gradient(var(--ground) 70%,transparent)}
 .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
 .mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#ff7a4a,#e0382e);display:grid;place-items:center;color:#1a0904;box-shadow:0 2px 10px #ff6a3d40}
 .mark .ic{width:20px;height:20px;stroke-width:2}
@@ -60,10 +63,28 @@ h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
 /* ---- Mapa del tablero ---- */
-.map{container-type:inline-size;position:relative;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
+.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
 .map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
-.map>svg{display:block;width:100%;height:auto}
+/* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El tamaño del
+   mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
+main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
+main.mapa>.map{flex:1;min-width:0;min-height:0}
+/* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
+.filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
+.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
+.ftr:active{transform:scale(.95)}
+.ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
+.ftr .sy,.ftr .ic{width:26px;height:26px}
+.ftr.todos{flex:1.5 1 64px;color:var(--tx)}
+/* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
+#sheet .filtros{gap:6px;padding:4px 0 10px}
+#sheet .ftr{flex:1 1 44px;padding:0 4px}
+#sheet .ftr.todos{flex:1.4 1 56px}
+main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px}
+/* svg absoluto: ver arriba */
+.map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
 .map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
 .map .land{fill:#2a6c9e;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
@@ -79,9 +100,12 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
 /* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
 .map .lbl{display:none;pointer-events:none}
-.map.zl .lbl{display:block}
+.map.zp .lbl{display:block}
+.map .lbl .nm{display:none}
+.map.zn .lbl .nm{display:inline}
 .map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#041425;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
-.map .lbl .pc{font-weight:700;fill:var(--mut);transform:translateY(calc(13px*var(--u,1)))}
+.map .lbl .pc{font-weight:700;fill:var(--mut)}
+.map.zn .lbl .pc{transform:translateY(calc(13px*var(--u,1)))}
 .map .lv-hi .pc{fill:var(--alarm)}
 .map .lv-mid .pc{fill:var(--amber)}
 .map .ring{fill:none;vector-effect:non-scaling-stroke}
@@ -95,30 +119,39 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
 
-/* ---- Marcadores sobre el mapa: tasa (arriba a la derecha) y brotes (abajo a la izquierda) ----
-   Van dentro de .map pero fuera del svg: fijos al marco, no se mueven con el zoom. Solo ellos
-   capturan toques (el resto del mapa sigue siendo del gesto).
-   Escalan con el ancho del mapa (.map es contenedor, 1cqw = 1 % de su ancho; el alto sale de
-   su proporción 2:1). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de 12 px
-   y botones de 44 px; márgenes de al menos 4 px. */
+/* ---- Marcador sobre el mapa: tasa (arriba a la derecha) ----
+   Va dentro de .map pero fuera del svg: fijo al marco, no se mueve con el zoom. Solo él
+   captura toques (el resto del mapa sigue siendo del gesto).
+   Escalan con el lado menor del mapa (.map es contenedor de tamaño, 1cqmin = 1 % de min(ancho, alto)):
+   el mapa ya no es 2:1, así que el ancho solo no vale (apaisado el alto es lo que falta; en la tablet
+   vertical el ancho es enorme). Cada medida lleva antes un valor fijo de reserva. Mínimos: letra de
+   12 px (14 en tableta, más abajo) y botones de 44 px; márgenes de al menos 4 px. */
 .map .mk{position:absolute;z-index:2;pointer-events:auto;touch-action:none}
-.mk-tasa{top:4px;right:4px;top:max(4px,.8cqw);right:max(4px,.8cqw);display:flex;align-items:center;gap:5px;gap:clamp(5px,.9cqw,8px);padding:1px 2px 1px 6px;padding:1px 2px 1px clamp(6px,1cqw,10px);border-radius:8px;background:#0a1a21d9;border:1px solid var(--line)}
-.mk-tasa .lb{font:600 10px/1 var(--f-body);font-size:clamp(10px,1.3cqw,13px);color:var(--mut);white-space:nowrap}
-.rate{display:flex;gap:2px;gap:clamp(2px,.3cqw,3px);margin:0;padding:0;list-style:none}
-.rate li{width:16px;height:19px;width:clamp(16px,3.2cqw,34px);height:clamp(19px,3.2cqw,34px);border-radius:4px;display:grid;place-items:center;font:700 12px/1 var(--f-disp);font-size:clamp(12px,1.5cqw,18px);background:var(--s2);color:var(--mut);position:relative}
+.mk-tasa{top:4px;right:4px;top:max(4px,.8cqmin);right:max(4px,.8cqmin);display:flex;align-items:center;gap:5px;gap:clamp(5px,.9cqmin,8px);padding:1px 2px 1px 6px;padding:1px 2px 1px clamp(6px,1cqmin,10px);border-radius:8px;background:#0a1a21d9;border:1px solid var(--line)}
+.mk-tasa .lb{font:600 12px/1 var(--f-body);font-size:clamp(12px,1.3cqmin,14px);color:var(--mut);white-space:nowrap}
+.rate{display:flex;gap:2px;gap:clamp(2px,.3cqmin,3px);margin:0;padding:0;list-style:none}
+.rate li{width:16px;height:19px;width:clamp(16px,3.2cqmin,34px);height:clamp(19px,3.2cqmin,34px);border-radius:4px;display:grid;place-items:center;font:700 12px/1 var(--f-disp);font-size:clamp(12px,1.5cqmin,18px);background:var(--s2);color:var(--mut);position:relative}
 .rate li .ic{position:absolute;inset:0;width:100%;height:100%;stroke:#c98a6c;stroke-width:1.5;fill:none;opacity:.8}
 .rate li.past{background:#3a2218;color:#c9937a}
 .rate li.past span{text-decoration:line-through}
 .rate li.now{background:var(--alarm);color:#1c0a03;box-shadow:0 0 0 2px #ff6a3d55}
-.mk-brotes{left:4px;bottom:4px;left:max(4px,.8cqw);bottom:max(4px,.8cqw);width:44px;border-radius:10px;background:#061520e6;display:flex;flex-direction:column;align-items:center;gap:1px;gap:clamp(1px,.3cqw,4px)}
-.mk-brotes .icon-btn{background:#0a1a21e6}
-.mk-brotes .cnt{font:700 14px/1 var(--f-disp);font-size:clamp(14px,2.2cqw,22px)}
-.mk-brotes .cnt small{font-size:12px;color:var(--mut)}
-.mk-brotes .pips{width:20px;height:36px;width:clamp(20px,2.8cqw,28px);height:clamp(36px,7cqw,70px);display:block}
-.mk-brotes .pip{fill:var(--s2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.mk-brotes .pip.on{fill:var(--alarm);stroke:#1c0a03}
-.mk-brotes.max .pip.on{fill:var(--R)}
-.mk-brotes.max .cnt{color:var(--R)}
+/* Tableta (1024x768 y mayores): letra de al menos 14 px y casillas más grandes */
+@media (min-width:900px) and (min-height:541px){
+  .mk-tasa .lb{font-size:clamp(14px,1.3cqmin,16px)}
+  .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
+}
+
+/* ---- Franja del Tablero: tasa (solo lectura), arriba de la lista ----
+   Propia, sin cqw: no vive dentro de .map. */
+.franja{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:4px 8px 4px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line);min-width:0}
+.franja .fr-tasa{display:flex;flex-direction:column;gap:3px;min-width:0}
+.franja .lb{font:600 12px/1 var(--f-body);color:var(--mut);white-space:nowrap}
+.franja .rate{gap:2px}
+.franja .rate li{width:24px;height:26px;font-size:13px}
+@media (min-width:900px){
+  .franja .rate li{width:34px;height:34px;font-size:18px}
+  .franja .lb{font-size:13px}
+}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -237,7 +270,7 @@ h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;te
 .btn.ghost{background:transparent}
 .btn.warn{border-color:#7a3a22;color:#ff9a78;background:#2a150e}
 .btn+.btn{margin-top:8px}
-#dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px 14px 10px;background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
+#dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
 #dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
 #dock .btn{margin:0}
 #dock .btn.sub{flex:1}#dock .btn.main{flex:1.2}
@@ -293,24 +326,22 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 .stat3 span{font-size:12px;color:var(--mut)}
 
 /* ---- Diseño adaptable ----
-   Tablero: sin el ancho máximo de main, para que el mapa aproveche el ancho en tableta.
-   Móvil apaisado: mapa completo a 1x a la izquierda (su alto cabe entre cabecera y barra
-   inferior) y en una columna a la derecha marcadores, descarte y mazo; el dock (Epidemia)
-   se limita a esa columna para no tapar el mapa. --mapw es el ancho del mapa. */
+   Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
+   Móvil apaisado (alto <= 540 px): márgenes laterales seguros (muesca) en todas las pestañas. */
 main.board{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
-  :root{
-    --hdr:calc(60px + env(safe-area-inset-top));
-    --padl:max(14px, env(safe-area-inset-left));
-    --mapw:min(calc((100vh - var(--hdr) - var(--nav) - env(safe-area-inset-bottom) - 14px) * 2), calc(100vw - var(--padl) - 26px - 320px));
-    --mapw:min(calc((100dvh - var(--hdr) - var(--nav) - env(safe-area-inset-bottom) - 14px) * 2), calc(100vw - var(--padl) - 26px - 320px));
-  }
+  :root{--padl:max(14px, env(safe-area-inset-left))}
   main{padding-left:var(--padl);padding-right:max(14px, env(safe-area-inset-right))}
-  main.board{display:grid;grid-template-columns:var(--mapw) minmax(0,1fr);column-gap:12px;align-content:start;align-items:start}
-  main.board>*{grid-column:2;min-width:0}
-  main.board>.map{grid-column:1;grid-row:1 / span 99;position:sticky;top:var(--hdr);margin:0}
-  main.board .strip{margin-left:0;padding-left:0}
-  #dock.board{left:calc(var(--padl) + var(--mapw) + 12px);padding-left:0}
+  nav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  /* Pestaña Mapa apaisada: el alto es lo escaso (812x375 deja ~250 px entre cabecera y barra). Los
+     filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
+     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. */
+  body:has(main.mapa){--dockh:0px}
+  main.mapa{right:calc(var(--dockw) + env(safe-area-inset-right));padding:0 8px 6px var(--padl);flex-direction:row;gap:8px}
+  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
+  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
+  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
@@ -320,7 +351,7 @@ main.board{max-width:none}
   .stratum .hd{font-size:18px}
 }
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
-   el dock de Jugadores se estrecha para tapar menos. */
+   el dock se hace más bajo para tapar menos (--dockh = su alto: botón de 46 px + padding inferior de 8 px). */
 @media (orientation:landscape) and (max-height:540px){
   .modotag{margin:0 2px 6px}
   .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
@@ -334,8 +365,9 @@ main.board{max-width:none}
   .pile b{font-size:36px}
   .pile .ic{width:18px;height:18px}
   .legend{margin-top:6px}
-  #dock:not(.board){padding-top:12px;padding-bottom:8px}
-  #dock:not(.board) .btn{min-height:46px}
+  :root{--dockh:54px}
+  #dock{padding-top:12px;padding-bottom:8px}
+  #dock .btn{min-height:46px}
 }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
@@ -348,8 +380,8 @@ main.board{max-width:none}
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 2.6-3.2 14.4 0 17M12 3.5c3.2 2.6 3.2 14.4 0 17"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
   <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
   <symbol id="d-B" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 19.5 10.5 19.5 15a7.5 7.5 0 01-15 0C4.5 10.5 12 2.5 12 2.5z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -369,9 +401,10 @@ main.board{max-width:none}
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs">
-  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
-  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
+  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
+  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
+  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Mapa</button>
 </nav>
 <div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="flash"></div>
@@ -396,7 +429,7 @@ const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){
 /* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
    partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'board', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'game', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
@@ -435,14 +468,35 @@ let mapBase = '';
 const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
 const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
-const marcadores = (ri, ob, epi, MX) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
-    <ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol></div>
-  <div class="mk mk-brotes ${ob===MX?'max':''}" data-marcador="brotes">
-    <button class="icon-btn" data-a="outUp" aria-label="Subir brotes" ${ob>=MX?'disabled':''}><svg class="ic"><use href="#i-plus"/></svg></button>
-    <div class="cnt" aria-live="polite">${ob}<small>/${MX}</small></div>
-    <svg class="pips" viewBox="0 0 20 50" preserveAspectRatio="none" role="img" aria-label="${ob} de ${MX} brotes">${Array.from({length:MX},(_,i)=>`<rect class="pip ${i<ob?'on':''}" x="1" y="${(MX-1-i)*6.25+.5}" width="18" height="5" rx="1.5"/>`).join('')}</svg>
-    <button class="icon-btn" data-a="outDown" aria-label="Bajar brotes" ${ob<=0?'disabled':''}><svg class="ic"><use href="#i-minus"/></svg></button>
-  </div>`;
+const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
+const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
+    ${listaTasa(ri)}</div>`;
+/* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
+const franja = (ri, epi) => `<div class="franja" data-franja>
+  <div class="fr-tasa" data-marcador="tasa">${listaTasa(ri)}
+    <span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
+</div>`;
+/* Filtros: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
+   ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
+   cachean por selección. */
+const COLS = ['B','Y','K','R'];
+const FILTROS = { mapa:'todos', infeccion:'todos', hoja:'todos' };
+const filtroMapa = () => FILTROS.mapa==='todos' ? new Set(COLS) : new Set([FILTROS.mapa]);   // colores visibles
+const linksCache = {};
+function linksD(vis){
+  const key = [...filtroMapa()].sort().join('');
+  if (linksCache[key]==null){
+    const n = new Set(vis.map(c=>c.name));
+    linksCache[key] = Mapa.LINKS.filter(l=>n.has(l.a)&&n.has(l.b)).flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
+  }
+  return linksCache[key];
+}
+/* Fila de filtros común a todos los ámbitos: una opción activa a la vez (Logica.siguienteFiltro). */
+const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="${etiqueta}">`
+  + opciones.map(k=>k==='todos'
+    ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
+    : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}">${k==='E'?'<svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg>':`<svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg>`}</button>`).join('')
+  + `</div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
@@ -450,18 +504,17 @@ function boardMap(P, marc=''){
     let grat = '';
     for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
     for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
-    const links = Mapa.LINKS.flatMap(Mapa.segments).map(s=>`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join('');
     const gl = ['B','Y','K','R'].map(k=>`<radialGradient id="gl-${k}"><stop class="gl-${k}" offset="0" stop-opacity=".55"/><stop class="gl-${k}" offset=".55" stop-opacity=".3"/><stop class="gl-${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('');
     mapBase = `<defs><radialGradient id="sea-g" cx=".5" cy=".42" r=".75"><stop class="sea-a" offset="0"/><stop class="sea-b" offset=".5"/><stop class="sea-c" offset="1"/></radialGradient>
     ${gl}</defs>
     <rect class="sea" width="${W}" height="${MH}"/>
     <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
-    <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>
-    <path class="links" d="${links}" vector-effect="non-scaling-stroke"/>`;
+    <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>`;
   }
   const HALF = 12, RING = 16, GLOW = 24;   // mitad del lado del símbolo y radio del anillo de cada ciudad
-  const cities = CITIES.slice(0, N_CITIES).map(c=>{
+  const vis = CITIES.slice(0, N_CITIES).filter(c=>filtroMapa().has(c.col));
+  const cities = vis.map(c=>{
     const { x, y } = pos[c.name];
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
     const live = st==='top' || st==='deck';
@@ -469,7 +522,7 @@ function boardMap(P, marc=''){
     if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
     else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
     const q = P[c.id];
-    const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text>${c.name}</text>`
+    const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text class="nm">${c.name}</text>`
       + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
     return `<g class="city st-${st} ${live?'lv-'+lv:''}" data-city="${c.id}" data-state="${st}" data-level="${live?lv:''}" data-a="draw" data-id="${c.id}" style="color:var(--${c.col})">`
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
@@ -478,8 +531,8 @@ function boardMap(P, marc=''){
       + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
-  return `<div class="map"><svg viewBox="0 0 ${W} ${MH}" role="img" aria-label="Mapa del tablero con las 48 ciudades y sus conexiones">
-    <g class="vp" transform="${vpTransform()}">${mapBase}<g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
+  return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las ${vis.length} ciudades visibles y sus conexiones">
+    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
 }
 
 /* ---------- Zoom y desplazamiento del mapa ----------
@@ -488,14 +541,23 @@ function boardMap(P, marc=''){
    transformación del grupo .vp y el botón «Ver todo»; nunca se llama a render().
    Un toque sobre una ciudad solo registra la carta si fue con un único puntero, se movió menos
    de TAP_MOVE px y no llega otro toque en TAP_WAIT ms (eso sería un doble toque: zoom). */
-let VIEW = Mapa.ENCUADRE_INICIAL;
+let VIEW = Mapa.ENCUADRE_INICIAL, reenc = false;   // reenc: el próximo render() recalcula BASE (cambio de filtro)
+/* VISTA: tamaño del contenedor en unidades (siempre 1000 de ancho). BASE: encuadre al que vuelve «Ver todo».
+   Solo la pestaña Mapa los usa: medirMapa los mide y calcula al entrar. */
+let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL, lastTab = null;
+const igualEnc = (a, b) => Math.abs(a.k-b.k) < 1e-6 && Math.abs(a.x-b.x) < 1e-6 && Math.abs(a.y-b.y) < 1e-6;
 const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
-const fitBtn = () => VIEW.k > 1 ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
+/* Etiquetas. Nombre (.nm, clase zn en .map): con k >= ZOOM_ETIQUETAS. Porcentaje (.pc,
+   clase zp): siempre con una selección que no sea «Todos» y nunca con «Todos». */
+const porcentajesVisibles = () => FILTROS.mapa !== 'todos';
+const ciudadesVisibles = () => Mapa.CITIES.filter(c=>filtroMapa().has(CITIES[ID_BY_NAME[c.name]].col));
+const lejosDeBase = () => !igualEnc(VIEW, BASE);
+const fitBtn = () => lejosDeBase() ? `<button class="fit" data-a="fitMap">Ver todo</button>` : '';
 let vpFrame = 0;
 /* Pinta el encuadre en el DOM actual sin render(): transformación, «Ver todo», y lo que depende
    del zoom: --u (unidades del mapa por píxel, contraescala de las etiquetas), --hs (escala del
-   área táctil para medir 44 px) y la clase zl (etiquetas visibles). */
+   área táctil para medir 44 px) y las clases zp (porcentajes visibles) y zn (nombres visibles). */
 function paintView(){
   const map = $('#app .map'); if (!map) return;
   const svg = map.querySelector('svg'), k = VIEW.k;
@@ -503,10 +565,12 @@ function paintView(){
   map.querySelector('.vp').setAttribute('transform', vpTransform());
   map.style.setProperty('--u', (1/(ppu*k)).toFixed(4));
   map.style.setProperty('--hs', (Mapa.radioTactil(k, ppu)/Mapa.R_ANILLO).toFixed(3));
-  map.classList.toggle('zl', k >= Mapa.ZOOM_ETIQUETAS);
+  map.classList.toggle('zp', porcentajesVisibles());
+  map.classList.toggle('zn', k >= Mapa.ZOOM_ETIQUETAS);
   const b = map.querySelector('.fit');
-  if (k > 1 && !b) map.insertAdjacentHTML('beforeend', fitBtn());
-  else if (k <= 1 && b) b.remove();
+  const lejos = lejosDeBase();
+  if (lejos && !b) map.insertAdjacentHTML('beforeend', fitBtn());
+  else if (!lejos && b) b.remove();
 }
 function applyView(){
   if (vpFrame) return;
@@ -519,7 +583,7 @@ const G = { pts:new Map(), tap:false, x0:0, y0:0, city:null, pinch:null, last:nu
 /* Punto de pantalla -> unidades del contenedor del mapa (viewBox). */
 function toMapUnits(cx, cy){
   const r = G.rect;
-  return { x:(cx-r.left)*Mapa.W/r.width, y:(cy-r.top)*Mapa.H/r.height };
+  return { x:(cx-r.left)*Mapa.W/r.width, y:(cy-r.top)*VISTA.h/r.height };
 }
 function startPinch(){
   const [a, b] = [...G.pts.values()];
@@ -552,7 +616,7 @@ $('#app').addEventListener('pointerdown', e=>{
     if (p && Math.hypot(e.clientX-p.x, e.clientY-p.y) > TAP_NEAR) flushPending();
     else if (p) clearTimeout(p.timer);
     // La ciudad tocada es la de centro más cercano al punto (las áreas táctiles se solapan con zoom).
-    const nom = Mapa.ciudadMasCercana(VIEW, toMapUnits(e.clientX, e.clientY), Mapa.radioTactil(VIEW.k, G.rect.width/Mapa.W));
+    const nom = Mapa.ciudadMasCercana(VIEW, toMapUnits(e.clientX, e.clientY), Mapa.radioTactil(VIEW.k, G.rect.width/Mapa.W), ciudadesVisibles());
     Object.assign(G, { tap:true, x0:e.clientX, y0:e.clientY, city:nom!=null ? ID_BY_NAME[nom] : null, pinch:null, last:{ x:e.clientX, y:e.clientY } });
   } else {
     G.tap = false;
@@ -566,7 +630,7 @@ window.addEventListener('pointermove', e=>{
     const [a, b] = [...G.pts.values()], P = G.pinch;
     const f = Math.hypot(a.x-b.x, a.y-b.y) / P.d0;
     const from = toMapUnits(P.m0.x, P.m0.y), to = toMapUnits((a.x+b.x)/2, (a.y+b.y)/2);
-    setView(Mapa.pellizcar(P.v0, from, to, f));
+    setView(Mapa.pellizcar(P.v0, from, to, f, VISTA));
     return;
   }
   if (G.pts.size!==1) return;
@@ -574,7 +638,7 @@ window.addEventListener('pointermove', e=>{
   G.tap = false;
   const p = toMapUnits(e.clientX, e.clientY), q = toMapUnits(G.last.x, G.last.y);
   G.last = { x:e.clientX, y:e.clientY };
-  setView(Mapa.desplazar(VIEW, p.x-q.x, p.y-q.y));
+  setView(Mapa.desplazar(VIEW, p.x-q.x, p.y-q.y, VISTA));
 });
 function pointerEnd(e){
   if (!G.pts.has(e.pointerId)) return;
@@ -590,7 +654,7 @@ function pointerEnd(e){
   G.tap = false;
   if (G.pending){   // segundo toque cerca y a tiempo: doble toque, zoom y nada registrado
     G.pending = null;
-    setView(Mapa.dobleToque(VIEW, toMapUnits(e.clientX, e.clientY)));
+    setView(Mapa.dobleToque(VIEW, toMapUnits(e.clientX, e.clientY), VISTA, BASE));
     return;
   }
   const p = { x:e.clientX, y:e.clientY, city:G.city };
@@ -599,9 +663,74 @@ function pointerEnd(e){
 }
 window.addEventListener('pointerup', pointerEnd);
 window.addEventListener('pointercancel', pointerEnd);
-/* Giro o redimensionado: el encuadre vuelve a uno válido y se repintan --u y --hs, que dependen
-   del ancho en píxeles del mapa. Sin render(): basta con repintar la vista en el siguiente frame. */
-function onResize(){ setView(Mapa.limitarEncuadre(VIEW)); }
+/* Giro o redimensionado (solo la pestaña Mapa tiene mapa): se recalculan VISTA, BASE y VIEW = BASE y se
+   repintan --u y --hs, que dependen del ancho en píxeles del mapa. Sin render(): basta con repintar la
+   vista en el siguiente frame. Si el ancho no cambia y el alto varía menos de un 20 % (la barra de
+   direcciones del navegador móvil al mostrarse u ocultarse), no es un giro: se ajusta la vista y se
+   conservan el zoom y el desplazamiento del usuario (acotados a la vista nueva). */
+function onResize(){
+  const map = tab==='mapa' ? $('#app .map') : null; if (!map) return;
+  const w = map.clientWidth, h = map.clientHeight;
+  if (!(w > 0 && h > 0) || (w===MEDIDA.w && h===MEDIDA.h)) return;
+  const barra = w===MEDIDA.w && Math.abs(h - MEDIDA.h) < .2 * MEDIDA.h;
+  medirMapa(!barra, barra); applyView();
+}
+/* Reserva por lado (unidades de vista) que no deben ocupar las ciudades: la tasa arriba y el sitio de
+   «Ver todo» (6 px de margen + 44 de alto) abajo, esté o no visible. */
+const FIT_PX = 50, PAD_ETIQUETA = 2;   // PAD: el trazo del texto sobresale de su caja
+/* BASE para `nombres`: la reserva de etiquetas es lo que se verá en BASE. Primero solo porcentajes; si ese
+   encuadre llega a k >= ZOOM_ETIQUETAS se verán también los nombres y se recalcula con ellos. Si con nombres
+   k vuelve a quedar por debajo, se usa ese (más holgado: solo se verán porcentajes). */
+function encuadreSeleccion(map, nombres){
+  const res = reservaMapa(map), enc = nombresVisibles => {
+    map.classList.add('zp'); map.classList.toggle('zn', nombresVisibles);
+    return Mapa.encuadreCiudades(nombres, VISTA, res, medidaEtiquetas(map));
+  };
+  const b1 = enc(false);
+  return b1.k >= Mapa.ZOOM_ETIQUETAS ? enc(true) : b1;
+}
+/* Semiancho y alto (unidades de vista) de las etiquetas visibles más grandes; null si no hay ninguna. */
+function medidaEtiquetas(map){
+  const u = VISTA.w / map.clientWidth;
+  let semiancho = 0, alto = 0;
+  for (const l of map.querySelectorAll('.lbl')){
+    const r = l.getBoundingClientRect();
+    semiancho = Math.max(semiancho, r.width / 2 + PAD_ETIQUETA); alto = Math.max(alto, r.height + PAD_ETIQUETA);
+  }
+  return alto ? { semiancho: semiancho * u, alto: alto * u } : null;
+}
+function reservaMapa(map){
+  const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
+  const y0 = r.top + map.clientTop;
+  const tasa = map.querySelector('[data-marcador="tasa"]');
+  return {
+    arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
+    izquierda: 0, abajo: FIT_PX * u, derecha: 0
+  };
+}
+/* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)
+   no toca nada: vistaDe(0,0) daría NaN. BASE (encuadre de la selección con la reserva medida) y
+   VIEW = BASE solo se recalculan con `reencuadrar` (filtro, entrar, girar) o si cambió el alto de la
+   vista; en el resto de render() (p. ej. al apuntar una carta) se conservan, para que una medida
+   que varíe un poco no haga aparecer «Ver todo». Con `ajustar` solo se actualiza la vista y se acotan
+   VIEW y BASE a ella (cambio pequeño de alto, sin giro). */
+let MEDIDA = { w:0, h:0 };   // última medida de .map en px
+function medirMapa(reencuadrar, ajustar=false){
+  const map = $('#app .map'); if (!map) return;
+  const w = map.clientWidth, h = map.clientHeight;
+  if (!(w > 0 && h > 0)) return;
+  const vista = Mapa.vistaDe(w, h);
+  const cambia = !ajustar && (reencuadrar || Math.abs(vista.h - VISTA.h) > 0.01);
+  VISTA = vista; MEDIDA = { w, h };
+  map.querySelector('svg').setAttribute('viewBox', `0 0 ${VISTA.w} ${VISTA.h}`);
+  if (ajustar){ VIEW = Mapa.limitarEncuadre(VIEW, VISTA); BASE = Mapa.limitarEncuadre(BASE, VISTA); }
+  else if (cambia){
+    paintView();   // --u al día: las etiquetas se miden tal como se verán
+    const nombres = ciudadesVisibles().map(c=>c.name);
+    BASE = encuadreSeleccion(map, nombres); VIEW = BASE;
+    paintView();
+  }
+}
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
 // Safari iOS: que el pellizco no haga zoom de la página.
@@ -609,11 +738,15 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
 
+function viewMapa(){
+  const I = S.inf;
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
+}
+
 function viewBoard(){
-  const I = S.inf, gs = I.groups, P = Logica.nextProb(I);
+  const I = S.inf, gs = I.groups;
   const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  const ri = Logica.rateIndex(I.epi), ob = S.board.outbreaks, MX = Logica.MAX_OUTBREAKS;
-  let h = boardMap(P, marcadores(ri, ob, I.epi, MX));
+  let h = franja(Logica.rateIndex(I.epi), I.epi) + filaFiltros('infeccion', [...COLS, 'todos'], FILTROS.infeccion, 'Filtrar mazo por color');
 
   const n = I.discard.length;
   if (I.epi===0 && n<9 && gs.length===1){
@@ -625,9 +758,11 @@ function viewBoard(){
     <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
 
   h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
+  const lista = Logica.filtrarLista(Logica.listaInfeccion(I), FILTROS.infeccion);
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
+  else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
   const resumen = Logica.resumenEstratos(I);
-  h += Logica.listaInfeccion(I).map((m,j)=>{ const e = resumen[j]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${gs.length-1-j}">
+  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
       <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
       <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
       <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
@@ -651,11 +786,14 @@ function cardGrid(){
 const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
    o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
-   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»). Lo reutiliza la hoja del ticket 06. */
+   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
+   (sin él no se filtra). Lo reutiliza la hoja del ticket 06. */
 function listaPendientes(pl, o={}){
-  const P = Logica.cartasPendientes(pl);
+  const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
   const grupos = P.colores.map(g=>({ k:g.col, ...g }));
   if (P.eventos) grupos.push({ k:'E', ...P.eventos });
+  if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
+    return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
   return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
       <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
       <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
@@ -722,19 +860,23 @@ function viewGame(){
 
 function render(){
   const app = $('#app');
-  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : viewGame();
-  app.className = (animTab ? 'enter ' : '') + (tab==='board' ? 'board' : ''); animTab = false;
+  const entra = tab !== lastTab; lastTab = tab;
+  if (entra && tab==='mapa') FILTROS.mapa = 'todos';
+  if (entra && tab==='board') FILTROS.infeccion = 'todos';
+  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
+  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
+  if (tab==='mapa') medirMapa(entra || reenc);
+  reenc = false;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   else if (tab==='pl' && S.pl.piles){
     const out = curPile()<0;
     d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
   } else if (tab==='pl') d = `<button class="btn go main" data-a="start">Preparar mazo y empezar</button>`;
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
-  $('#dock').classList.toggle('board', tab==='board');
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
 }
 
@@ -761,19 +903,30 @@ function askEpidemic(){
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
-function askPlayerCard(){
+function htmlHoja(){
   const P = Logica.cartasPendientes(S.pl);
   const hay = P.colores.some(g=>g.quedan) || (P.eventos && P.eventos.quedan);
-  openModal(`<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
-    + (hay ? listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir'}) : '<p class="mut">No quedan cartas por apuntar.</p>')
-    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`);
+  return `<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
+    + (hay ? filaFiltros('hoja', [...COLS, 'E', 'todos'], FILTROS.hoja, 'Filtrar cartas por color')
+        + listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir', filtro:FILTROS.hoja}) : '<p class="mut">No quedan cartas por apuntar.</p>')
+    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`;
 }
+function askPlayerCard(){ FILTROS.hoja = 'todos'; openModal(htmlHoja()); }
 
 /* ---------- Acciones ---------- */
 const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
-  fitMap:()=>setView(Mapa.ENCUADRE_INICIAL),
+  fitMap:()=>setView(BASE),
+  filtro:(id,v,el)=>{
+    const amb = el.dataset.ambito;
+    if (!(amb in FILTROS)) return;
+    FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
+    if (amb==='mapa'){ reenc = true; render(); }
+    else if (amb==='infeccion') render();
+    else $('#sheet').innerHTML = htmlHoja();   // la hoja se repinta sola: la pestaña de debajo no cambia
+    const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
+  },
   close:()=>closeModal(),
   draw:(id)=>{
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
@@ -801,22 +954,6 @@ const ACT = {
         <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
       <button class="btn go" data-a="close">Seguir</button>`);
   },
-  outUp:()=>{
-    const r = Logica.changeOutbreaks(S, 1);
-    if (r.state.board.outbreaks===S.board.outbreaks) return;
-    haptic(10); commit(()=>{ S = r.state; });
-    if (r.reachedEight){
-      haptic([60,40,120]);
-      openModal(`<div class="shd"><h3 class="alarm">Derrota</h3><button class="icon-btn" data-a="close" aria-label="Cerrar">${ic('x')}</button></div>
-        <div class="result"><b>8 brotes</b><p>Se han producido 8 brotes: la partida está perdida. Puedes cerrar este aviso y bajar el contador si te has equivocado.</p></div>
-        <button class="btn ghost" data-a="close">Cerrar</button>`);
-    }
-  },
-  outDown:()=>{
-    const r = Logica.changeOutbreaks(S, -1);
-    if (r.state.board.outbreaks===S.board.outbreaks) return;
-    haptic(8); commit(()=>{ S = r.state; });
-  },
   pdraw:()=>{
     if (curPile()<0) return;
     haptic(10);
@@ -836,7 +973,7 @@ const ACT = {
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
   start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='board'; animTab=true; save(); render(); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='game'; animTab=true; save(); render(); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
@@ -851,16 +988,24 @@ document.addEventListener('click', e=>{
   const m = el.closest('.lista')?.closest('[data-g]');
   let ancla = null;
   if (m){
-    const g = +m.dataset.g, q = x => document.querySelector(`[data-g="${x}"]`);
-    const sel = m.querySelectorAll('.fila').length>1 ? [g,g] : q(g-1) ? [g-1,g-1] : q(g+1) ? [g+1,g] : null;
-    const a = sel ? q(sel[0]) : document.querySelector('.deck');
-    ancla = { a, g:sel?sel[1]:null, top:a.getBoundingClientRect().top };
+    // Con filtro hay montones sin pintar: si el tocado se queda sin filas, se ancla al pintado más
+    // cercano (a igual distancia, el de debajo).
+    const g = +m.dataset.g;
+    let a = m;
+    if (m.querySelectorAll('.fila').length<=1){
+      const o = [...document.querySelectorAll('[data-g]')].filter(x=>x!==m)
+        .sort((x,y)=>Math.abs(x.dataset.g-g)-Math.abs(y.dataset.g-g) || x.dataset.g-y.dataset.g)[0];
+      a = o || document.querySelector('.deck');
+    }
+    const ag = a.dataset.g!=null ? +a.dataset.g : null;
+    // Si el tocado se queda sin cartas, drawInfection quita el montón y los de encima bajan un índice.
+    ancla = { a, g:ag, baja:ag!=null && ag>g && S.inf.groups[g]?.length===1, top:a.getBoundingClientRect().top };
   }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
   if (ancla){
-    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g}"]`) : document.querySelector('.deck');
+    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g-(ancla.baja?1:0)}"]`) : document.querySelector('.deck');
     if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
   }
 });
