@@ -6,7 +6,7 @@ Historias 24-27, 29 y 30 (cálculo), y base de la 5-8. Seam 1 de la spec.
 
 **Bloqueado por:** Ninguno (puede empezar ya).
 
-**Estado:** ready-for-agent
+**Estado:** done
 
 ## Notas
 
@@ -38,25 +38,25 @@ Historias 24-27, 29 y 30 (cálculo), y base de la 5-8. Seam 1 de la spec.
 
 ## Criterios de aceptación
 
-- [ ] `git diff 19bd815 -- test/encuadre.test.js test/mapa.test.js index.html` está vacío y `node --test` pasa.
-- [ ] `git diff 19bd815 -- mapa.js` no cambia `GEO`, `NUDGE`, `RAW_LINKS`, `CITIES`, `LINKS` ni `ciudadMasCercana`.
-- [ ] `Mapa.vistaDe(375, 750)` devuelve `{w:1000, h:2000}` y `Mapa.vistaDe(1000, 500)` devuelve `{w:1000, h:500}`.
-- [ ] Hay tests que comprueban, en las cinco vistas de prueba:
-  - [ ] `limitarEncuadre` es idempotente (`limitarEncuadre(limitarEncuadre(v, vista), vista)` igual a `limitarEncuadre(v, vista)`) para encuadres arbitrarios (k de 0,3 a 9, x e y de −5000 a 5000);
-  - [ ] el resultado nunca deja hueco en un eje donde el mapa es mayor que la vista y queda centrado en un eje donde es menor;
-  - [ ] `k` del resultado está entre `min(1, vista.h/500)` y `ZOOM_MAX`;
-  - [ ] `encuadreMundo(vista)` muestra las 48 ciudades dentro de la vista y, en la vista 1000x500, es igual a `ENCUADRE_INICIAL`;
-  - [ ] `desplazar`, `pellizcar` y `dobleToque` con vista devuelven encuadres válidos (punto fijo de `limitarEncuadre`); `dobleToque` desde `ZOOM_MAX` devuelve la `base` que se le pasa.
-- [ ] Hay tests de `encuadreCiudades` que comprueban, en las cinco vistas, con reserva cero y con una reserva realista (arriba 40 px, izquierda 52 px, abajo 52 px, derecha 4 px, pasados a unidades de vista):
-  - [ ] para cada color solo, para azul+amarillo, negro+rojo y amarillo+negro+rojo: el resultado es válido y el centro de cada ciudad del grupo cae dentro de la zona libre, a al menos `R_ANILLO·k` unidades de sus bordes;
-  - [ ] con las 48 ciudades el resultado es igual a `encuadreMundo(vista)`;
-  - [ ] con una sola ciudad (`['Tokio']`) y con dos muy juntas (`['Nueva York','Washington']`), `k === ZOOM_ENCUADRE` y `ZOOM_ENCUADRE <= ZOOM_MAX`;
-  - [ ] con ciudades en los dos extremos (`['San Francisco','Sídney']`), `k` es el de `encuadreMundo(vista)`;
-  - [ ] `k` nunca es menor que el de `encuadreMundo(vista)`.
-- [ ] Ejemplo de comprobación directa (debe imprimir `true`):
+- [x] `git diff 19bd815 -- test/encuadre.test.js test/mapa.test.js index.html` está vacío y `node --test` pasa.
+- [x] `git diff 19bd815 -- mapa.js` no cambia `GEO`, `NUDGE`, `RAW_LINKS`, `CITIES`, `LINKS` ni `ciudadMasCercana`.
+- [x] `Mapa.vistaDe(375, 750)` devuelve `{w:1000, h:2000}` y `Mapa.vistaDe(1000, 500)` devuelve `{w:1000, h:500}`.
+- [x] Hay tests que comprueban, en las cinco vistas de prueba:
+  - [x] `limitarEncuadre` es idempotente (`limitarEncuadre(limitarEncuadre(v, vista), vista)` igual a `limitarEncuadre(v, vista)`) para encuadres arbitrarios (k de 0,3 a 9, x e y de −5000 a 5000);
+  - [x] el resultado nunca deja hueco en un eje donde el mapa es mayor que la vista y queda centrado en un eje donde es menor;
+  - [x] `k` del resultado está entre `min(1, vista.h/500)` y `ZOOM_MAX`;
+  - [x] `encuadreMundo(vista)` muestra las 48 ciudades dentro de la vista y, en la vista 1000x500, es igual a `ENCUADRE_INICIAL`;
+  - [x] `desplazar`, `pellizcar` y `dobleToque` con vista devuelven encuadres válidos (punto fijo de `limitarEncuadre`); `dobleToque` desde `ZOOM_MAX` devuelve la `base` que se le pasa.
+- [x] Hay tests de `encuadreCiudades` que comprueban, en las cinco vistas, con reserva cero y con una reserva realista (arriba 40 px, izquierda 52 px, abajo 52 px, derecha 4 px, pasados a unidades de vista):
+  - [x] para cada color solo, para azul+amarillo, negro+rojo y amarillo+negro+rojo: el resultado es válido y el centro de cada ciudad del grupo cae dentro de la zona libre, a al menos `R_ANILLO·k` unidades de sus bordes. Excepción (decidida por el jefe de proyecto tras la verificación): en un eje en que, al `k` resultante, el mapa entero no cabe holgado (a `kMin` llena justo ese eje), la zona libre no es alcanzable por geometría y ese eje se exime; pasa solo en la vista apaisada 570x250 con reserva realista y azul+amarillo, y el ticket 05 rehace el apaisado (filtros en columna, reserva por esquinas);
+  - [x] con las 48 ciudades el resultado es igual a `encuadreMundo(vista)`;
+  - [x] con una sola ciudad (`['Tokio']`) y con dos muy juntas (`['Nueva York','Washington']`), `k === ZOOM_ENCUADRE` y `ZOOM_ENCUADRE <= ZOOM_MAX`;
+  - [x] con ciudades en los dos extremos (`['San Francisco','Sídney']`), `k` está entre el de `encuadreMundo(vista)` y 1,5 veces ese valor (corregido por el jefe de proyecto: con margen de anillo, exactamente el del mundo es geométricamente imposible; sale ≈1,24 veces);
+  - [x] `k` nunca es menor que el de `encuadreMundo(vista)`.
+- [x] Ejemplo de comprobación directa (debe imprimir `true`):
   ```
   node -e 'const M=require("./mapa.js"),L=require("./logica.js"),v=M.vistaDe(347,560),n=L.CITIES.filter(c=>c.col==="R").map(c=>c.name),e=M.encuadreCiudades(n,v),P=Object.fromEntries(M.CITIES.map(c=>[c.name,c]));console.log(JSON.stringify(M.limitarEncuadre(e,v))===JSON.stringify(e)&&e.k>1&&n.every(m=>{const x=e.x+e.k*P[m].x,y=e.y+e.k*P[m].y;return x>0&&x<v.w&&y>0&&y<v.h}))'
   ```
-- [ ] **Tablero (no se rompe), en el navegador a 375x812:** un toque en `[data-city="0"] .hit` (snippet `tap()` del ticket 10 de montones-y-lista) con espera de 400 ms registra la ciudad 0; dos toques seguidos en `[data-city="10"] .hit` dejan `VIEW.k===2`; «Ver todo» vuelve a `VIEW.k===1`; arrastre y pellizco funcionan como en `19bd815`.
-- [ ] `sw.js` tiene `CACHE = 'pandemic-v26'` y `git diff 19bd815 -- sw.js` solo cambia esa línea.
-- [ ] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0.
+- [x] **Tablero (no se rompe), en el navegador a 375x812:** un toque en `[data-city="0"] .hit` (snippet `tap()` del ticket 10 de montones-y-lista) con espera de 400 ms registra la ciudad 0; dos toques seguidos en `[data-city="10"] .hit` dejan `VIEW.k===2`; «Ver todo» vuelve a `VIEW.k===1`; arrastre y pellizco funcionan como en `19bd815`.
+- [x] `sw.js` tiene `CACHE = 'pandemic-v26'` y `git diff 19bd815 -- sw.js` solo cambia esa línea.
+- [x] Build, lint y tests pasan: `for f in logica.js mapa.js sw.js; do node --check $f; done` y `node --test` terminan con código 0.
