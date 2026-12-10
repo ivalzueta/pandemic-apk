@@ -3,53 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#08141a">
+<meta name="theme-color" content="#0B1217">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Pandemic Tracker</title>
 <style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans.woff2) format("woff2")}
 :root{
-  --ground:#08141a; --s1:#0d1d25; --s2:#132933; --s3:#1a3644; --line:#223f4c; --grid:#ffffff09;
-  --tx:#eaf2f3; --mut:#8fa9b2; --dim:#5d7882;
-  --alarm:#ff6a3d; --amber:#ffb23e; --ok:#3ddc97; --focus:#6ec8ff;
-  --B:#3d8bff; --Y:#ffc933; --K:#98a4b1; --R:#ff3b5c; --E:#3ddc97;
-  --f-disp:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
-  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* Paleta «centro de control». --dim (#7A8C96) solo para lo agotado. */
+  --ground:#0B1217; --s1:#111B22; --s2:#16232C; --s3:#22323D; --line:#22323D; --line2:#1C2A33; --nav-bg:#0E161C;
+  --tx:#E8EEF1; --mut:#93A4AE; --dim:#7A8C96; --chip:#C5D1D7;
+  --alarm:#FF6B3D; --alarm-tx:#1A0A04; --alarm-lt:#FF8A66; --alarm-ln:#6B2F1E; --alarm-bg:#1E1310; --amber:#FFB23E; --ok:#3DDC97; --focus:#5CC8FF;
+  --B:#4C8DFF; --Y:#F5C33B; --K:#B4BEC8; --R:#FF4D5E; --E:#3DDC97;
+  --r-card:14px; --r-btn:12px;
+  --f-disp:"Barlow Condensed","Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.22,1,.36,1);
-  --nav:62px;
-  --hdr:calc(60px + env(safe-area-inset-top));
+  --nav:75px;   /* borde 1 + pestaña 60 + relleno inferior 14 (como el diseño) */
+  --hdr:calc(77px + env(safe-area-inset-top));
   --dockh:64px;   /* alto del dock en la pestaña Mapa: depende del botón (.btn 54 px) y del padding inferior del dock (10 px); si cambia uno, cambiar este */
   --dockw:148px;  /* ancho de la columna del dock en la pestaña Mapa apaisada */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
-body{margin:0;color:var(--tx);font:15px/1.4 var(--f-body);min-height:100vh;
-  background:
-    radial-gradient(120% 60% at 50% -10%,#12343f 0%,transparent 60%),
-    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/44px 44px,
-    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/44px 44px,
-    var(--ground);
-  background-attachment:fixed;
+body{margin:0;color:var(--tx);font:15px/1.4 var(--f-body);min-height:100vh;background:var(--ground);
   -webkit-user-select:none;user-select:none;overscroll-behavior-y:contain}
-::selection{background:#6ec8ff55;color:#fff}
+::selection{background:#5CC8FF55;color:#fff}
 *{scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
 ::-webkit-scrollbar{height:6px;width:6px}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:9px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:10px}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mut{color:var(--mut)}
-.num{font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+.num{font-family:var(--f-disp);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---- Estilos base compartidos (los aplican los tickets de pantalla) ---- */
+.panel-c{background:var(--s1);border:1px solid var(--line2);border-radius:var(--r-card);padding:14px 12px}
+.btn-p,.btn-s{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 18px;border-radius:var(--r-btn);font:700 17px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+.btn-p{border:0;background:var(--alarm);color:var(--alarm-tx)}
+.btn-s{border:1px solid var(--line);background:var(--s1);color:var(--tx)}
+.chip{display:inline-block;padding:6px 10px;border-radius:99px;background:var(--s2);color:var(--chip);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;text-transform:uppercase}
+.etq{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 
 /* ---- Cabecera ---- */
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:linear-gradient(var(--ground) 70%,transparent)}
-.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
-.mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#ff7a4a,#e0382e);display:grid;place-items:center;color:#1a0904;box-shadow:0 2px 10px #ff6a3d40}
-.mark .ic{width:20px;height:20px;stroke-width:2}
-.brand h1{margin:0;font:700 19px/1 var(--f-disp);letter-spacing:.06em;text-transform:uppercase}
-.brand h1 small{display:block;margin-top:3px;font:500 11px/1 var(--f-body);letter-spacing:.14em;color:var(--mut)}
-.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;transition:transform .12s var(--ease),opacity .2s}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));background:var(--ground);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.mark{width:38px;height:38px;flex:none;border-radius:10px;background:var(--alarm);display:grid;place-items:center;color:var(--alarm-tx)}
+.mark .ic{width:22px;height:22px;stroke-width:2}
+.brand h1{margin:0;display:flex;flex-direction:column;font:700 22px/1 var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+.brand h1 small{margin-top:3px;font:500 10px/1 var(--f-mono);letter-spacing:.14em;color:var(--mut)}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s1);color:var(--tx);display:grid;place-items:center;transition:transform .12s var(--ease),opacity .2s}
+.icon-btn .ic{width:20px;height:20px;stroke-width:2}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn:disabled{opacity:.35}
 
@@ -63,39 +75,57 @@ h2{margin:20px 2px 10px;font:700 14px/1 var(--f-disp);letter-spacing:.12em;text-
 h2 em{font-style:normal;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-size:12px;margin-left:auto}
 
 /* ---- Mapa del tablero ---- */
-.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#061c33;touch-action:none}
+.map{container-type:size;position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0E1A21;touch-action:none}
 .map .fit{position:absolute;bottom:6px;right:6px;z-index:2;min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0a1a21e6;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease)}
 .map .fit:active{transform:scale(.95)}
 /* Pestaña Mapa: main fijo entre la cabecera y el dock, sin desplazamiento de página. El tamaño del
    mapa sale de aquí (flex), nunca de su svg, que va absoluto: así el viewBox no depende de su propio alto. */
 main.mapa{position:fixed;top:var(--hdr);left:0;right:0;bottom:calc(var(--nav) + var(--dockh) + env(safe-area-inset-bottom));max-width:none;margin:0;padding:0 16px 8px;display:flex;flex-direction:column}
 main.mapa>.map{flex:1;min-width:0;min-height:0}
+/* Próximas infecciones: bajo el mapa, alto fijo (caben 8 filas en 2 columnas y «y N más») para que el alto del mapa no cambie al registrar cartas.
+   Barra y número con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %. */
+.prox{flex:none;display:flex;flex-direction:column;gap:8px;height:min(236px,34vh);padding-top:10px;overflow:auto}
+@media (max-height:700px) and (orientation:portrait){.prox{height:min(236px,22vh)}}   /* pantallas bajas (375x667): con 34vh el mapa quedaba en 164 px y tapaba 5 ciudades; la lista hace scroll */
+.prox .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prox ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.prox li{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);overflow:hidden;--rc:var(--amber)}
+.prox li[data-r=or]{--rc:var(--alarm)}.prox li[data-r=cero]{--rc:var(--mut)}
+.prox .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.prox .nm{flex:1;min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.prox .pp{font:600 16px/1 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.prox .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ground)}
+.prox .bar i{display:block;height:100%;width:var(--w);background:var(--rc)}
+.prox .mas{margin:0;font-size:12px;color:var(--mut)}
+.prox .vacio{margin:0;padding:12px;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center}
 /* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
 .filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
-.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--c,var(--tx));display:grid;place-items:center;opacity:.55;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),opacity .2s}
+.ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);display:grid;place-items:center;font:600 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),background .2s,border-color .2s}
 .ftr:active{transform:scale(.95)}
-.ftr[aria-pressed="true"]{opacity:1;border-width:2px;border-color:currentColor;background:var(--s2);box-shadow:0 0 0 2px #ffffff14}
-.ftr .sy,.ftr .ic{width:26px;height:26px}
-.ftr.todos{flex:1.5 1 64px;color:var(--tx)}
+.ftr[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus);color:var(--tx)}
+.ftr .sy,.ftr .ic{width:24px;height:24px;color:var(--c);opacity:.6}
+.ftr[aria-pressed="true"] .sy,.ftr[aria-pressed="true"] .ic,.filtros:has(.todos[aria-pressed="true"]) .sy,.filtros:has(.todos[aria-pressed="true"]) .ic{opacity:1}
+.ftr.todos{flex:1.5 1 64px}
 /* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
 #sheet .filtros{gap:6px;padding:4px 0 10px}
-#sheet .ftr{flex:1 1 44px;padding:0 4px}
+#sheet .ftr{padding:0 4px;background:var(--s2)}
+#sheet .ftr[aria-pressed="true"]{background:#1B3240}
 #sheet .ftr.todos{flex:1.4 1 56px}
-main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px}
+main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+main.board .ftr{min-width:0}
+main.board .ftr .sy{width:20px;height:20px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
 .map .sea{fill:url(#sea-g)}
-.map .grat{fill:none;stroke:#ffffff0d;stroke-width:1}
-.map .land{fill:#2a6c9e;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
-.map .lake{fill:#0a2d4d;stroke:#6fa8d4;stroke-width:1;stroke-linejoin:round}
-.map .links{fill:none;stroke:#eaf4fb;stroke-opacity:.8;stroke-width:1;stroke-linecap:round}
-.map .sea-a{stop-color:#11446e}
-.map .sea-b{stop-color:#0a2f52}
-.map .sea-c{stop-color:#061b32}
+.map .land{fill:#1B3240;stroke:#3F6074;stroke-width:1;stroke-linejoin:round}
+.map .lake{fill:#0E1A21;stroke:#3F6074;stroke-width:1;stroke-linejoin:round}
+.map .links{fill:none;stroke:#8FB3C7;stroke-opacity:.7;stroke-width:1;stroke-linecap:round}
+.map .sea-a{stop-color:#14252F}
+.map .sea-b{stop-color:#0E1A21}
+.map .sea-c{stop-color:#0B1217}
 .map .gl-B{stop-color:var(--B)}.map .gl-Y{stop-color:var(--Y)}.map .gl-K{stop-color:var(--K)}.map .gl-R{stop-color:var(--R)}
 .map .glow{pointer-events:none}
-/* Ciudades: anillo = probabilidad (alta/media/baja/nula), forma = estado (descarte: atenuada con marca; eliminada: más atenuada con aspa) */
+/* Ciudades: forma = enfermedad; anillo = dónde está su carta (arriba del mazo: ámbar grueso; en el mazo: fino; descarte: discontinuo y atenuada; eliminada: más atenuada con aspa). El porcentaje conserva su color por nivel. */
 .map .city{cursor:pointer}
 .map .hit{fill:transparent;transform-box:fill-box;transform-origin:center;transform:scale(var(--hs,1))}
 /* Etiquetas (nombre y porcentaje): solo con zoom; --u = unidades del mapa por píxel de pantalla, para que no crezcan con el zoom */
@@ -103,21 +133,23 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .map.zp .lbl{display:block}
 .map .lbl .nm{display:none}
 .map.zn .lbl .nm{display:inline}
-.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#041425;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
+.map .lbl text{font:600 calc(11px*var(--u,1))/1 var(--f-body);text-anchor:middle;dominant-baseline:hanging;fill:var(--tx);stroke:#0B1217;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
 .map .lbl .pc{font-weight:700;fill:var(--mut)}
 .map.zn .lbl .pc{transform:translateY(calc(13px*var(--u,1)))}
 .map .lv-hi .pc{fill:var(--alarm)}
 .map .lv-mid .pc{fill:var(--amber)}
 .map .ring{fill:none;vector-effect:non-scaling-stroke}
-.map .lv-hi .ring{stroke:var(--alarm);stroke-width:3px}
-.map .lv-mid .ring{stroke:var(--amber);stroke-width:2.25px}
-.map .lv-low .ring{stroke:var(--mut);stroke-width:1.5px}
-.map .lv-none .ring{stroke:var(--tx);stroke-width:1px;stroke-dasharray:1.5 2.5;stroke-opacity:.75}
+.map .r-top{stroke:var(--amber);stroke-width:3px}
+.map .r-deck{stroke:var(--mut);stroke-width:1.5px}
+.map .r-discard{stroke:var(--dim);stroke-width:1.5px;stroke-dasharray:3 3}
 .map .st-discard .sym{opacity:.4}
 .map .st-removed .sym{opacity:.22}
 .map .mark{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
-.map .mk-discard{stroke:var(--ok);stroke-width:2.5px}
 .map .mk-removed{stroke:var(--alarm);stroke-width:2.5px}
+/* Leyenda de marcas: dentro de .map (abajo a la izquierda, sin tocar gestos), reservada en el encuadre; deja libre «Ver todo» */
+.map .ley{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 104px);display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 8px;border-radius:8px;background:#0a1a21e6;border:1px solid var(--line);font:500 12px/16px var(--f-body);color:var(--mut);pointer-events:none;z-index:1}
+.ley span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ley svg{width:14px;height:14px;flex:none}
 
 /* ---- Marcador sobre el mapa: tasa (arriba a la derecha) ----
    Va dentro de .map pero fuera del svg: fijo al marco, no se mueve con el zoom. Solo él
@@ -141,17 +173,19 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
   .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
 }
 
-/* ---- Franja del Tablero: tasa (solo lectura), arriba de la lista ----
-   Propia, sin cqw: no vive dentro de .map. */
-.franja{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:4px 8px 4px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line);min-width:0}
-.franja .fr-tasa{display:flex;flex-direction:column;gap:3px;min-width:0}
-.franja .lb{font:600 12px/1 var(--f-body);color:var(--mut);white-space:nowrap}
-.franja .rate{gap:2px}
-.franja .rate li{width:24px;height:26px;font-size:13px}
-@media (min-width:900px){
-  .franja .rate li{width:34px;height:34px;font-size:18px}
-  .franja .lb{font-size:13px}
-}
+/* ---- Franja del Tablero: ritmo de infección (pista de 7 casillas, solo lectura) ---- */
+.franja{margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line2);min-width:0}
+.franja [data-marcador]{display:flex;flex-direction:column;gap:10px}
+.franja .fr-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.franja .lb{font:400 12px/1.2 var(--f-body);color:var(--mut)}
+.franja .fr-t{margin:0;font-size:13px;color:var(--chip)}
+.franja .fr-t b{color:var(--tx);font-weight:600}
+.franja .rate{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.franja .rate li{width:auto;height:36px;border-radius:8px;font:700 20px/1 var(--f-disp);background:var(--s2);color:var(--chip);box-shadow:none}
+.franja .rate li.past{background:var(--ground);color:var(--dim)}
+.franja .rate li.past span{text-decoration:none}
+.franja .rate li .ic{display:none}
+.franja .rate li.now{background:var(--alarm);color:var(--alarm-tx)}
 
 /* ---- Descarte (tira horizontal) ---- */
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
@@ -167,26 +201,22 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 
 /* ---- Estado del mazo de infección (estratos resumidos) ---- */
 .deck{display:flex;flex-direction:column;gap:8px}
-.stratum{padding:10px 12px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
-.stratum.top{background:#17405a;border-color:var(--focus);box-shadow:0 0 0 3px #6ec8ff29}
-.stratum .hd{display:flex;align-items:baseline;gap:6px;font:700 16px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
-.stratum .hd .n{font-variant-numeric:tabular-nums}
-.stratum:not(.top) .hd{color:var(--mut)}
-.stratum .cols{display:flex;gap:6px;margin-top:10px}
-.stratum .cols span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;background:var(--s2);color:var(--tx);font:700 15px var(--f-disp);font-variant-numeric:tabular-nums}
-.stratum.top .cols span{background:#0d2c3e}
-.stratum .cols svg{width:16px;height:16px;flex:none;color:var(--c)}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:10px}
-.fila{position:relative;display:flex;text-align:left;color:var(--tx);align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);overflow:hidden;font:600 15px/1.1 var(--f-disp);letter-spacing:.01em}
-.stratum.top .fila{background:#0d2c3e}
-.fila svg{width:18px;height:18px;flex:none;color:var(--c)}
+.stratum{border-radius:16px;background:var(--s1);border:1px solid var(--line2);overflow:hidden}
+.stratum.top{border-color:var(--focus)}
+.stratum .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--line2);font:600 17px/1.2 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.stratum.top .hd{background:#13232D;color:var(--focus)}
+.stratum .hd small{font:500 11px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--mut)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.fila{display:flex;text-align:left;color:var(--tx);align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid #18252E;border-radius:0;background:none;font:400 14px/1.2 var(--f-body)}
+.fila .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.fila .pp{font:700 13px var(--f-disp);color:var(--mut);font-variant-numeric:tabular-nums}
-.fila[data-level=mid] .pp{color:var(--amber)}
-.fila[data-level=hi] .pp{color:var(--alarm)}
-.fila[data-level=hi]{border-color:var(--alarm)}
-.fila[data-level=mid]{border-color:var(--amber)}
-.fila[data-level=none]{opacity:.5;background:var(--s1);border-style:dashed}
+.fila .bar{width:64px;height:4px;border-radius:99px;background:var(--ground);display:flex;flex:none}
+.fila .bar i{display:block;height:100%;border-radius:99px;background:var(--amber)}
+.fila .pp{width:40px;text-align:right;font:600 17px/1 var(--f-disp);color:var(--amber);font-variant-numeric:tabular-nums}
+.fila[data-r=or] .bar i{background:var(--alarm)}
+.fila[data-r=or] .pp{color:var(--alarm)}
+.fila[data-r=cero] .bar i{background:var(--mut)}
+.fila[data-r=cero] .pp{color:var(--mut)}
 .stratum.pop{animation:layerIn .6s var(--ease) both}
 .deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
 @keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
@@ -208,122 +238,167 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
 /* ---- Jugadores ---- */
-.pend .ev{margin-top:18px;padding-top:6px;border-top:1px dashed var(--line)}
+.pend section{--c:var(--tx);padding-left:10px;border-left:3px solid var(--c);margin-top:6px}
+.pend section[data-grupo=B]{--c:var(--B)}.pend section[data-grupo=Y]{--c:var(--Y)}.pend section[data-grupo=K]{--c:var(--K)}.pend section[data-grupo=R]{--c:var(--R)}.pend section[data-grupo=E]{--c:var(--E)}
+.pend .sect{color:var(--c)}
+.pend .sect span{color:var(--mut)}
+.pend .sect span .num{color:var(--tx);font-size:16px}
+.pend .ev{margin-top:18px;padding-top:6px}
 .pend .tile:disabled{color:var(--tx)}
 .pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
 .pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
 #sheet .pend .sect:first-child{margin-top:8px}
 .gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
-.gauge.mid{--gc:var(--amber)}.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
+.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
 .gauge .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .gauge .gh span{font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.gauge .gh b{font:700 34px/1 var(--f-disp);color:var(--gc);font-variant-numeric:tabular-nums}
-.bar{height:8px;border-radius:5px;background:var(--s3);margin:10px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;width:var(--w);background:var(--gc);border-radius:5px;transition:width .6s var(--ease)}
-.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
-.gauge p b{color:var(--tx);font-weight:600}
-.piles{display:flex;gap:6px;margin-top:12px}
-.pile{position:relative;flex:1;min-width:0;height:168px;border-radius:14px;border:1px solid var(--line);background:var(--s1);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
-.pile .lvl{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:#6ec8ff1c;transition:height .5s var(--ease)}
-.pile b{position:relative;font:700 44px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.pile .pn{position:relative;font:700 11px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.pile .pe{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
-.pile .ic{width:20px;height:20px}
-.pile.out .ic{color:var(--alarm)}
-.pile.hid .ic{color:var(--dim)}
-.pile.cur{border:2px solid var(--focus);background:#6ec8ff14;box-shadow:0 0 0 3px #6ec8ff33}
-.pile.done{opacity:.35}
-.pile.done b{text-decoration:line-through}
-.gauge .gf{display:flex;align-items:baseline;gap:6px;font-size:13.5px;color:var(--mut)}
 .gauge .tot{font-size:13.5px;color:var(--mut)}
 .gauge .tot b{font:700 20px var(--f-disp);color:var(--tx)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:12px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend .ic{width:15px;height:15px}
+.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
+/* Panel de riesgo «Epidemia en este turno» (--rc: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
+.rk{--rc:var(--mut);display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;margin-bottom:6px}
+.rk.warm{--rc:var(--amber)}.rk.hot{--rc:var(--alarm)}
+.rk .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rk .etq{color:var(--rc)}
+.rk .frase{margin:6px 0 0;font-size:13px;color:var(--mut);max-width:190px}
+.rk .pc{font:700 64px/.85 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.rk .pc small{font-size:30px}
+.rk .bar{height:8px;border-radius:99px;background:var(--ground);margin:0;overflow:hidden}
+.rk .bar i{display:block;height:100%;width:var(--w);background:var(--rc);border-radius:99px;transition:width .6s var(--ease)}
+.rk .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rk .dos div{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:var(--r-btn);background:var(--ground)}
+.rk .dos b{font:600 28px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.rk .dos span{font-size:12px;line-height:1.2;color:var(--mut)}
+.mh{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px}
+.mh .etq{margin:0}.mh em{font:400 12px var(--f-body);font-style:normal;color:var(--mut)}
+.piles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:10px}
+.pile{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border-radius:var(--r-btn);border:1px solid var(--s3);background:var(--s1);text-align:center}
+.pile .pn{font:500 9px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pile b{font:600 34px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.pile .pe{font-size:10px;line-height:1.3;padding:2px 6px;border-radius:4px}
+.pile.out .pe{background:var(--ok);color:var(--ground)}
+.pile.hid .pe{border:1px solid var(--amber);color:var(--amber)}
+.pile.cur{border:2px solid var(--focus);background:var(--s2)}
+.pile.done{background:var(--nav-bg);border-color:var(--line2);color:var(--dim)}
+.pile.done .pn,.pile.done .pe{color:var(--dim)}
+.pile.done .pe{background:none;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px;box-sizing:border-box}
+.legend .l-out{background:var(--ok)}.legend .l-hid{border:1.5px solid var(--amber)}
+.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip)}
+.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--focus)}
+.nota b{color:var(--alarm-lt);font-weight:600}
 .sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 15px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
 .sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
 
 /* ---- Formulario de preparación ---- */
-.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
-.panel label.t{display:block;font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
-.seg{display:flex;gap:6px;margin-bottom:16px}
-.seg button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font:700 20px var(--f-disp);transition:transform .12s var(--ease),background .2s}
+.prep{display:flex;flex-direction:column;gap:6px;padding:16px 14px;margin-top:10px}
+.prep .etq{display:block;margin:6px 2px 4px}
+.prep .etq:first-child{margin-top:0}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;min-height:52px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font:700 22px var(--f-disp);transition:transform .12s var(--ease),background .2s,border-color .2s}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
 .seg.modo small{font-size:12px}
-.modotag{margin:0 2px 10px;font-size:14px;color:var(--mut)}
-.modotag b{color:var(--focus)}
-.seg small{display:block;font:500 10.5px var(--f-body);letter-spacing:.02em;opacity:.85}
-.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.modotag{color:var(--focus)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.sh h2,.mh h2{margin:0}
+.seg small{display:block;font:500 11px var(--f-body);letter-spacing:.02em}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 12px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2)}
 .check input{width:22px;height:22px;accent-color:var(--focus)}
 .plan{display:flex;gap:6px}
-.plan div{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--s2);font:700 20px var(--f-disp)}
-.plan div small{display:block;font:500 10px var(--f-body);color:var(--mut)}
+.plan div{flex:1;text-align:center;padding:10px 0;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--s1);font:600 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.plan div small{display:block;margin-top:4px;font:500 10px var(--f-mono);letter-spacing:.04em;color:var(--mut)}
+.prep-nota{margin:0 2px 4px;font-size:13px;color:var(--mut)}
+.mh em .num{font-size:15px;color:var(--tx)}
 
 /* ---- Botones ---- */
-.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font:700 16px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);font:700 17px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.4}
-.btn.alarm{background:var(--alarm);border-color:var(--alarm);color:#1c0a03;box-shadow:0 6px 18px #ff6a3d38}
+.btn.alarm{background:var(--alarm);border-color:var(--alarm);color:var(--alarm-tx)}
 .btn.go{background:var(--focus);border-color:var(--focus);color:#06202e}
-.btn.ghost{background:transparent}
-.btn.warn{border-color:#7a3a22;color:#ff9a78;background:#2a150e}
+.btn.ghost{background:var(--s1);color:var(--tx)}
+.btn.warn{border-color:var(--alarm-ln);color:var(--alarm-lt);background:var(--alarm-bg)}
 .btn+.btn{margin-top:8px}
 #dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
 #dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
 #dock .btn{margin:0}
-#dock .btn.sub{flex:1}#dock .btn.main{flex:1.2}
+#dock .btn-s{flex:1}#dock .btn.main,#dock .btn-p{flex:1.2}
+#dock .btn-s,#dock .btn-p{margin:0;min-height:56px;font-size:19px;transition:transform .12s var(--ease)}
+#dock .btn-s:active,#dock .btn-p:active{transform:scale(.97)}
+#dock .btn-s:disabled,#dock .btn-p:disabled{opacity:.4}
 #dock:empty{display:none}
 
 /* ---- Navegación ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0a1a21f2;border-top:1px solid var(--line);backdrop-filter:blur(10px)}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--dim);font:600 11px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
-nav button.on{color:var(--tx)}
-nav button.on::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--alarm)}
-nav button .ic{transition:transform .25s var(--ease)}
-nav button.on .ic{transform:translateY(-1px) scale(1.08)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;color:var(--mut);font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
+nav button.on{color:var(--focus)}
+nav button::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:transparent}
+nav button.on::before{background:var(--focus)}
+nav button .ic{width:22px;height:22px;stroke-width:1.8}
 
 /* ---- Hojas y avisos ---- */
 #modal{position:fixed;inset:0;z-index:20;background:#02080bb3;display:none;align-items:flex-end;justify-content:center}
 #modal.show{display:flex}
-#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetIn .4s var(--ease)}
+#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:sheetIn .4s var(--ease)}
+#sheet .icon-btn{background:var(--s2)}
 #sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 @keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #sheet .shd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:var(--s1);padding:2px 0;z-index:1}
 #sheet h3{margin:0 0 4px;font:700 24px/1.1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
 #sheet h3.alarm{color:var(--alarm)}
 #sheet h3.ok{color:var(--ok)}
+#sheet .mut{margin:12px 2px;font-size:14px}
 .steps{margin:12px 0;padding:0;list-style:none;counter-reset:s}
-.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut);counter-increment:s}
-.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font:700 13px var(--f-disp);color:var(--tx)}
+.steps li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px;color:var(--mut);counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font:500 12px var(--f-mono);color:var(--tx)}
 .steps li b{color:var(--tx);font-weight:600}
-.big-ask{margin:14px 0 8px;font:700 16px var(--f-disp);letter-spacing:.04em;text-transform:uppercase}
-.result{margin:14px 0;padding:14px;border-radius:14px;background:#2a150e;border:1px solid #7a3a22}
-.result b{font:700 20px var(--f-disp)}
-.result p{margin:6px 0 0;color:#e0b5a3;font-size:14px}
+.big-ask{margin:14px 2px 8px;font:700 17px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--tx)}
+.result{margin:14px 0;padding:14px;border-radius:var(--r-card);background:var(--alarm-bg);border:1px solid var(--alarm-ln)}
+.result b{font:700 20px var(--f-disp);color:var(--tx)}
+.result p{margin:6px 0 0;color:var(--chip);font-size:14px}
+.result p b{color:var(--alarm-lt)}
 #flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,#ff6a3d00 20%,#ff6a3dbb 120%)}
 #flash.go{animation:flash .9s ease-out}
 @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#e9f1f3;color:#0a1a21;padding:6px 16px;border-radius:14px;font:600 14px var(--f-disp);letter-spacing:.02em;z-index:15;transition:.3s var(--ease);max-width:92%;white-space:nowrap;box-shadow:0 8px 28px #0008}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:var(--s2);color:var(--tx);border:1px solid var(--line);padding:6px 16px;min-height:56px;border-radius:var(--r-card);font:600 15px/1.2 var(--f-disp);letter-spacing:.02em;z-index:15;transition:.3s var(--ease);width:max-content;max-width:92%;box-shadow:0 8px 28px #0009}
 #toast:has(button){padding-right:6px}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-#toast button{border:0;background:#0a1a21;color:#fff;border-radius:10px;height:44px;min-width:44px;padding:0 14px;font:700 13px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
+#toast button{flex:none;border:1px solid var(--line);background:var(--ground);color:var(--focus);border-radius:var(--r-btn);height:44px;min-width:44px;padding:0 14px;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
 
 /* ---- Partida ---- */
-.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);margin-top:10px}
-.rows details{border-top:1px solid var(--line)}.rows details:first-child{border-top:0}
-.rows summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 14px;font:700 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.pg{display:flex;flex-direction:column;gap:22px;padding-top:14px}
+.pg>section{display:flex;flex-direction:column;gap:10px}
+.pg h2{margin:0}
+.pg .sh{display:flex;align-items:baseline;justify-content:space-between}
+.pg .sh h2{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em}
+.encurso{display:flex;align-items:center;gap:6px;font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--ok)}
+.encurso i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpis .panel-c{display:flex;flex-direction:column;gap:4px}
+.kpis b{font:600 40px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.kpis b.epi{color:var(--alarm)}
+.kpis b small{font-size:22px;color:var(--mut)}
+.kpis span{font-size:12px;line-height:1.25;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.rows{border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
+.rows details{border-top:1px solid var(--line2)}.rows details:first-child{border-top:0}
+.rows summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:500;cursor:pointer}
 .rows summary::-webkit-details-marker{display:none}
-.rows summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mut)}
-.rows details[open] summary::after{content:"–"}
-.rows .body{padding:0 14px 16px;color:var(--mut);font-size:14px}
+.rows summary .ic{width:20px;height:20px;stroke-width:1.8}
+.rows summary .t{flex:1}
+.rows summary .chev{width:18px;height:18px;stroke-width:2;color:var(--mut);transition:transform .2s var(--ease)}
+.rows details[open] summary .chev{transform:rotate(90deg)}
+.rows .body{padding:0 16px 16px;color:var(--mut);font-size:14px}
 .rows .body p{margin:0 0 10px}
 .rows .body b{color:var(--tx)}
-.stat3{display:flex;gap:8px;margin-top:10px}
-.stat3 div{flex:1;padding:12px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
-.stat3 b{display:block;font:700 26px/1 var(--f-disp)}
-.stat3 span{font-size:12px;color:var(--mut)}
+.peligro{border:1px dashed #5A2A1C;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#140F0E}
+.pg .peligro-h{color:var(--alarm-lt)}
+.btn-pel{border:1px solid var(--alarm-ln);background:var(--alarm-bg);color:var(--alarm-lt)}
+.peligro small{font-size:12px;color:var(--mut);text-align:center}
 
 /* ---- Diseño adaptable ----
    Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
@@ -331,43 +406,57 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
 main.board{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
   :root{--padl:max(14px, env(safe-area-inset-left))}
+  /* Cabecera y barra compactas (alto escaso): 61 + 49 px; botones de 44 px */
+  :root{--hdr:calc(61px + env(safe-area-inset-top));--nav:49px}
+  header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+  nav{grid-template-rows:44px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
   main{padding-left:var(--padl);padding-right:max(14px, env(safe-area-inset-right))}
   nav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   /* Pestaña Mapa apaisada: el alto es lo escaso (812x375 deja ~250 px entre cabecera y barra). Los
      filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
-     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. */
+     mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. main llega al borde derecho:
+     la columna derecha (lista «Próximas infecciones» sobre el dock) va dentro de él. */
   body:has(main.mapa){--dockh:0px}
-  main.mapa{right:calc(var(--dockw) + env(safe-area-inset-right));padding:0 8px 6px var(--padl);flex-direction:row;gap:8px}
+  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px var(--padl);flex-direction:row;gap:8px}
   main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  /* La lista pasa a la columna derecha, encima del dock (Epidemia): una columna con scroll propio. */
+  main.mapa .prox{width:calc(var(--dockw) + env(safe-area-inset-right) - max(8px,env(safe-area-inset-right)));height:auto;margin-bottom:60px;padding-top:0}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
+  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
   body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
   body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
+  /* Tablero apaisado: como el Mapa, filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
+     en columna a la derecha; la lista ocupa el centro. */
+  body:has(main.board) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0;background:none}
+  body:has(main.board) #dock .btn{padding:0 10px;font-size:15px}
+  main.board{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:start;padding-right:calc(var(--dockw) + env(safe-area-inset-right) + 8px)}
+  main.board>*{grid-column:2;min-width:0}
+  main.board>.filtros{grid-column:1;grid-row:1/span 30;align-self:start;display:flex;flex-direction:column;gap:4px;width:60px;margin:0;padding:8px 0}
+  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none}
+  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Tablero y Mapa (dock a la derecha; en Jugadores el dock ocupa todo el ancho y el aviso sigue encima) */
+  #sheet{max-height:94vh;padding-top:6px}
+  #sheet::before{margin-bottom:6px}
+  body:has(main.board) #toast,body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
 @media (min-width:900px){
   .fila{font-size:16px;min-height:48px}
-  .fila .pp{font-size:14px}
   .stratum .hd{font-size:18px}
 }
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
    el dock se hace más bajo para tapar menos (--dockh = su alto: botón de 46 px + padding inferior de 8 px). */
 @media (orientation:landscape) and (max-height:540px){
-  .modotag{margin:0 2px 6px}
-  .gauge{margin-top:0;padding:6px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
-  .gauge .gh{gap:12px}
-  .gauge .gh b{font-size:28px}
-  .gauge .bar{margin:0}
-  .gauge p{grid-column:2 / -1;margin:0!important}
-  .gauge .gf{white-space:nowrap}
-  .piles{margin-top:8px}
-  .pile{height:100px;gap:2px}
-  .pile b{font-size:36px}
-  .pile .ic{width:18px;height:18px}
-  .legend{margin-top:6px}
+  .rk{padding:10px 14px;gap:8px}
+  .rk .pc{font-size:44px}.rk .pc small{font-size:22px}
+  .rk .dos div{padding:6px 10px}
+  .piles{margin-top:6px}
+  .pile{padding:6px 4px}
+  .pile b{font-size:28px}
+  .nota{margin-top:8px;padding:8px 12px}
   :root{--dockh:54px}
   #dock{padding-top:12px;padding-bottom:8px}
-  #dock .btn{min-height:46px}
+  #dock .btn,#dock .btn-s,#dock .btn-p{min-height:46px}
 }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
@@ -388,6 +477,9 @@ main.board{max-width:none}
   <symbol id="d-Y" viewBox="0 0 24 24"><path d="M12 2.8L21.6 20H2.4z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-K" viewBox="0 0 24 24"><path d="M12 2.2L21.8 12 12 21.8 2.2 12z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -396,11 +488,11 @@ main.board{max-width:none}
     <div class="mark"><svg class="ic"><use href="#i-virus"/></svg></div>
     <h1>Pandemic<small>CONTROL DE MAZOS</small></h1>
   </div>
-  <button class="icon-btn" id="undoBtn" data-a="undo" aria-label="Deshacer última acción"><svg class="ic"><use href="#i-undo"/></svg></button>
+  <button class="icon-btn" id="undoBtn" data-a="undo" aria-label="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
 </header>
 <main id="app"></main>
 <div id="dock"></div>
-<nav id="tabs">
+<nav id="tabs" aria-label="Pestañas">
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
   <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
@@ -465,16 +557,23 @@ const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L
 /* La parte fija del mapa (fondo, tierra, conexiones) se cachea; las ciudades se dibujan en cada
    render porque su anillo (probabilidad) y su marca (estado) cambian con la partida. */
 let mapBase = '';
+/* Nivel de la fila del Tablero (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
+function nivelFila(p){
+  if (p<=0) return 'cero';
+  if (p>=.5) return 'or';
+  return 'am';
+}
 const probLevel = p => p==null||p<=0 ? 'none' : p>=.66 ? 'hi' : p>=.34 ? 'mid' : 'low';
 const LV_TXT = { hi:'probabilidad alta', mid:'probabilidad media', low:'probabilidad baja', none:'no puede salir todavía' };
-const ST_TXT = { top:'en el mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
+const ST_TXT = { top:'arriba del mazo', deck:'en el mazo', discard:'en el descarte', removed:'eliminada del juego' };
 const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
 const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
     ${listaTasa(ri)}</div>`;
 /* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
 const franja = (ri, epi) => `<div class="franja" data-franja>
-  <div class="fr-tasa" data-marcador="tasa">${listaTasa(ri)}
-    <span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
+  <div data-marcador="tasa"><div class="fr-h"><span class="etq">Ritmo de infección</span><span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
+    ${listaTasa(ri)}
+    <p class="fr-t">Roba <b>${Logica.infectionRate(epi)} cartas</b> de infección al final de cada turno.</p></div>
 </div>`;
 /* Filtros: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
    ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
@@ -497,18 +596,22 @@ const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class
     ? `<button class="ftr todos" data-a="filtro" data-ambito="${ambito}" data-v="todos" aria-pressed="${activo==='todos'}">Todos</button>`
     : `<button class="ftr" style="--c:var(--${k})" data-a="filtro" data-ambito="${ambito}" data-v="${k}" aria-pressed="${activo===k}" aria-label="${COLORS[k].n}">${k==='E'?'<svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg>':`<svg class="sy" aria-hidden="true"><use href="#d-${k}"/></svg>`}</button>`).join('')
   + `</div>`;
+const itemLeyenda = (icono, texto) => `<span><svg viewBox="0 0 14 14" aria-hidden="true">${icono}</svg>${texto}</span>`;
+const anilloLeyenda = clase => `<circle class="ring ${clase}" cx="7" cy="7" r="5.5"/>`;
+const LEYENDA = `<div class="ley" data-marcador="leyenda" aria-label="Leyenda de marcas">`
+  + itemLeyenda(anilloLeyenda('r-top'), 'arriba del mazo')
+  + itemLeyenda(anilloLeyenda('r-deck'), 'en el mazo')
+  + itemLeyenda(anilloLeyenda('r-discard'), 'en el descarte')
+  + itemLeyenda('<path class="mark mk-removed" d="M3 3L11 11M11 3L3 11"/>', 'eliminada del juego')
+  + `</div>`;
 function boardMap(P, marc=''){
   const { W, H: MH } = Mapa;
   const pos = Object.fromEntries(Mapa.CITIES.map(c=>[c.name,c]));
   if (!mapBase){
-    let grat = '';
-    for (let x=W/12; x<W; x+=W/12) grat += `M${x} 0V${MH}`;
-    for (let y=MH/6; y<MH; y+=MH/6) grat += `M0 ${y}H${W}`;
     const gl = ['B','Y','K','R'].map(k=>`<radialGradient id="gl-${k}"><stop class="gl-${k}" offset="0" stop-opacity=".55"/><stop class="gl-${k}" offset=".55" stop-opacity=".3"/><stop class="gl-${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('');
     mapBase = `<defs><radialGradient id="sea-g" cx=".5" cy=".42" r=".75"><stop class="sea-a" offset="0"/><stop class="sea-b" offset=".5"/><stop class="sea-c" offset="1"/></radialGradient>
     ${gl}</defs>
     <rect class="sea" width="${W}" height="${MH}"/>
-    <path class="grat" d="${grat}" vector-effect="non-scaling-stroke"/>
     <path class="land" d="${LAND}" vector-effect="non-scaling-stroke"/>
     <path class="lake" d="${LAKES}" vector-effect="non-scaling-stroke"/>`;
   }
@@ -519,8 +622,7 @@ function boardMap(P, marc=''){
     const st = Logica.cityState(S.inf, c.id), lv = probLevel(P[c.id]);
     const live = st==='top' || st==='deck';
     let mark = '';
-    if (st==='discard') mark = `<path class="mark mk-discard" d="M${x-8} ${y+1}L${x-2.5} ${y+7}L${x+8} ${y-7}"/>`;
-    else if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
+    if (st==='removed') mark = `<path class="mark mk-removed" d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}"/>`;
     const q = P[c.id];
     const lbl = `<g class="lbl" transform="translate(${x} ${y+RING+2})"><text class="nm">${c.name}</text>`
       + (live && q!=null ? `<text class="pc">${Math.round(q*100)}%</text>` : '') + `</g>`;
@@ -528,11 +630,11 @@ function boardMap(P, marc=''){
       + `<title>${c.name}, ${ST_TXT[st]}${live?', '+LV_TXT[lv]:''}</title>`
       + `<circle class="glow" cx="${x}" cy="${y}" r="${GLOW}" fill="url(#gl-${c.col})"/>`
       + `<circle class="hit" cx="${x}" cy="${y}" r="${RING}"/>`
-      + (live ? `<circle class="ring" cx="${x}" cy="${y}" r="${RING}"/>` : '')
+      + (st!=='removed' ? `<circle class="ring r-${st}" cx="${x}" cy="${y}" r="${RING}"/>` : '')
       + `<g class="sym"><use href="#d-${c.col}" x="${x-HALF}" y="${y-HALF}" width="${2*HALF}" height="${2*HALF}"/></g>${mark}${lbl}</g>`;
   }).join('');
   return `<div class="map"><svg viewBox="0 0 ${VISTA.w} ${VISTA.h}" role="img" aria-label="Mapa del tablero con las ${vis.length} ciudades visibles y sus conexiones">
-    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${fitBtn()}</div>`;
+    <g class="vp" transform="${vpTransform()}">${mapBase}<path class="links" d="${linksD(vis)}" vector-effect="non-scaling-stroke"/><g>${cities}</g></g></svg>${marc}${LEYENDA}${fitBtn()}</div>`;
 }
 
 /* ---------- Zoom y desplazamiento del mapa ----------
@@ -702,10 +804,11 @@ function medidaEtiquetas(map){
 function reservaMapa(map){
   const u = VISTA.w / map.clientWidth, r = map.getBoundingClientRect();
   const y0 = r.top + map.clientTop;
-  const tasa = map.querySelector('[data-marcador="tasa"]');
+  const tasa = map.querySelector('[data-marcador="tasa"]'), ley = map.querySelector('[data-marcador="leyenda"]');
+  const altoLeyenda = ley ? r.bottom - map.clientTop - ley.getBoundingClientRect().top : 0;
   return {
     arriba: tasa ? Math.max(0, (tasa.getBoundingClientRect().bottom - y0) * u) : 0,
-    izquierda: 0, abajo: FIT_PX * u, derecha: 0
+    izquierda: 0, abajo: Math.max(FIT_PX, altoLeyenda) * u, derecha: 0
   };
 }
 /* Mide .map (su alto lo da el CSS, no el svg) y fija VISTA y el viewBox. Si está oculto (0 px)
@@ -740,7 +843,21 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 
 function viewMapa(){
   const I = S.inf;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi));
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)) + proximas(I);
+}
+
+/* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
+function proximas(I){
+  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa);
+  let cuerpo;
+  if (filas.length) {
+    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
+    cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
+  } else {
+    const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
+    cuerpo = `<p class="vacio">${texto}</p>`;
+  }
+  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${cuerpo}</section>`;
 }
 
 function viewBoard(){
@@ -762,10 +879,16 @@ function viewBoard(){
   if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
   else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
   const resumen = Logica.resumenEstratos(I);
-  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g]; return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
-      <div class="hd"><b>${e.nombre}</b><span class="n">· ${e.cartas}</span></div>
-      <div class="cols">${['B','Y','K','R'].map(k=>`<span style="--c:var(--${k})" role="img" aria-label="${COLORS[k].n}: ${e.porColor[k]}"><svg aria-hidden="true"><use href="#d-${k}"/></svg>${e.porColor[k]}</span>`).join('')}</div>
-      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" style="--c:var(--${c.col})"><svg aria-hidden="true"><use href="#d-${c.col}"/></svg><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
+  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g];
+    const ultimo = m.g===0;
+    let tit = `${e.nombre} · ${e.cartas}`, nota = '';
+    if (e.superior) {
+      tit = `ARRIBA · ${e.cartas} CARTA${e.cartas===1?'':'S'}`;
+      nota = ultimo ? 'mazo completo' : 'salen primero';
+    } else if (ultimo) tit = `Mazo completo · ${e.cartas}`;
+    return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
+      <div class="hd"><span>${tit}</span>${nota?`<small>${nota}</small>`:''}</div>
+      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
   return h + `</div>`;
 }
 
@@ -803,59 +926,85 @@ function viewPl(){
   const pl = S.pl;
   if (!pl.piles){
     const plan = Logica.planPiles(pl);
-    return `<div class="panel">
-      <label class="t">Jugadores</label>
+    return `<div class="panel-c prep">
+      <span class="etq">Jugadores</span>
       <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
-      <label class="t">Epidemias</label>
+      <span class="etq">Epidemias</span>
       <div class="seg">${[4,5,6].map(n=>`<button class="${pl.epis===n?'on':''}" data-a="set" data-k="epis" data-v="${n}">${n}<small>${DIFF[n]}</small></button>`).join('')}</div>
-      <label class="t">Modo de juego</label>
+      <span class="etq">Modo de juego</span>
       <div class="seg modo">${MODOS.map(m=>`<button class="${pl.modo===m.id?'on':''}" aria-pressed="${pl.modo===m.id}" data-a="modo" data-v="${m.id}">${m.n}<small>${m.d}</small></button>`).join('')}</div>
       <label class="check"><input type="checkbox" ${pl.events?'checked':''} data-a="toggleEv"> Incluir las 5 cartas de evento</label>
     </div>
-    <h2>Montones resultantes<em>${plan.total} cartas tras repartir</em></h2>
+    <div class="mh"><h2 class="etq">Montones resultantes</h2><em><b class="num">${plan.total}</b> cartas tras repartir</em></div>
+    <div style="height:10px"></div>
     <div class="plan">${plan.cards.map(c=>`<div>${c+1}<small>${c} + epidemia</small></div>`).join('')}</div>
-    <h2>Mano inicial<em>${pl.dealt.length}/${HAND[pl.players]*pl.players} · opcional</em></h2>
-    <p class="mut" style="margin:0 2px 4px;font-size:13px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
+    <div class="mh"><h2 class="etq">Mano inicial</h2><em data-mano><b class="num">${pl.dealt.length}/${HAND[pl.players]*pl.players}</b> · opcional</em></div>
+    <p class="prep-nota" style="margin-top:8px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
     ${cardGrid()}`;
   }
   const piles = pl.piles, ci = curPile(), rem = remaining();
   const total = `<span class="tot"><b class="num">${rem}</b> carta${rem===1?'':'s'}</span>`;
-  let h = `<div class="modotag">Modo: <b>${MODOS.find(m=>m.id===pl.modo).n}</b></div>`;
+  let h = `<div class="sh"><h2 class="etq">Mazo de jugadores</h2><span class="chip modotag">Modo · ${MODOS.find(m=>m.id===pl.modo).n}</span></div>`;
   if (ci<0){
     h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span>${total}</div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
   } else {
-    const p2 = Logica.probEpidemic(pl,2);
-    const lvl = p2>=.5?'hi':p2>=.2?'mid':'';
-    h += `<div class="gauge ${lvl}"><div class="gh"><span>Epidemia en este turno</span><b>${pct(p2)}</b></div>
-      <div class="bar"><i style="--w:${p2*100}%"></i></div><div class="gf">${total}<span>en el mazo de jugadores</span></div></div>`;
+    const p2 = Logica.probEpidemic(pl,2), fr = Logica.fraseRiesgo(pl);
+    const lvl = p2>=.5?'hot':p2>0?'warm':'';
+    h += `<section class="panel-c rk ${lvl}" data-riesgo><div class="top"><div><span class="etq">Epidemia en este turno</span><p class="frase" data-frase="${fr.tipo}">${fr.texto}</p></div><span class="pc" data-pct>${Math.round(p2*100)}<small>%</small></span></div>
+      <div class="bar"><i style="--w:${p2*100}%"></i></div>
+      <div class="dos"><div><b data-mazo>${rem}</b><span>cartas en el mazo</span></div><div><b data-margen>${Math.floor(rem/2)}</b><span>turnos de margen</span></div></div></section>`;
   }
-  h += `<div class="piles">${piles.map((p,i)=>{
+  const salidas = piles.filter(p=>p.e).length;
+  h += `<div class="mh"><h2 class="etq">Montones</h2><em>${salidas} de ${piles.length} epidemias</em></div>
+    <div class="piles" style="--n:${piles.length}">${piles.map((p,i)=>{
       const left = p.size-p.n, est = p.n>=p.size?'hecho':i===ci?'actual':'pendiente';
       const epi = p.e?'salida':'oculta';
-      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" style="--h:${(1-p.n/p.size)*100}%" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><div class="lvl"></div><small class="pn">Montón ${i+1}</small><b>${left}</b><span class="pe">${ic(p.e?'virus':'q')}${p.e?'Salió':'Oculta'}</span></div>`;
+      const etq = est==='hecho'?'Agotado':p.e?'Salió':'Oculta';
+      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><span class="pn">Montón ${i+1}</span><b>${left}</b><span class="pe">${etq}</span></div>`;
     }).join('')}</div>
-    <div class="legend"><span>${ic('virus')} epidemia ya salió</span><span>${ic('q')} aún oculta</span><span class="num">${Math.floor(rem/2)} turnos</span></div>`;
-  if (pl.modo==='apuntando') h += `<h2>Cartas que quedan<em>por salir</em></h2>${listaPendientes(pl)}`;
+    <div class="legend"><span><i class="l-out"></i>epidemia ya salió</span><span><i class="l-hid"></i>aún oculta</span></div>`;
+  if (ci>=0 && !piles[ci].e){
+    const sig = ci+1<piles.length ? `el montón ${ci+2}` : 'el final del mazo';
+    h += `<div class="nota" data-nota-epi>${ic('info')}<span>Si sale la epidemia, pulsa <b>Epidemia</b> y el riesgo baja a 0 % hasta ${sig}.</span></div>`;
+  }
+  if (pl.modo==='apuntando') h += `<div class="mh"><h2 class="etq">Cartas que quedan</h2><em>por salir</em></div><div style="height:8px"></div>${listaPendientes(pl)}`;
   return h;
 }
 
 function viewGame(){
-  const I = S.inf, pl = S.pl;
-  return `<div class="stat3">
-      <div><b class="num">${I.epi}</b><span>epidemias</span></div>
-      <div><b class="num">${rate()}</b><span>cartas de infección</span></div>
-      <div><b class="num">${pl.piles?remaining():'—'}</b><span>cartas de jugador</span></div></div>
-    <div class="rows">
-      <details><summary>Cómo funciona</summary><div class="body">
-        <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
-        <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
-        <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
-      <details><summary>Limitaciones</summary><div class="body">
-        <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
-    </div>
-    <h2>Zona de peligro</h2>
-    <button class="btn warn" data-a="resetPl">Reiniciar mazo de jugadores</button>
-    <button class="btn warn" data-a="newGame">Nueva partida</button>`;
+  const I = S.inf, pl = S.pl, enCurso = !!pl.piles;
+  const modo = MODOS.find(m=>m.id===pl.modo).n;
+  const chev = ic('chev').replace('class="ic"','class="ic chev"');
+  return `<div class="pg">
+    <section>
+      <div class="sh"><h2 class="etq">Estado de la partida</h2>${enCurso?'<span class="encurso" data-encurso><i></i>EN CURSO</span>':''}</div>
+      <div class="kpis">
+        <div class="panel-c"><b class="epi" data-kpi="epidemias">${I.epi}<small>/${pl.epis}</small></b><span>epidemias</span></div>
+        <div class="panel-c"><b data-kpi="infeccion">${rate()}</b><span>cartas de infección</span></div>
+        <div class="panel-c"><b data-kpi="jugador">${enCurso?remaining():'—'}</b><span>cartas de jugador</span></div>
+      </div>
+      <div class="chips" data-chips><span class="chip">${pl.players} jugadores</span><span class="chip">${DIFF[pl.epis]} · ${pl.epis} epidemias</span><span class="chip">${modo}</span></div>
+    </section>
+    <section>
+      <h2 class="etq">Ayuda</h2>
+      <div class="rows">
+        <details><summary><svg class="ic" style="color:var(--focus)" aria-hidden="true"><use href="#i-q"/></svg><span class="t">Cómo funciona</span>${chev}</summary><div class="body">
+          <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
+          <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
+          <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
+        <details><summary><svg class="ic" style="color:var(--amber)" aria-hidden="true"><use href="#i-alerta"/></svg><span class="t">Limitaciones</span>${chev}</summary><div class="body">
+          <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
+      </div>
+    </section>
+    <section>
+      <h2 class="etq peligro-h">Zona de peligro</h2>
+      <div class="peligro">
+        <button class="btn-s btn-pel" data-a="resetPl">Reiniciar mazo de jugadores</button>
+        <button class="btn-p" data-a="newGame">Nueva partida</button>
+        <small>Las dos acciones piden confirmación.</small>
+      </div>
+    </section>
+  </div>`;
 }
 
 function render(){
@@ -867,14 +1016,19 @@ function render(){
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
   if (tab==='mapa') medirMapa(entra || reenc);
   reenc = false;
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===tab));
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    const on = b.dataset.v===tab;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
   if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   else if (tab==='pl' && S.pl.piles){
     const out = curPile()<0;
-    d = `<button class="btn sub" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn alarm main" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
+    d = `<button class="btn-s" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn-p" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
   } else if (tab==='pl') d = `<button class="btn go main" data-a="start">Preparar mazo y empezar</button>`;
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);

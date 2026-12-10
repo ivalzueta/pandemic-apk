@@ -100,7 +100,8 @@ test('planPiles: 4 jugadores/5 epis/eventos y 2 jugadores/4 epis/eventos', () =>
   const a = L.planPiles({ players: 4, epis: 5, events: true });
   assert.equal(a.total, 45); assert.deepEqual(a.cards, [9,9,9,9,9]);
   const b = L.planPiles({ players: 2, epis: 4, events: true });
-  assert.equal(b.total, 45); assert.deepEqual(b.cards, [11,11,11,12]);
+  assert.equal(b.total, 45); assert.deepEqual(b.cards, [12,11,11,11]);
+  assert.deepEqual(L.planPiles({ players: 3, epis: 6, events: true }).cards, [8,8,7,7,7,7]);
   assert.equal(L.planPiles({ players: 4, epis: 5, events: false }).total, 40);
 });
 
@@ -604,4 +605,110 @@ test('filtrarPendientes: todos es igual a cartasPendientes; sin eventos E no dej
   for (const s of ['B','Y','K','R','E']) L.filtrarPendientes(P, s);
   assert.deepEqual(P, copia);
   assert.equal(idsDe(L.filtrarPendientes(L.cartasPendientes(plPend({ events:false })), 'E')).length, 0);
+});
+
+/* ---------- fraseRiesgo ---------- */
+const mazoJ = (...ps) => ({ piles: ps.map(([size, n, e]) => ({ size, n, e })) });
+
+test('fraseRiesgo: caso normal, 2 de las N cartas del montón actual', () => {
+  const pl = mazoJ([10, 2, false], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'normal', texto: 'Robas 2 de las 8 cartas que quedan en el montón 1.' });
+  const q = mazoJ([10, 10, true], [10, 2, false]);
+  assert.equal(L.fraseRiesgo(q).texto, 'Robas 2 de las 8 cartas que quedan en el montón 2.');
+});
+
+test('fraseRiesgo: singular con una sola carta en el último montón', () => {
+  const pl = mazoJ([10, 10, true], [10, 9, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'normal', texto: 'Robas la única carta que queda en el montón 2.' });
+});
+
+test('fraseRiesgo: epidemia del montón actual ya salida', () => {
+  const pl = mazoJ([10, 3, true], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'salida', texto: 'La epidemia del montón 1 ya salió.' });
+});
+
+test('fraseRiesgo: el robo cruza de un montón al siguiente', () => {
+  const pl = mazoJ([10, 9, false], [10, 0, false]);
+  assert.deepEqual(L.fraseRiesgo(pl), { tipo: 'cruce', texto: 'Robas 2 cartas: la última del montón 1 y la primera del montón 2.' });
+});
+
+test('fraseRiesgo: el cruce gana aunque la epidemia del montón actual ya haya salido', () => {
+  const pl = mazoJ([10, 9, true], [10, 0, false]);
+  assert.equal(L.fraseRiesgo(pl).texto, 'Robas 2 cartas: la última del montón 1 y la primera del montón 2.');
+});
+
+test('fraseRiesgo: mazo agotado devuelve null', () => {
+  assert.equal(L.fraseRiesgo(mazoJ([10, 10, true], [10, 10, true])), null);
+});
+
+/* ---------- proximasInfecciones (lista «Próximas infecciones» del Mapa) ---------- */
+const nom = c => L.CITIES[c.id].name;
+const porNombre = (a, b) => a.localeCompare(b, 'es');
+const sinCartas = { groups: [], discard: [], removed: [], epi: 0 };
+
+test('proximasInfecciones: mazo recién empezado, 8 filas por nombre con p = 2/48 y «y 40 más»', () => {
+  const inf = L.fresh().inf, r = L.proximasInfecciones(inf, 'todos');
+  assert.equal(r.filas.length, 8);
+  assert.equal(r.mas, 40);
+  assert.ok(r.filas.every(c => c.p === 2/48));
+  assert.deepEqual(r.filas.map(nom), L.listaInfeccion(inf)[0].cartas.map(nom).sort(porNombre).slice(0, 8));
+});
+
+test('proximasInfecciones: las filas son cartas {id, col, p} del montón superior, ordenadas por nombre', () => {
+  const r = L.proximasInfecciones(conEpidemia().inf, 'todos');
+  assert.equal(r.filas.length, 4);
+  assert.equal(r.mas, 0);
+  assert.ok(r.filas.every(c => c.p === 0.5 && c.col === L.CITIES[c.id].col));
+  const n = r.filas.map(nom);
+  assert.deepEqual(n, [...n].sort(porNombre));
+});
+
+test('proximasInfecciones: con 9 cartas, 8 filas y «y 1 más»; con 8, sin «más»', () => {
+  const r9 = L.proximasInfecciones({ ...sinCartas, groups: [[...Array(9).keys()]] }, 'todos');
+  assert.deepEqual([r9.filas.length, r9.mas], [8, 1]);
+  const r8 = L.proximasInfecciones({ ...sinCartas, groups: [[...Array(8).keys()]] }, 'todos');
+  assert.deepEqual([r8.filas.length, r8.mas], [8, 0]);
+});
+
+test('proximasInfecciones: con filtro solo las del color; «más» cuenta las de ese color', () => {
+  const r = L.proximasInfecciones(L.fresh().inf, 'R');
+  assert.equal(r.filas.length, 8);
+  assert.equal(r.mas, 4);
+  assert.ok(r.filas.every(c => c.col === 'R'));
+});
+
+test('proximasInfecciones: sin cartas del color con p > 0 la lista queda vacía (montón de abajo con p = 0)', () => {
+  const inf = { ...sinCartas, epi: 1, groups: [[id('Bangkok'), id('Manila')], [id('Atlanta'), id('Chicago')]] };
+  assert.deepEqual(L.proximasInfecciones(inf, 'R'), { filas: [], mas: 0 });
+  assert.deepEqual(L.proximasInfecciones(inf, 'B').filas.map(nom), ['Atlanta', 'Chicago']);
+});
+
+test('proximasInfecciones: cruce, superior [Atlanta] y siguiente de 3 con tasa 2: Atlanta 100 % y las otras al 33 %', () => {
+  const inf = { ...sinCartas, groups: [[id('Bangkok'), id('Manila'), id('Chicago')], [id('Atlanta')]] };
+  const r = L.proximasInfecciones(inf, 'todos');
+  assert.deepEqual(r.filas.map(nom), ['Atlanta', 'Bangkok', 'Chicago', 'Manila']);
+  assert.deepEqual(r.filas.map(c => c.p), [1, 1/3, 1/3, 1/3]);
+  assert.equal(r.mas, 0);
+});
+
+test('proximasInfecciones: cruce con filtro Rojo cuenta las de ambos montones (Bangkok y Manila, no vacío)', () => {
+  const inf = { ...sinCartas, groups: [[id('Bangkok'), id('Manila'), id('Chicago')], [id('Atlanta')]] };
+  assert.deepEqual(L.proximasInfecciones(inf, 'R').filas.map(nom), ['Bangkok', 'Manila']);
+});
+
+test('proximasInfecciones: cruce 43 + 1 con tasa 2: Madrid 100 % y 7 filas de 2,33 %, «y 36 más»', () => {
+  const todos = [...Array(48).keys()], madrid = id('Madrid'), r0 = todos.filter(i => i !== madrid).slice(0, 43);
+  const inf = { ...sinCartas, groups: [r0, [madrid]] };
+  const r = L.proximasInfecciones(inf, 'todos');
+  assert.equal(nom(r.filas[0]), 'Madrid'); assert.equal(r.filas[0].p, 1);
+  assert.equal(r.filas.length, 8);
+  assert.equal(r.mas, 36);
+});
+
+test('proximasInfecciones: mazo vacío da lista vacía, el máximo es configurable y no muta la entrada', () => {
+  assert.deepEqual(L.proximasInfecciones(sinCartas, 'todos'), { filas: [], mas: 0 });
+  const inf = L.fresh().inf, antes = J(inf);
+  const r = L.proximasInfecciones(inf, 'todos', 3);
+  assert.deepEqual([r.filas.length, r.mas], [3, 45]);
+  assert.equal(J(inf), antes);
 });
