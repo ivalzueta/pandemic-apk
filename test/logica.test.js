@@ -100,7 +100,8 @@ test('planPiles: 4 jugadores/5 epis/eventos y 2 jugadores/4 epis/eventos', () =>
   const a = L.planPiles({ players: 4, epis: 5, events: true });
   assert.equal(a.total, 45); assert.deepEqual(a.cards, [9,9,9,9,9]);
   const b = L.planPiles({ players: 2, epis: 4, events: true });
-  assert.equal(b.total, 45); assert.deepEqual(b.cards, [11,11,11,12]);
+  assert.equal(b.total, 45); assert.deepEqual(b.cards, [12,11,11,11]);
+  assert.deepEqual(L.planPiles({ players: 3, epis: 6, events: true }).cards, [8,8,7,7,7,7]);
   assert.equal(L.planPiles({ players: 4, epis: 5, events: false }).total, 40);
 });
 

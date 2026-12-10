@@ -193,7 +193,7 @@ function epidemic(state, id){
 function planPiles(pl){
   const total = N_CITIES + (pl.events?5:0) - HAND[pl.players]*pl.players;
   const base = Math.floor(total/pl.epis), rem = total % pl.epis, cards = [];
-  for (let i=0;i<pl.epis;i++) cards.push(base + (i >= pl.epis-rem ? 1 : 0));
+  for (let i=0;i<pl.epis;i++) cards.push(base + (i < rem ? 1 : 0)); // los montones mayores, arriba
   return { total, cards };
 }
 
