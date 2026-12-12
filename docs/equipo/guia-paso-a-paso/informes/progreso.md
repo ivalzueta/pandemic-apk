@@ -12,8 +12,8 @@
 | 02 | hecho (revisor APROBADO, verificador PASA; 194 tests) |
 | 03 | hecho (revisor APROBADO, verificador PASA 17/17; «Mazo agotado» verificado por la vía real) |
 | 04 | hecho (revisor APROBADO, verificador PASA) |
-| 05 | en curso |
-| 06 | pendiente |
+| 05 | hecho (revisor APROBADO, verificador PASA) |
+| 06 | en curso |
 
 ## Mejoras pendientes (no bloqueantes)
 - T01 (revisor): faltan tests de «Mazo agotado» a mitad de turno (1 carta robada y mazo vacío) y de mazo vaciado con la carta 2 que aún infecta (el comportamiento ya es correcto).
@@ -27,3 +27,6 @@
 - CONTEXTO.md: actualizar al cierre (arranque en Turno, 5 pestañas, FILTROS.turno, ganchos de la guía).
 - T04 (verificador): a 360x640 no se ve ninguna carta de la guía sin desplazar (Epidemia + filtros + barra de pestañas).
 - T04 (revisor): las cartas de la guía llevan también `data-pend`; `cartasPendientes` se calcula dos veces por pintado; comentario de `listaPendientes` desactualizado; con todos los eventos robados el botón E sigue apareciendo.
+- T05 (decisiones aceptadas por el jefe, a enseñar al usuario): epidemias/modo/eventos resaltan el valor actual antes de responder; en la mano se pueden marcar más de n (Confirmar solo con n exactas); textos de las preguntas propuestos por el desarrollador.
+- T05 (revisor): la lista de la infección inicial se arma en index.html (mover a logica.js con test); GUIA_SEL puede conservar cartas repartidas desde Jugadores; se pierde el foco al marcar carta o elegir nº de jugadores.
+- T05 (verificador): botón Confirmar deshabilitado de la mano a 2,69:1 (opacidad .5; exento WCAG, el contador sí cumple).

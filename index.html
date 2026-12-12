@@ -439,6 +439,19 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .glist .fila .pp{width:44px}
 .g-resto{margin-top:12px;padding-top:14px;border-top:1px dashed var(--line)}
 .g-vacio{margin:0;padding:14px 12px;border-radius:var(--r-btn);border:1px dashed var(--line);color:var(--chip);font-size:14px;text-align:center}
+.g-opc{margin:6px 0 0}
+.g-opc button{min-height:64px;font-size:26px}
+.g-opc.modo button{font-size:22px}
+.g-opc.modo small{margin-top:4px;font-size:12px}
+.g-res{margin:0;display:flex;flex-direction:column;gap:12px}
+.g-res div{display:flex;flex-direction:column;gap:2px}
+.g-res dt{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.g-res dd{margin:0;font-size:18px;overflow-wrap:anywhere}
+.g-plan{margin-top:2px;flex-wrap:wrap}
+.g-plan div{min-height:64px;flex:1 0 28%}
+.guia .tile[aria-pressed=true]{border-color:var(--focus);border-width:2px;background:#17405a}
+.guia .g-btn:disabled{opacity:.5;cursor:default}
+.g-q b{color:var(--focus)}
 main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 main.turno .ftr{min-width:0}
 main.turno .ftr .sy{width:20px;height:20px}
@@ -955,11 +968,11 @@ const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apun
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
    o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
    a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
-   (sin él no se filtra); o.x: atributos extra de cada carta. Lo reutiliza la hoja del ticket 06. */
+   (sin él no se filtra); o.x: atributos extra de cada carta (texto, o función de id). Lo reutiliza la hoja del ticket 06. */
 function listaPendientes(pl, o={}){
   const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
   const grupos = P.colores.map(g=>({ k:g.col, ...g }));
-  const atributosCarta = id => [o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`, o.x].filter(Boolean).join(' ');
+  const atributosCarta = id => [o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`, typeof o.x==='function'?o.x(id):o.x].filter(Boolean).join(' ');
   if (P.eventos) grupos.push({ k:'E', ...P.eventos });
   if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
     return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
@@ -1058,6 +1071,8 @@ function viewGame(){
    los jugadores los escribe el usuario: siempre por esc(). */
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let GUIA_CLAVE = null, GUIA_PASO = null, guiaArriba = false;   // vista: reinicio del filtro y scroll al cambiar de paso
+let GUIA_NJ = null, GUIA_NOM = [], GUIA_SEL = new Set();   // vista de la preparación: nº de jugadores, nombres escritos y mano marcada
+const nombresEscritos = () => [...document.querySelectorAll('input[data-nombre]')].sort((a,b)=>a.dataset.nombre-b.dataset.nombre).map(i=>i.value);
 
 const guiaProg = (k, n, texto) => `<div class="g-prog" data-progreso data-k="${k}" data-n="${n}"><span class="num">${texto}</span><span class="g-bar" aria-hidden="true"><i style="--w:${Math.max(0,k-1)/n*100}%"></i></span></div>`;
 const guiaCab = (P, tasa) => `<div class="g-cab panel-c"><div class="g-quien"><span class="etq">Turno de</span><b class="g-nombre" data-turno-de>${esc(P.nombre)}</b></div>
@@ -1066,20 +1081,69 @@ const guiaBtn = (resp, texto, cls='btn-s', attrs='') => `<button class="${cls} g
 const guiaFila = (c, con) => `<button type="button" class="fila" data-a="guia" data-resp="ciudad" data-id="${c.id}" style="--c:var(--${c.col})"${con?` data-r="${nivelFila(c.p)}"`:''}><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span>${con?`<span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span>`:''}</button>`;
 const guiaFiltro = () => filaFiltros('turno', [...COLS, 'todos'], FILTROS.turno, 'Filtrar ciudades por color');
 
+/* Preparación guiada (fase 'preparacion'): una pregunta por pantalla. Estado de vista: GUIA_NJ, GUIA_NOM, GUIA_SEL. */
+const opc = (resp, v, activo, texto, peq='') => `<button class="${activo?'on':''}" aria-pressed="${activo}" data-a="guia" data-resp="${resp}" data-v="${v}">${texto}${peq?`<small>${peq}</small>`:''}</button>`;
+function viewPreparacion(P, at){
+  const pl = S.pl, etq = '<span class="etq">Preparación de la partida</span>';
+  if (P.paso==='jugadores'){
+    const n = GUIA_NJ || pl.players;
+    return `${at}${etq}<h2 class="g-q">¿Cuántos jugadores sois?</h2>
+      <div class="seg g-opc" role="group" aria-label="Número de jugadores">${[2,3,4].map(k=>opc('jugadores',k,k===n,k)).join('')}</div>
+      <p class="g-ayuda">Nombres en orden de turno. Si dejas uno en blanco, se llamará «Jugador N».</p>
+      <div class="g-campos">${Array.from({length:n},(_,i)=>`<label for="nombre-${i}">Jugador ${i+1}</label><input id="nombre-${i}" data-nombre="${i}" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Opcional" value="${esc(GUIA_NOM[i]||'')}">`).join('')}</div>
+      ${guiaBtn('confirmar','Confirmar','btn-p g-uno')}</section>`;
+  }
+  if (P.paso==='epidemias')
+    return `${at}${etq}<h2 class="g-q">¿Cuántas epidemias?</h2><div class="seg g-opc" role="group" aria-label="Número de epidemias">${[4,5,6].map(k=>opc('epidemias',k,k===pl.epis,k,DIFF[k])).join('')}</div></section>`;
+  if (P.paso==='modo')
+    return `${at}${etq}<h2 class="g-q">¿Cómo quieres jugar?</h2><div class="seg modo g-opc" role="group" aria-label="Modo de juego">${MODOS.map(m=>opc('modo',m.id,pl.modo===m.id,m.n,m.d)).join('')}</div></section>`;
+  if (P.paso==='eventos')
+    return `${at}${etq}<h2 class="g-q">¿Incluyes las 5 cartas de evento?</h2><div class="seg g-opc" role="group" aria-label="Cartas de evento">${opc('eventos','si',pl.events,'Sí')}${opc('eventos','no',!pl.events,'No')}</div></section>`;
+  if (P.paso==='resumen'){
+    const R = P.resumen, modo = MODOS.find(m=>m.id===R.modo).n;
+    return `${at}${etq}<h2 class="g-q">¿Todo correcto?</h2>
+      <dl class="panel-c g-res"><div data-res="jugadores"><dt>Jugadores</dt><dd>${R.nombres.map(esc).join(', ')}</dd></div>
+        <div data-res="epidemias"><dt>Epidemias</dt><dd>${R.epis} epidemias · ${DIFF[R.epis]}</dd></div>
+        <div data-res="modo"><dt>Modo</dt><dd>${modo}</dd></div>
+        <div data-res="eventos"><dt>Eventos</dt><dd>${R.eventos?'Con las 5 cartas de evento':'Sin eventos'}</dd></div></dl>
+      ${guiaBtn('confirmar','Confirmar y repartir','btn-p g-uno')}</section>`;
+  }
+  if (P.paso==='mano'){
+    const marcadas = GUIA_SEL.size;
+    return `${at}${etq}<h2 class="g-q">Mano de ${esc(P.nombre)} · ${P.n} cartas</h2>
+      <p class="g-ayuda">Marca las cartas que ha recibido. <b data-marcadas>${marcadas} de ${P.n}</b> marcadas.</p>
+      ${filaFiltros('turno', [...COLS, 'todos'], FILTROS.turno, 'Filtrar cartas por color')}
+      ${listaPendientes(pl, {a:'guia', x:id=>`data-resp="mano" aria-pressed="${GUIA_SEL.has(id)}"`, lista:'guia-cartas', filtro:FILTROS.turno})}
+      <button class="btn-p g-btn g-uno" data-a="guia" data-resp="confirmar"${marcadas===P.n?'':' disabled'}>Confirmar</button></section>`;
+  }
+  if (P.paso==='mazo')
+    return `${at}${etq}<h2 class="g-q">Prepara el mazo de jugadores</h2>
+      <p class="g-ayuda">Reparte las ${P.total} cartas restantes en <b>${P.montones.length} montones</b> y añade una epidemia a cada uno. Los montones mayores van <b>arriba</b>.</p>
+      <div class="plan g-plan">${P.montones.map(m=>`<div data-plan-monton="${m.numero}" role="group" aria-label="Montón ${m.numero}: ${m.cartas} cartas más una epidemia">${m.total}<small>${m.cartas} + epidemia</small></div>`).join('')}</div>
+      ${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
+  // infeccionInicial
+  const ids = S.inf.groups.flat().sort(Logica.ordenVista).filter(id=>FILTROS.turno==='todos' || CITIES[id].col===FILTROS.turno).map(id=>({ id, col:CITIES[id].col }));
+  const lista = ids.length ? `<div class="glist" data-lista="guia-ciudades">${ids.map(c=>guiaFila(c,false)).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el mazo</p>`;
+  return `${at}${etq}${guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`)}<h2 class="g-q">Infección inicial: pon <b data-cubos="${P.cubos}">${P.cubos}</b> cubo${P.cubos===1?'':'s'}</h2>
+    <p class="g-ayuda">¿Qué ciudad ha salido? Roba la carta de infección y pon ${P.cubos} cubo${P.cubos===1?'':'s'} en ella.</p>${guiaFiltro()}${lista}</section>`;
+}
+
 function viewTurno(){
   const P = Logica.pasoGuia(S);
   let clave = null;
   if (P.fase==='infeccion') clave = 'i'+P.jugador;
   else if (P.fase==='epidemia' && P.epiPaso===2) clave = 'e2';
   else if (P.fase==='robo' && Logica.resolveModo(S.pl)!=='sinApuntar') clave = 'r'+P.jugador+'|'+P.k;   // cada carta del robo apuntado
-  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // nueva infección o paso 2 de la epidemia
+  else if (P.fase==='preparacion' && P.paso==='mano') clave = 'm'+P.jugador;
+  else if (P.fase==='preparacion' && P.paso==='infeccionInicial') clave = 'p'+P.k;
+  if (clave!==GUIA_CLAVE) GUIA_SEL = new Set();
+  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // nueva infección, paso 2 de la epidemia, mano o carta inicial
   GUIA_CLAVE = clave;
   const paso = [P.fase, P.paso, P.epiPaso, P.jugador].join('|');
   if (paso!==GUIA_PASO){ GUIA_PASO = paso; guiaArriba = true; }
   const at = `<section class="guia" data-guia data-fase="${P.fase}" data-paso="${P.paso}"${P.jugador!=null?` data-jugador="${P.jugador}"`:''}${P.fase==='epidemia'?` data-epi-paso="${P.epiPaso}"`:''}>`;
   const nom = S.guia.nombres || [];
-  if (P.fase==='preparacion')
-    return `${at}<h2 class="g-q">Preparación de la partida</h2><p class="g-ayuda">La preparación guiada llega en la próxima versión. Mientras, prepara el mazo en la pestaña Jugadores.</p></section>`;
+  if (P.fase==='preparacion') return viewPreparacion(P, at);
   if (P.fase==='antigua'){
     if (P.paso==='nombres')
       return `${at}<h2 class="g-q">¿Cómo se llaman los jugadores?</h2><p class="g-ayuda">En orden de turno. Si dejas uno en blanco, se llamará «Jugador N».</p>
@@ -1209,10 +1273,17 @@ const ACT = {
   guia:(id,v,el)=>{
     const resp = el.dataset.resp, P = Logica.pasoGuia(S);
     let r = null;
+    if (resp==='jugadores'){ GUIA_NJ = +v; render(); return; }   // solo cambian los campos: estado de vista
+    if (resp==='mano' && id!=null && P.paso==='mano'){ if (!GUIA_SEL.delete(id)) GUIA_SEL.add(id); haptic(8); render(); return; }
     if (['si','no','hecho','epidemia'].includes(resp)) r = { tipo:resp };
+    else if (P.fase==='preparacion' && resp==='epidemias') r = { tipo:'epidemias', v:+v };
+    else if (P.fase==='preparacion' && resp==='modo') r = { tipo:'modo', v };
+    else if (P.fase==='preparacion' && resp==='eventos') r = { tipo:'eventos', v:v==='si' };
+    else if (P.fase==='preparacion' && resp==='confirmar') r = P.paso==='jugadores' ? { tipo:'jugadores', nombres:nombresEscritos() }
+      : P.paso==='mano' ? { tipo:'mano', ids:[...GUIA_SEL] } : { tipo:'confirmar' };
     else if (resp==='carta' && id!=null) r = { tipo:'carta', id };
     else if (resp==='empieza') r = { tipo:'empieza', jugador:+el.dataset.v };
-    else if (resp==='confirmar' && P.fase==='antigua') r = { tipo:'nombres', nombres:[...document.querySelectorAll('input[data-nombre]')].sort((a,b)=>a.dataset.nombre-b.dataset.nombre).map(i=>i.value) };
+    else if (resp==='confirmar' && P.fase==='antigua') r = { tipo:'nombres', nombres:nombresEscritos() };
     else if (resp==='ciudad' && id!=null){
       if (id>=0 && P.fase==='infeccion' && Logica.cityState(S.inf, id)==='deck' && !confirm(`${CITIES[id].name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
       r = { tipo:'ciudad', id };
@@ -1269,7 +1340,7 @@ const ACT = {
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
   start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
@@ -1305,6 +1376,7 @@ document.addEventListener('click', e=>{
     if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
   }
 });
+document.addEventListener('input', e=>{ if (e.target.matches('input[data-nombre]')) GUIA_NOM[+e.target.dataset.nombre] = e.target.value; });
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.matches('input[data-nombre]')) document.querySelector('[data-resp="confirmar"]')?.click(); });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
