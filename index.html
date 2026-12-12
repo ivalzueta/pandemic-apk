@@ -333,7 +333,7 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 #dock:empty{display:none}
 
 /* ---- Navegación ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;color:var(--mut);font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
 nav button.on{color:var(--focus)}
 nav button::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:transparent}
@@ -399,6 +399,49 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 .pg .peligro-h{color:var(--alarm-lt)}
 .btn-pel{border:1px solid var(--alarm-ln);background:var(--alarm-bg);color:var(--alarm-lt)}
 .peligro small{font-size:12px;color:var(--mut);text-align:center}
+
+/* ---- Turno (guía paso a paso) ---- */
+input{font:inherit;-webkit-user-select:text;user-select:text}
+.guia{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.g-cab{display:flex;flex-direction:column;gap:12px}
+.g-quien{display:flex;flex-direction:column;gap:4px;min-width:0}
+.g-nombre{font:700 clamp(36px,13vw,56px)/1 var(--f-disp);letter-spacing:.02em;overflow-wrap:anywhere}
+.g-fase{color:var(--focus)}
+.chip b{color:var(--tx);font-weight:500}
+.g-prog{display:flex;flex-direction:column;gap:8px}
+.g-prog .num{font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--chip)}
+.g-prog .num b{color:var(--tx);font-weight:600;font-size:28px}
+.g-bar{display:block;height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
+.g-bar i{display:block;height:100%;width:var(--w);background:var(--focus);border-radius:99px}
+.g-q{display:block;color:var(--tx);margin:6px 2px 0;font:700 30px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase}
+.g-q.alarm{color:var(--alarm-lt)}
+.g-ayuda{margin:0 2px;color:var(--chip);font-size:14px}
+.g-ayuda b{color:var(--tx);font-weight:600}
+.g-resp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px}
+.g-btn{min-height:64px;font-size:22px;width:100%}
+.g-btn.g-uno{margin-top:6px}
+.g-tasa{display:flex;align-items:center;justify-content:center;gap:20px}
+.g-tasa div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.g-tasa b{font:600 56px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.g-tasa .nueva b{color:var(--alarm-lt)}
+.g-tasa .ic{width:32px;height:32px;color:var(--mut)}
+.g-campos{display:flex;flex-direction:column;gap:6px}
+.g-campos label{margin:8px 2px 0;font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.g-campos input{min-height:52px;padding:0 14px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font-size:18px}
+.g-campos input::placeholder{color:var(--mut);opacity:1}
+.g-lista{display:flex;flex-direction:column;gap:8px}
+.g-lista .btn-s{text-transform:none;letter-spacing:.02em;font-size:20px;overflow-wrap:anywhere}
+.g-sub{margin:6px 2px 0;font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.g-sub+.glist{margin-top:8px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
+.glist .fila{min-height:48px;width:100%;cursor:pointer}
+.glist .fila:active{background:var(--s2)}
+.glist .fila .pp{width:44px}
+.g-resto{margin-top:12px;padding-top:14px;border-top:1px dashed var(--line)}
+.g-vacio{margin:0;padding:14px 12px;border-radius:var(--r-btn);border:1px dashed var(--line);color:var(--chip);font-size:14px;text-align:center}
+main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+main.turno .ftr{min-width:0}
+main.turno .ftr .sy{width:20px;height:20px}
 
 /* ---- Diseño adaptable ----
    Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
@@ -480,6 +523,7 @@ main.board{max-width:none}
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-turno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.4l4.2 3.6-4.2 3.6"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -493,6 +537,7 @@ main.board{max-width:none}
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs" aria-label="Pestañas">
+  <button data-a="tab" data-v="turno"><svg class="ic"><use href="#i-turno"/></svg>Turno</button>
   <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
   <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
   <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
@@ -518,10 +563,10 @@ const pct = q => Math.round(q*100)+'%';
 const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 
 /* ---------- Estado ---------- */
-/* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
+/* La pestaña activa no se guarda: la app arranca siempre en Turno (se ignora el `tab` de
    partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'game', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'turno', popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
@@ -579,7 +624,7 @@ const franja = (ri, epi) => `<div class="franja" data-franja>
    ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
    cachean por selección. */
 const COLS = ['B','Y','K','R'];
-const FILTROS = { mapa:'todos', infeccion:'todos', hoja:'todos' };
+const FILTROS = { mapa:'todos', infeccion:'todos', hoja:'todos', turno:'todos' };
 const filtroMapa = () => FILTROS.mapa==='todos' ? new Set(COLS) : new Set([FILTROS.mapa]);   // colores visibles
 const linksCache = {};
 function linksD(vis){
@@ -1007,13 +1052,87 @@ function viewGame(){
   </div>`;
 }
 
+/* ---------- Turno: guía paso a paso ----------
+   La pestaña solo pinta Logica.pasoGuia(S) y conecta eventos (ACT.guia → Logica.aplicarGuia). Los nombres de
+   los jugadores los escribe el usuario: siempre por esc(). */
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let GUIA_CLAVE = null, GUIA_PASO = null, guiaArriba = false;   // vista: reinicio del filtro y scroll al cambiar de paso
+
+const guiaProg = (k, n, texto) => `<div class="g-prog" data-progreso data-k="${k}" data-n="${n}"><span class="num">${texto}</span><span class="g-bar" aria-hidden="true"><i style="--w:${Math.max(0,k-1)/n*100}%"></i></span></div>`;
+const guiaCab = (P, tasa) => `<div class="g-cab panel-c"><div class="g-quien"><span class="etq">Turno de</span><b class="g-nombre" data-turno-de>${esc(P.nombre)}</b></div>
+  <div class="chips"><span class="chip g-fase" data-fase-turno>${P.fase==='infeccion'?'Infectar':'Robar'}</span><span class="chip">Infección: <b data-tasa-turno>${tasa}</b> ciudades</span></div></div>`;
+const guiaBtn = (resp, texto, cls='btn-s', attrs='') => `<button class="${cls} g-btn" data-a="guia" data-resp="${resp}"${attrs}>${texto}</button>`;
+const guiaFila = (c, con) => `<button type="button" class="fila" data-a="guia" data-resp="ciudad" data-id="${c.id}" style="--c:var(--${c.col})"${con?` data-r="${nivelFila(c.p)}"`:''}><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span>${con?`<span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span>`:''}</button>`;
+const guiaFiltro = () => filaFiltros('turno', [...COLS, 'todos'], FILTROS.turno, 'Filtrar ciudades por color');
+
+function viewTurno(){
+  const P = Logica.pasoGuia(S);
+  let clave = null;
+  if (P.fase==='infeccion') clave = 'i'+P.jugador;
+  else if (P.fase==='epidemia' && P.epiPaso===2) clave = 'e2';
+  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // nueva infección o paso 2 de la epidemia
+  GUIA_CLAVE = clave;
+  const paso = [P.fase, P.paso, P.epiPaso, P.jugador].join('|');
+  if (paso!==GUIA_PASO){ GUIA_PASO = paso; guiaArriba = true; }
+  const at = `<section class="guia" data-guia data-fase="${P.fase}" data-paso="${P.paso}"${P.jugador!=null?` data-jugador="${P.jugador}"`:''}${P.fase==='epidemia'?` data-epi-paso="${P.epiPaso}"`:''}>`;
+  const nom = S.guia.nombres || [];
+  if (P.fase==='preparacion')
+    return `${at}<h2 class="g-q">Preparación de la partida</h2><p class="g-ayuda">La preparación guiada llega en la próxima versión. Mientras, prepara el mazo en la pestaña Jugadores.</p></section>`;
+  if (P.fase==='antigua'){
+    if (P.paso==='nombres')
+      return `${at}<h2 class="g-q">¿Cómo se llaman los jugadores?</h2><p class="g-ayuda">En orden de turno. Si dejas uno en blanco, se llamará «Jugador N».</p>
+        <div class="g-campos">${Array.from({length:P.n},(_,i)=>`<label for="nombre-${i}">Jugador ${i+1}</label><input id="nombre-${i}" data-nombre="${i}" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Opcional">`).join('')}</div>
+        ${guiaBtn('confirmar','Confirmar','btn-p g-uno')}</section>`;
+    return `${at}<h2 class="g-q">¿A quién le toca?</h2><div class="g-lista">${nom.map((n,i)=>`<button class="btn-s g-btn" data-a="guia" data-resp="empieza" data-v="${i}">${esc(n)}</button>`).join('')}</div></section>`;
+  }
+  const tasa = P.fase==='epidemia' ? P.tasaDespues : P.tasa;
+  const cab = guiaCab(P, tasa);
+  if (P.fase==='fin')
+    return `${at}${cab}<h2 class="g-q alarm">Mazo agotado</h2><p class="g-ayuda">No quedan cartas de jugador: no hay más turnos. Si tienes que robar y no quedan cartas, la partida está perdida.</p></section>`;
+  if (P.fase==='robo'){
+    const prog = guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`);
+    if (Logica.resolveModo(S.pl)!=='sinApuntar')
+      return `${at}${cab}${prog}<h2 class="g-q">¿Qué carta salió?</h2><p class="g-ayuda">El robo apuntado llegará a esta pestaña en la próxima versión. Mientras, apúntalo en Jugadores y vuelve aquí.</p></section>`;
+    return `${at}${cab}${prog}<h2 class="g-q">¿Es epidemia?</h2><div class="g-resp">${guiaBtn('si','Sí','btn-p')}${guiaBtn('no','No')}</div></section>`;
+  }
+  if (P.fase==='epidemia'){
+    const prog = guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`);
+    const pasos = `<span class="etq">Epidemia · paso ${P.epiPaso} de 3</span>`;
+    if (P.epiPaso===1){
+      const igual = P.tasaAntes===P.tasaDespues;
+      return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">${igual?`La tasa de infección se mantiene en ${P.tasaDespues}`:`Sube la tasa de infección a ${P.tasaDespues}`}</h2>
+        <div class="panel-c g-tasa"><div><span class="etq">Antes</span><b class="num" data-tasa-antes>${P.tasaAntes}</b></div>${ic('chev')}<div class="nueva"><span class="etq">Ahora</span><b class="num" data-tasa-nueva>${P.tasaDespues}</b></div></div>
+        ${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
+    }
+    if (P.epiPaso===2){
+      const fondo = S.inf.groups[0] || [];
+      const filas = [...fondo].sort(Logica.ordenVista).filter(id=>FILTROS.turno==='todos' || CITIES[id].col===FILTROS.turno).map(id=>({ id, col:CITIES[id].col }));
+      let cuerpo;
+      if (!fondo.length) cuerpo = `<p class="g-vacio">No quedan cartas en el mazo de infección.</p>${guiaBtn('ciudad','Continuar','btn-p g-uno',' data-id="-1"')}`;
+      else cuerpo = guiaFiltro() + (filas.length ? `<div class="glist" data-lista="guia-ciudades" data-grupo="fondo">${filas.map(c=>guiaFila(c,false)).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el fondo del mazo</p>`);
+      return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">Roba la carta del fondo del mazo de infección: ¿qué ciudad?</h2><p class="g-ayuda">Pon <b>3 cubos</b> en esa ciudad.</p>${cuerpo}</section>`;
+    }
+    return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">Baraja el descarte y ponlo encima</h2><p class="g-ayuda">Baraja las cartas del descarte de infección y colócalas <b>encima</b> del mazo.</p>${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
+  }
+  // infección
+  const L = Logica.listaGuiaInfeccion(S.inf, FILTROS.turno);
+  const grupo = (clave, titulo, filas, con, extra='') => `<div class="${extra}"><h3 class="g-sub">${titulo}</h3><div class="glist" data-grupo="${clave}">${filas.map(c=>guiaFila(c,con)).join('')}</div></div>`;
+  let lista = '';
+  if (L.probables.length) lista += grupo('probables','Más probables',L.probables,true);
+  if (L.resto.length) lista += grupo('resto','Resto del mazo · no deberían salir ahora',L.resto,false,'g-resto');
+  if (!lista) lista = `<p class="g-vacio">No quedan ciudades de este color en el mazo</p>`;
+  return `${at}${cab}${guiaProg(P.k, P.n, `Ciudad <b>${P.k}</b> de ${P.n}`)}<h2 class="g-q">Infecta ${P.n} ciudad${P.n===1?'':'es'}</h2>
+    ${guiaFiltro()}<div data-lista="guia-ciudades">${lista}</div></section>`;
+}
+
 function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
   if (entra && tab==='board') FILTROS.infeccion = 'todos';
-  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
-  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
+  app.innerHTML = tab==='turno' ? viewTurno() : tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
+  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' || tab==='turno' ? tab : ''); animTab = false;
+  if (guiaArriba){ guiaArriba = false; window.scrollTo(0,0); }
   if (tab==='mapa') medirMapa(entra || reenc);
   reenc = false;
   document.querySelectorAll('#tabs button').forEach(b=>{
@@ -1077,9 +1196,25 @@ const ACT = {
     if (!(amb in FILTROS)) return;
     FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
     if (amb==='mapa'){ reenc = true; render(); }
-    else if (amb==='infeccion') render();
+    else if (amb==='infeccion' || amb==='turno') render();
     else $('#sheet').innerHTML = htmlHoja();   // la hoja se repinta sola: la pestaña de debajo no cambia
     const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
+  },
+  guia:(id,v,el)=>{
+    const resp = el.dataset.resp, P = Logica.pasoGuia(S);
+    let r = null;
+    if (['si','no','hecho','epidemia'].includes(resp)) r = { tipo:resp };
+    else if (resp==='empieza') r = { tipo:'empieza', jugador:+el.dataset.v };
+    else if (resp==='confirmar' && P.fase==='antigua') r = { tipo:'nombres', nombres:[...document.querySelectorAll('input[data-nombre]')].sort((a,b)=>a.dataset.nombre-b.dataset.nombre).map(i=>i.value) };
+    else if (resp==='ciudad' && id!=null){
+      if (id>=0 && P.fase==='infeccion' && Logica.cityState(S.inf, id)==='deck' && !confirm(`${CITIES[id].name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
+      r = { tipo:'ciudad', id };
+    }
+    if (!r) return;
+    const nx = Logica.aplicarGuia(S, r);
+    if (JSON.stringify(nx)===JSON.stringify(S)) return;   // respuesta no válida para este paso: sin paso de Deshacer
+    haptic(10);
+    commit(()=>{ S = nx; });
   },
   close:()=>closeModal(),
   draw:(id)=>{
@@ -1127,7 +1262,7 @@ const ACT = {
   deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
   start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='game'; animTab=true; save(); render(); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
@@ -1163,6 +1298,7 @@ document.addEventListener('click', e=>{
     if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
   }
 });
+document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.matches('input[data-nombre]')) document.querySelector('[data-resp="confirmar"]')?.click(); });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
 

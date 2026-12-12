@@ -10,8 +10,8 @@
 |---|---|
 | 01 | hecho (revisor APROBADO, verificador PASA 18/18; 177 tests) |
 | 02 | hecho (revisor APROBADO, verificador PASA; 194 tests) |
-| 03 | en curso |
-| 04 | pendiente |
+| 03 | hecho (revisor APROBADO, verificador PASA 17/17; «Mazo agotado» verificado por la vía real) |
+| 04 | en curso |
 | 05 | pendiente |
 | 06 | pendiente |
 
@@ -21,3 +21,7 @@
 - T02 (revisor): guarda `|| S.pl.piles` en la rama `modo` de `aplicarGuia` nunca se cumple (inofensiva, sin test que la ejercite).
 - T02 (revisor): paso `mano` con `dealt` parcial no múltiplo de la mano (partida guardada rara) desalinea las manos.
 - T02 (revisor): restos en test/guia-preparacion.test.js (`nombresR`, `sinEpi`, `config.fix`); la partida simulada usa solo 3 jugadores y pocos Deshacer en el robo.
+- T03: el criterio de «Mazo agotado» del ticket usaba un snippet inválido (llenar montones de golpe); se verificó robando la última carta.
+- T03 (revisor): sin foco ni aria-live al cambiar de paso; doble toque en Sí/No registra dos respuestas (Deshacer lo arregla); confirm duplicado con ACT.draw; CSS de filtros de Turno duplica el del Tablero; `input{font:inherit;user-select:text}` global; rama «la tasa se mantiene» casi inalcanzable; «la partida está perdida» en Mazo agotado; viewTurno muta FILTROS/GUIA_*; nombres sin tope en la lógica.
+- T03 (verificador): en apaisado 812x375 la lista de la guía deja ~205 px visibles (4 filas).
+- CONTEXTO.md: actualizar al cierre (arranque en Turno, 5 pestañas, FILTROS.turno, ganchos de la guía).
