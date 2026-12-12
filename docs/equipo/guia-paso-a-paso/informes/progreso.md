@@ -8,11 +8,13 @@
 ## Tickets
 | # | Estado |
 |---|---|
-| 01 | en curso |
-| 02 | pendiente |
+| 01 | hecho (revisor APROBADO, verificador PASA 18/18; 177 tests) |
+| 02 | en curso |
 | 03 | pendiente |
 | 04 | pendiente |
 | 05 | pendiente |
 | 06 | pendiente |
 
 ## Mejoras pendientes (no bloqueantes)
+- T01 (revisor): faltan tests de «Mazo agotado» a mitad de turno (1 carta robada y mazo vacío) y de mazo vaciado con la carta 2 que aún infecta (el comportamiento ya es correcto).
+- T01 (revisor): `aplicarGuia` con respuesta inválida devuelve `clone(state)` sin normalizar (las válidas sí normalizan).

@@ -34,11 +34,17 @@ const clone = s => JSON.parse(JSON.stringify(s));
 
 function fresh(){
   return {
-    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0 },
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0, robadas:0 },
     pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'sinApuntar' },
-    board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } }
+    board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } },
+    guia: guiaInicial()
   };
 }
+/* Datos de la guía paso a paso (dentro de la partida, para que Deshacer los recupere):
+   nombres (orden de turno; null = partida sin datos de guía), turno (índice del jugador al que le toca; null si
+   no se sabe), pl0/inf0 (cartas de jugador y de infección robadas al empezar el turno, para derivar los
+   contadores del turno) y epiPaso (0 = sin epidemia guiada; 1, 2 o 3 = paso en curso). */
+function guiaInicial(){ return { nombres:null, turno:null, pl0:0, inf0:0, epiPaso:0 }; }
 
 /* Rellena los campos nuevos que falten (partidas e instantáneas antiguas) sin tocar el resto.
    No muta la entrada. */
@@ -59,6 +65,8 @@ function normalize(state){
   for (const k of DISEASES) cures[k] = CURE_STATES.includes(c[k]) ? c[k] : 'none';
   S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
   if (S.pl && typeof S.pl === 'object') S.pl.modo = resolveModo(S.pl);
+  if (S.inf && typeof S.inf === 'object' && !Number.isInteger(S.inf.robadas)) S.inf.robadas = 0;
+  S.guia = Object.assign(guiaInicial(), S.guia && typeof S.guia === 'object' ? S.guia : {});
   return S;
 }
 
@@ -164,6 +172,7 @@ function drawInfection(state, id){
   gs[gi] = gs[gi].filter(x=>x!==id);
   S.inf.discard.push(id);
   S.inf.groups = gs.filter(g=>g.length);
+  S.inf.robadas = (S.inf.robadas||0) + 1;
   return S;
 }
 
@@ -268,9 +277,112 @@ function filtrarPendientes(P, sel){
    pulsar el activo o «todos» vuelve a «todos». */
 const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actual ? 'todos' : pulsado;
 
+/* ---------- Guía paso a paso ---------- */
+/* Cartas de jugador robadas en total (epidemias incluidas) y robadas del mazo de infección en total. Los contadores
+   del turno son la diferencia con las marcas guardadas al empezar el turno (S.guia.pl0 / inf0). */
+const robadasJugador = S => S.pl.piles.reduce((s,p)=>s+p.n,0);
+const robadasInfeccion = S => S.inf.robadas || 0;
+
+/* Si el turno está completo (2 cartas de jugador y N infecciones), pasa al siguiente jugador, y así mientras
+   haya registros de sobra. Muta S (ya normalizado y copiado). */
+function sincronizarTurno(S){
+  const g = S.guia;
+  if (!S.pl.piles || !Array.isArray(g.nombres) || !g.nombres.length || g.turno===null || g.epiPaso) return S;
+  const N = infectionRate(S.inf.epi);
+  while (robadasJugador(S)-g.pl0 >= 2 && robadasInfeccion(S)-g.inf0 >= N){
+    g.turno = (g.turno+1) % g.nombres.length;
+    g.pl0 += 2; g.inf0 += N;
+  }
+  return S;
+}
+
+/* Qué paso toca, derivado solo del estado. No muta la entrada. */
+function pasoGuia(state){
+  const S = sincronizarTurno(normalize(state)), g = S.guia, tasa = infectionRate(S.inf.epi);
+  if (!S.pl.piles) return { fase:'preparacion', paso:'preparacion', jugador:null, nombre:null, tasa };
+  if (!Array.isArray(g.nombres) || g.turno===null)
+    return { fase:'antigua', paso: Array.isArray(g.nombres) ? 'quienEmpieza' : 'nombres', jugador:null, nombre:null, n:S.pl.players, tasa };
+  const base = { jugador:g.turno, nombre:g.nombres[g.turno], tasa };
+  const dp = robadasJugador(S)-g.pl0, di = Math.max(0, robadasInfeccion(S)-g.inf0);
+  if (g.epiPaso){
+    const nueva = g.epiPaso===3 ? S.inf.epi : S.inf.epi+1;
+    return { fase:'epidemia', paso:'epidemia', ...base, epiPaso:g.epiPaso, k: g.epiPaso===3 ? dp : dp+1, n:2,
+      tasaAntes: infectionRate(nueva-1), tasaDespues: infectionRate(nueva) };
+  }
+  if (dp < 2){
+    if (currentPile(S.pl) < 0) return { fase:'fin', paso:'mazoAgotado', ...base };
+    return { fase:'robo', paso:'robo', ...base, k:Math.max(0,dp)+1, n:2 };
+  }
+  return { fase:'infeccion', paso:'infeccion', ...base, k:di+1, n:tasa };
+}
+
+const nombreValido = (n, i) => (typeof n==='string' && n.trim()) || `Jugador ${i+1}`;
+
+/* Aplica una respuesta al paso actual y devuelve el estado siguiente (sin mutar el de entrada). Una respuesta
+   no válida para el paso actual devuelve un estado igual al recibido. */
+function aplicarGuia(state, r){
+  const igual = () => clone(state);
+  if (!r || typeof r!=='object') return igual();
+  const P = pasoGuia(state);
+  let S = sincronizarTurno(normalize(state)), g = S.guia;
+  const modo = resolveModo(S.pl);
+  if (P.fase==='antigua'){
+    if (P.paso==='nombres' && r.tipo==='nombres' && Array.isArray(r.nombres) && r.nombres.length===S.pl.players){
+      g.nombres = r.nombres.map(nombreValido);
+      return S;
+    }
+    if (P.paso==='quienEmpieza' && r.tipo==='empieza' && Number.isInteger(r.jugador) && r.jugador>=0 && r.jugador<g.nombres.length){
+      g.turno = r.jugador; g.pl0 = robadasJugador(S); g.inf0 = robadasInfeccion(S); g.epiPaso = 0;
+      return S;
+    }
+    return igual();
+  }
+  if (P.fase==='robo'){
+    if (modo==='sinApuntar'){
+      if (r.tipo==='no') S = drawPlayer(S, null);
+      else if (r.tipo==='si') g.epiPaso = 1;
+      else return igual();
+    } else {
+      if (r.tipo==='epidemia') g.epiPaso = 1;
+      else if (r.tipo==='carta'){
+        const pend = cartasPendientes(S.pl), ids = [...pend.colores.flatMap(c=>c.ids), ...(pend.eventos ? pend.eventos.ids : [])];
+        if (!ids.includes(r.id)) return igual();
+        S = drawPlayer(S, r.id);
+      } else return igual();
+    }
+    return sincronizarTurno(normalize(S));
+  }
+  if (P.fase==='epidemia'){
+    if (r.tipo==='hecho' && P.epiPaso!==2) g.epiPaso = P.epiPaso===1 ? 2 : 0;
+    else if (r.tipo==='ciudad' && P.epiPaso===2){
+      const fondo = S.inf.groups[0];
+      if (fondo ? !fondo.includes(r.id) : r.id!==-1) return igual();
+      S = epidemic(S, r.id); S.guia.epiPaso = 3;
+    } else return igual();
+    return sincronizarTurno(normalize(S));
+  }
+  if (P.fase==='infeccion' && r.tipo==='ciudad'){
+    const e = cityState(S.inf, r.id);
+    if (e!=='top' && e!=='deck') return igual();
+    return sincronizarTurno(normalize(drawInfection(S, r.id)));
+  }
+  return igual();
+}
+
+/* Lista de la infección guiada: probables (p > 0, por p desc y nombre) y resto del mazo (p = 0, por nombre),
+   filtradas por color (sel: 'B'|'Y'|'K'|'R'|'todos'). Solo cartas del mazo. No muta la entrada. */
+function listaGuiaInfeccion(inf, sel){
+  const nom = id => CITIES[id].name;
+  const todas = listaInfeccion(inf).flatMap(m=>m.cartas).filter(c => !sel || sel==='todos' || c.col===sel);
+  return {
+    probables: todas.filter(c=>c.p>0).sort((a,b)=>b.p-a.p || nom(a.id).localeCompare(nom(b.id),'es')),
+    resto: todas.filter(c=>c.p===0).sort((a,b)=>nom(a.id).localeCompare(nom(b.id),'es'))
+  };
+}
+
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes };
+  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, listaGuiaInfeccion };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;

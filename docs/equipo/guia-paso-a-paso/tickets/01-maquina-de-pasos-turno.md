@@ -22,23 +22,23 @@ Reglas (de la spec, Decisiones de implementación):
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `node --test` pasa: los 155 tests previos siguen en verde y hay tests nuevos en `test/` para todo lo de abajo; `for f in logica.js mapa.js sw.js; do node --check $f; done` sin errores.
-- [ ] `Logica.pasoGuia`, `Logica.aplicarGuia` y `Logica.listaGuiaInfeccion` están exportadas (Node y `globalThis.Logica`); ninguna muta su entrada (test que compara el estado de entrada antes y después).
-- [ ] Test de rotación con 2, 3 y 4 jugadores: tras completar `nombres.length + 1` turnos sin epidemia, el `jugador` de cada turno sigue el orden 0, 1, …, n−1, 0.
-- [ ] Test de robo: en Sin apuntar, `no` dos veces lleva a `fase:'infeccion'` con `k:1` y `n` igual a la tasa; el montón actual tiene `n` 2 más. En Apuntando, `carta` con una pendiente la añade a `S.pl.drawn`; con una ya repartida o ya salida, el estado no cambia. Respuestas del otro modo no cambian el estado.
-- [ ] Test de epidemia en la carta 1: `si` → `epiPaso:1` (S.inf y S.pl sin cambios); `hecho` → `epiPaso:2`; `ciudad` del fondo → `epiPaso:3`, `S.inf.epi` +1, la ciudad en el nuevo montón superior y el montón de jugadores actual con `e:true`; `hecho` → `fase:'robo'`, `k:2`.
-- [ ] Test de epidemia en la carta 2: tras el `hecho` del paso 3, `fase:'infeccion'` con `n` = tasa nueva.
-- [ ] Test de dos epidemias en el mismo turno: se recorren los pasos 1-2-3 dos veces, `S.inf.epi` sube 2 y luego toca infectar.
-- [ ] Test de `ciudad` en el paso 2 con una ciudad que no está en el fondo: el estado no cambia.
-- [ ] Test de infección con N = tasa en cada una de las 7 casillas (`S.inf.epi` 0..6 → `n` = 2,2,2,3,3,4,4); `k` sube con cada `ciudad` válida y una ciudad del descarte o eliminada no cuenta.
-- [ ] Test de mazo agotado: con todos los montones con `n === size`, `pasoGuia` da `paso:'mazoAgotado'` y `aplicarGuia` con cualquier respuesta devuelve el mismo estado.
-- [ ] Test de Deshacer por instantáneas (simulando `H` como `index.html`: `JSON.stringify` antes de cada respuesta y `normalize(JSON.parse(...))` al deshacer): en robo, en cada paso de la epidemia, en mitad de la infección y justo después del cambio de turno, deshacer devuelve el `pasoGuia` anterior (mismo `fase`, `paso`, `jugador`, `k`, `epiPaso`); deshacer desde el paso 2 o 3 deja `S.inf.epi` en su valor previo a la epidemia; deshacer la última infección de un turno devuelve el turno al jugador anterior.
-- [ ] Test de registros fuera de la guía (aplicando las funciones de `Logica` directamente, sin `aplicarGuia`): en robo carta 1, `drawPlayer(S, null)` → `pasoGuia` da robo `k:2`; en robo carta 1, `epidemic(S, idDelFondo)` → `k:2` sin `fase:'epidemia'`; en infección `k:1` de 3, una `drawInfection` → `k:2` y la siguiente `ciudad` por la guía → `k:3`; si las N ciudades se registran todas con `drawInfection`, `pasoGuia` da `fase:'robo'`, `k:1`, con `jugador` del siguiente; y el turno siguiente se completa por la guía con los contadores correctos (2 robos y N = tasa).
-- [ ] Test de Deshacer de un registro externo: con la instantánea tomada antes de una `drawInfection` externa, restaurarla devuelve el `pasoGuia` anterior.
-- [ ] Test de partida antigua con los estados A y B del CONTEXTO (sin `pl.modo`, con montones): `pasoGuia` da `fase:'antigua', paso:'nombres'`; `nombres` con un número distinto de `pl.players` no cambia el estado; tras `nombres` y `empieza` (jugador 2), `fase:'robo'`, `jugador:2`, `k:1`; `inf`, `pl` y `board` son iguales a los de entrada; A resuelve a Sin apuntar y B a Apuntando.
-- [ ] Test de nombres vacíos: `['Ana','','  ','Luis']` se guarda como `['Ana','Jugador 2','Jugador 3','Luis']`.
-- [ ] Test de `normalize`: un estado sin `guia` gana los campos con `nombres: null`; un estado con `guia` completa no cambia; `fresh()` pasa por `normalize` sin cambios.
-- [ ] Test de `listaGuiaInfeccion`: tras una epidemia, `probables` son exactamente las cartas con p > 0 ordenadas por p desc y nombre, `resto` las de p = 0 del mazo; ninguna del descarte ni eliminadas; con `sel:'R'` solo rojas.
-- [ ] Build (no hay), lint (no hay) y tests pasan. `index.html` no cambia en este ticket.
+- [x] `node --test` pasa: los 155 tests previos siguen en verde y hay tests nuevos en `test/` para todo lo de abajo; `for f in logica.js mapa.js sw.js; do node --check $f; done` sin errores.
+- [x] `Logica.pasoGuia`, `Logica.aplicarGuia` y `Logica.listaGuiaInfeccion` están exportadas (Node y `globalThis.Logica`); ninguna muta su entrada (test que compara el estado de entrada antes y después).
+- [x] Test de rotación con 2, 3 y 4 jugadores: tras completar `nombres.length + 1` turnos sin epidemia, el `jugador` de cada turno sigue el orden 0, 1, …, n−1, 0.
+- [x] Test de robo: en Sin apuntar, `no` dos veces lleva a `fase:'infeccion'` con `k:1` y `n` igual a la tasa; el montón actual tiene `n` 2 más. En Apuntando, `carta` con una pendiente la añade a `S.pl.drawn`; con una ya repartida o ya salida, el estado no cambia. Respuestas del otro modo no cambian el estado.
+- [x] Test de epidemia en la carta 1: `si` → `epiPaso:1` (S.inf y S.pl sin cambios); `hecho` → `epiPaso:2`; `ciudad` del fondo → `epiPaso:3`, `S.inf.epi` +1, la ciudad en el nuevo montón superior y el montón de jugadores actual con `e:true`; `hecho` → `fase:'robo'`, `k:2`.
+- [x] Test de epidemia en la carta 2: tras el `hecho` del paso 3, `fase:'infeccion'` con `n` = tasa nueva.
+- [x] Test de dos epidemias en el mismo turno: se recorren los pasos 1-2-3 dos veces, `S.inf.epi` sube 2 y luego toca infectar.
+- [x] Test de `ciudad` en el paso 2 con una ciudad que no está en el fondo: el estado no cambia.
+- [x] Test de infección con N = tasa en cada una de las 7 casillas (`S.inf.epi` 0..6 → `n` = 2,2,2,3,3,4,4); `k` sube con cada `ciudad` válida y una ciudad del descarte o eliminada no cuenta.
+- [x] Test de mazo agotado: con todos los montones con `n === size`, `pasoGuia` da `paso:'mazoAgotado'` y `aplicarGuia` con cualquier respuesta devuelve el mismo estado.
+- [x] Test de Deshacer por instantáneas (simulando `H` como `index.html`: `JSON.stringify` antes de cada respuesta y `normalize(JSON.parse(...))` al deshacer): en robo, en cada paso de la epidemia, en mitad de la infección y justo después del cambio de turno, deshacer devuelve el `pasoGuia` anterior (mismo `fase`, `paso`, `jugador`, `k`, `epiPaso`); deshacer desde el paso 2 o 3 deja `S.inf.epi` en su valor previo a la epidemia; deshacer la última infección de un turno devuelve el turno al jugador anterior.
+- [x] Test de registros fuera de la guía (aplicando las funciones de `Logica` directamente, sin `aplicarGuia`): en robo carta 1, `drawPlayer(S, null)` → `pasoGuia` da robo `k:2`; en robo carta 1, `epidemic(S, idDelFondo)` → `k:2` sin `fase:'epidemia'`; en infección `k:1` de 3, una `drawInfection` → `k:2` y la siguiente `ciudad` por la guía → `k:3`; si las N ciudades se registran todas con `drawInfection`, `pasoGuia` da `fase:'robo'`, `k:1`, con `jugador` del siguiente; y el turno siguiente se completa por la guía con los contadores correctos (2 robos y N = tasa).
+- [x] Test de Deshacer de un registro externo: con la instantánea tomada antes de una `drawInfection` externa, restaurarla devuelve el `pasoGuia` anterior.
+- [x] Test de partida antigua con los estados A y B del CONTEXTO (sin `pl.modo`, con montones): `pasoGuia` da `fase:'antigua', paso:'nombres'`; `nombres` con un número distinto de `pl.players` no cambia el estado; tras `nombres` y `empieza` (jugador 2), `fase:'robo'`, `jugador:2`, `k:1`; `inf`, `pl` y `board` son iguales a los de entrada; A resuelve a Sin apuntar y B a Apuntando.
+- [x] Test de nombres vacíos: `['Ana','','  ','Luis']` se guarda como `['Ana','Jugador 2','Jugador 3','Luis']`.
+- [x] Test de `normalize`: un estado sin `guia` gana los campos con `nombres: null`; un estado con `guia` completa no cambia; `fresh()` pasa por `normalize` sin cambios.
+- [x] Test de `listaGuiaInfeccion`: tras una epidemia, `probables` son exactamente las cartas con p > 0 ordenadas por p desc y nombre, `resto` las de p = 0 del mazo; ninguna del descarte ni eliminadas; con `sel:'R'` solo rojas.
+- [x] Build (no hay), lint (no hay) y tests pasan. `index.html` no cambia en este ticket.
