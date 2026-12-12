@@ -119,3 +119,4 @@ localStorage.setItem('pandemic-tracker-v1', JSON.stringify({S:viejo([7,12,49]),H
 - **`.pend` también tiñe la hoja «¿Qué carta salió?»:** al cambiar estilos de Jugadores, mirar la hoja.
 - **Criterios con snippets de estado:** forzar el estado de golpe puede saltarse cómo lo interpreta la lógica derivada (guia-paso-a-paso, ticket 03: llenar los montones no daba «Mazo agotado»). Verificar por la vía real cuando el paso se deriva del estado.
 - **Scripts de prueba que guardan capturas:** que escriban en el scratchpad, nunca en el repo (guia-paso-a-paso, ticket 05).
+- **Estado guardado manipulado:** `normalize()` no acota `S.guia` (guia-paso-a-paso, revisión de seguridad); si se toca la guía, validar ahí `turno`, `epiPaso`, `pl0`, `inf0` y `nombres`.
