@@ -43,8 +43,9 @@ function fresh(){
 /* Datos de la guía paso a paso (dentro de la partida, para que Deshacer los recupere):
    nombres (orden de turno; null = partida sin datos de guía), turno (índice del jugador al que le toca; null si
    no se sabe), pl0/inf0 (cartas de jugador y de infección robadas al empezar el turno, para derivar los
-   contadores del turno) y epiPaso (0 = sin epidemia guiada; 1, 2 o 3 = paso en curso). */
-function guiaInicial(){ return { nombres:null, turno:null, pl0:0, inf0:0, epiPaso:0 }; }
+   contadores del turno), epiPaso (0 = sin epidemia guiada; 1, 2 o 3 = paso en curso) y prep (preparación guiada:
+   0 = sin empezar; 1 jugadores, 2 epidemias, 3 modo, 4 eventos respondidos; 5 = resumen confirmado, reparto en curso). */
+function guiaInicial(){ return { nombres:null, turno:null, pl0:0, inf0:0, epiPaso:0, prep:0 }; }
 
 /* Rellena los campos nuevos que falten (partidas e instantáneas antiguas) sin tocar el resto.
    No muta la entrada. */
@@ -283,10 +284,20 @@ const siguienteFiltro = (actual, pulsado) => pulsado==='todos' || pulsado===actu
 const robadasJugador = S => S.pl.piles.reduce((s,p)=>s+p.n,0);
 const robadasInfeccion = S => S.inf.robadas || 0;
 
+/* Cartas de infección ya fuera del mazo (descarte y eliminadas) y si la infección inicial está cumplida
+   (9 cartas fuera del mazo o alguna epidemia ya registrada). */
+const fueraDelMazo = S => S.inf.discard.length + S.inf.removed.length;
+const infeccionInicialHecha = S => fueraDelMazo(S) >= 9 || S.inf.epi > 0;
+const cubosInicial = k => k<=3 ? 3 : k<=6 ? 2 : 1;
+const PASOS_PREP = ['jugadores','epidemias','modo','eventos','resumen'];
+
 /* Si el turno está completo (2 cartas de jugador y N infecciones), pasa al siguiente jugador, y así mientras
    haya registros de sobra. Muta S (ya normalizado y copiado). */
 function sincronizarTurno(S){
   const g = S.guia;
+  if (S.pl.piles && g.prep>=5 && g.turno===null && Array.isArray(g.nombres) && g.nombres.length && infeccionInicialHecha(S)){
+    g.turno = 0; g.pl0 = robadasJugador(S); g.inf0 = robadasInfeccion(S); g.epiPaso = 0;
+  }
   if (!S.pl.piles || !Array.isArray(g.nombres) || !g.nombres.length || g.turno===null || g.epiPaso) return S;
   const N = infectionRate(S.inf.epi);
   while (robadasJugador(S)-g.pl0 >= 2 && robadasInfeccion(S)-g.inf0 >= N){
@@ -299,7 +310,27 @@ function sincronizarTurno(S){
 /* Qué paso toca, derivado solo del estado. No muta la entrada. */
 function pasoGuia(state){
   const S = sincronizarTurno(normalize(state)), g = S.guia, tasa = infectionRate(S.inf.epi);
-  if (!S.pl.piles) return { fase:'preparacion', paso:'preparacion', jugador:null, nombre:null, tasa };
+  if (!S.pl.piles){
+    const prep = { fase:'preparacion', jugador:null, nombre:null, tasa, n:null };
+    if (g.prep<5){
+      const paso = PASOS_PREP[g.prep] || 'jugadores';
+      if (paso!=='resumen') return { ...prep, paso };
+      const resumen = { nombres:[...g.nombres], players:S.pl.players, epis:S.pl.epis, modo:resolveModo(S.pl), eventos:!!S.pl.events };
+      return { ...prep, paso, resumen };
+    }
+    const h = HAND[S.pl.players];
+    if (S.pl.dealt.length < h*S.pl.players){
+      const j = Math.floor(S.pl.dealt.length/h);
+      return { ...prep, paso:'mano', jugador:j, nombre:g.nombres[j], n:h };
+    }
+    const pp = planPiles(S.pl);
+    return { ...prep, paso:'mazo', total:pp.total,
+      montones: pp.cards.map((c,i)=>({ numero:i+1, cartas:c, total:c+1 })) };
+  }
+  if (g.prep>=5 && g.turno===null){
+    const k = fueraDelMazo(S)+1;
+    return { fase:'preparacion', paso:'infeccionInicial', jugador:null, nombre:null, tasa, k, n:9, cubos:cubosInicial(k) };
+  }
   if (!Array.isArray(g.nombres) || g.turno===null)
     return { fase:'antigua', paso: Array.isArray(g.nombres) ? 'quienEmpieza' : 'nombres', jugador:null, nombre:null, n:S.pl.players, tasa };
   const base = { jugador:g.turno, nombre:g.nombres[g.turno], tasa };
@@ -326,6 +357,40 @@ function aplicarGuia(state, r){
   const P = pasoGuia(state);
   let S = sincronizarTurno(normalize(state)), g = S.guia;
   const modo = resolveModo(S.pl);
+  if (P.fase==='preparacion'){
+    if (P.paso==='jugadores'){
+      if (r.tipo!=='jugadores' || !Array.isArray(r.nombres) || r.nombres.length<2 || r.nombres.length>4) return igual();
+      S.pl.players = r.nombres.length; g.nombres = r.nombres.map(nombreValido); g.prep = 1;
+    } else if (P.paso==='epidemias'){
+      if (r.tipo!=='epidemias' || ![4,5,6].includes(r.v)) return igual();
+      S.pl.epis = r.v; g.prep = 2;
+    } else if (P.paso==='modo'){
+      if (r.tipo!=='modo' || !MODOS.includes(r.v) || S.pl.piles) return igual();
+      S.pl.modo = r.v; g.prep = 3;
+    } else if (P.paso==='eventos'){
+      if (r.tipo!=='eventos' || typeof r.v!=='boolean') return igual();
+      S.pl.events = r.v;
+      if (!r.v) S.pl.dealt = S.pl.dealt.filter(id => !CITIES[id].ev);
+      g.prep = 4;
+    } else if (P.paso==='resumen'){
+      if (r.tipo!=='confirmar') return igual();
+      g.prep = 5;
+    } else if (P.paso==='mano'){
+      const ids = r.ids;
+      if (r.tipo!=='mano' || !Array.isArray(ids) || ids.length!==P.n || new Set(ids).size!==ids.length) return igual();
+      if (!ids.every(id => Number.isInteger(id) && id>=0 && id<CITIES.length && !S.pl.dealt.includes(id) && (S.pl.events || !CITIES[id].ev))) return igual();
+      S.pl.dealt.push(...ids);
+    } else if (P.paso==='mazo'){
+      if (r.tipo!=='hecho') return igual();
+      S = startPlayerDeck(S);
+    } else if (P.paso==='infeccionInicial'){
+      if (r.tipo!=='ciudad') return igual();
+      const e = cityState(S.inf, r.id);
+      if (e!=='top' && e!=='deck') return igual();
+      S = drawInfection(S, r.id);
+    }
+    return sincronizarTurno(normalize(S));
+  }
   if (P.fase==='antigua'){
     if (P.paso==='nombres' && r.tipo==='nombres' && Array.isArray(r.nombres) && r.nombres.length===S.pl.players){
       g.nombres = r.nombres.map(nombreValido);

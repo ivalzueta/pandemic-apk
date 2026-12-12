@@ -19,17 +19,17 @@ Incluye la **partida completa simulada** (spec, Decisiones de pruebas): preparac
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `node --test` pasa (los previos incluidos) y `node --check logica.js` sin errores.
-- [ ] Test de orden: desde `fresh()`, `pasoGuia(...).paso` recorre `jugadores, epidemias, modo, eventos, resumen, mano ×players, mazo, infeccionInicial ×9` y acaba en `fase:'robo'`, `jugador:0`, `k:1`.
-- [ ] Test de valores: con 3 jugadores, 6 epidemias, Apuntando, sin eventos → `S.pl` = `{players:3, epis:6, modo:'apuntando', events:false}`; cada `mano` pide 3 cartas; el paso `mazo` expone 6 montones cuyos tamaños coinciden con `planPiles` y, tras `hecho`, `S.pl.piles` tiene esos tamaños (+1 de la epidemia) y `S.pl.dealt` 9 cartas.
-- [ ] Test de manos con 2 y 4 jugadores: piden 4 y 2 cartas; una `mano` con una carta de otra mano, con cartas repetidas, con un número de cartas distinto o con un evento sin eventos incluidos no cambia el estado.
-- [ ] Test de manos en Apuntando: tras el reparto, ninguna carta repartida aparece en `Logica.cartasPendientes(S.pl)`.
-- [ ] Test de infección inicial: `cubos` por `k` es 3,3,3,2,2,2,1,1,1; `k` va de 1 a 9; repetir una ciudad ya robada no cambia el estado; al acabar, `S.inf.discard` tiene las 9 en orden.
-- [ ] Test de infección ya apuntada sin montones: con un estado sin `guia` ni montones y 4 ciudades en el descarte, tras los pasos 1–7 `pasoGuia` da `infeccionInicial` con `k:5` y `cubos:2`; tras 5 ciudades más, `fase:'robo'`; el descarte conserva las 4 primeras en su orden. Con 9 ciudades ya en el descarte (y con otro estado con `S.inf.epi:1`), tras el `hecho` del mazo, `fase:'robo'` directamente y `S.inf` no cambia.
-- [ ] Test de infección inicial registrada fuera de la guía: en `infeccionInicial` `k:3`, una `Logica.drawInfection` directa → `k:4`.
-- [ ] Test de modo bloqueado: una respuesta `modo` con `S.pl.piles` ya creado no cambia el estado.
-- [ ] Test de Deshacer en la preparación (instantáneas como en el 01): desde cada paso (jugadores, epidemias, modo, eventos, resumen, cada mano, mazo, cada carta de la infección inicial), deshacer devuelve el paso anterior con su `pasoGuia` previo; deshacer la novena carta devuelve `infeccionInicial` con `k:9`.
-- [ ] Test de partida completa simulada, una en Sin apuntar y otra en Apuntando: preparación entera, al menos 2 vueltas completas de turnos, al menos 2 epidemias (una en la carta 1 y otra en la carta 2), comprobación de `n` de la infección tras cada epidemia, rotación correcta, varios Deshacer intercalados que dejan la partida en el mismo punto, y llegada a `mazoAgotado` robando hasta el final.
-- [ ] Build (no hay), lint (no hay) y tests pasan. `index.html` no cambia en este ticket.
+- [x] `node --test` pasa (los previos incluidos) y `node --check logica.js` sin errores.
+- [x] Test de orden: desde `fresh()`, `pasoGuia(...).paso` recorre `jugadores, epidemias, modo, eventos, resumen, mano ×players, mazo, infeccionInicial ×9` y acaba en `fase:'robo'`, `jugador:0`, `k:1`.
+- [x] Test de valores: con 3 jugadores, 6 epidemias, Apuntando, sin eventos → `S.pl` = `{players:3, epis:6, modo:'apuntando', events:false}`; cada `mano` pide 3 cartas; el paso `mazo` expone 6 montones cuyos tamaños coinciden con `planPiles` y, tras `hecho`, `S.pl.piles` tiene esos tamaños (+1 de la epidemia) y `S.pl.dealt` 9 cartas.
+- [x] Test de manos con 2 y 4 jugadores: piden 4 y 2 cartas; una `mano` con una carta de otra mano, con cartas repetidas, con un número de cartas distinto o con un evento sin eventos incluidos no cambia el estado.
+- [x] Test de manos en Apuntando: tras el reparto, ninguna carta repartida aparece en `Logica.cartasPendientes(S.pl)`.
+- [x] Test de infección inicial: `cubos` por `k` es 3,3,3,2,2,2,1,1,1; `k` va de 1 a 9; repetir una ciudad ya robada no cambia el estado; al acabar, `S.inf.discard` tiene las 9 en orden.
+- [x] Test de infección ya apuntada sin montones: con un estado sin `guia` ni montones y 4 ciudades en el descarte, tras los pasos 1–7 `pasoGuia` da `infeccionInicial` con `k:5` y `cubos:2`; tras 5 ciudades más, `fase:'robo'`; el descarte conserva las 4 primeras en su orden. Con 9 ciudades ya en el descarte (y con otro estado con `S.inf.epi:1`), tras el `hecho` del mazo, `fase:'robo'` directamente y `S.inf` no cambia.
+- [x] Test de infección inicial registrada fuera de la guía: en `infeccionInicial` `k:3`, una `Logica.drawInfection` directa → `k:4`.
+- [x] Test de modo bloqueado: una respuesta `modo` con `S.pl.piles` ya creado no cambia el estado.
+- [x] Test de Deshacer en la preparación (instantáneas como en el 01): desde cada paso (jugadores, epidemias, modo, eventos, resumen, cada mano, mazo, cada carta de la infección inicial), deshacer devuelve el paso anterior con su `pasoGuia` previo; deshacer la novena carta devuelve `infeccionInicial` con `k:9`.
+- [x] Test de partida completa simulada, una en Sin apuntar y otra en Apuntando: preparación entera, al menos 2 vueltas completas de turnos, al menos 2 epidemias (una en la carta 1 y otra en la carta 2), comprobación de `n` de la infección tras cada epidemia, rotación correcta, varios Deshacer intercalados que dejan la partida en el mismo punto, y llegada a `mazoAgotado` robando hasta el final.
+- [x] Build (no hay), lint (no hay) y tests pasan. `index.html` no cambia en este ticket.

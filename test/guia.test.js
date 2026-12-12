@@ -311,10 +311,10 @@ test('nombres vacíos se guardan como «Jugador N»; el resto recortado', () => 
 
 test('normalize: añade guia y robadas; no cambia lo completo; fresh es estable', () => {
   const S = L.normalize(viejo([]));
-  assert.deepEqual(S.guia, { nombres: null, turno: null, pl0: 0, inf0: 0, epiPaso: 0 });
+  assert.deepEqual(S.guia, { nombres: null, turno: null, pl0: 0, inf0: 0, epiPaso: 0, prep: 0 });
   assert.equal(S.inf.robadas, 0);
   const P = partida();
-  P.guia = { nombres: ['x', 'y'], turno: 1, pl0: 6, inf0: 5, epiPaso: 2 };
+  P.guia = { nombres: ['x', 'y'], turno: 1, pl0: 6, inf0: 5, epiPaso: 2, prep: 0 };
   assert.equal(J(L.normalize(P)), J(P));
   const f = L.fresh();
   assert.equal(f.guia.nombres, null);
