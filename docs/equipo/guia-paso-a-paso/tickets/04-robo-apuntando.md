@@ -6,14 +6,14 @@ Ganchos: lista `[data-lista="guia-cartas"]` con grupos `[data-grupo="B|Y|K|R|E"]
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `node --test` pasa y `node --check logica.js` sin errores.
-- [ ] Con la partida antigua B del CONTEXTO tras el asistente: `[data-guia][data-fase="robo"]` muestra `[data-lista="guia-cartas"]` y ni 7, ni 12, ni 49 aparecen como `[data-resp="carta"][data-id]`; no hay botones `[data-resp="si"]` ni `[data-resp="no"]`.
-- [ ] Tocar una carta: desaparece de la lista, `[data-progreso][data-k]` pasa de 1 a 2, aparece en `S.pl.drawn` y deja de estar en `[data-lista="pendientes"]` de Jugadores. Tras la segunda, `data-fase="infeccion"`.
-- [ ] `[data-resp="epidemia"]` lleva a `data-epi-paso="1"`; al acabar el paso 3, la guía vuelve al robo pendiente (o a infectar si era la carta 2).
-- [ ] Filtro: con `[data-ambito="turno"][data-v="E"]` solo queda `[data-grupo="E"]`; con `B`, solo azules; con una partida sin eventos no existe `[data-v="E"]`. Al pasar a la carta 2, el pulsado es `todos`.
-- [ ] Robo apuntado desde la hoja de Jugadores (`ACT.pdraw()` y `ACT.elegir(id)`) en la carta 1 → al volver a Turno, `data-k="2"` y esa carta ya no está en la lista.
-- [ ] Deshacer tras tocar una carta la devuelve a la lista y a `data-k="1"`.
-- [ ] Cartas y botón Epidemia ≥ 44 px; contraste ≥ 4.5:1; los ganchos de la hoja de Jugadores (`[data-lista="elegir"]`, `[data-filtros="hoja"]`) siguen funcionando igual.
-- [ ] Build (no hay), lint (no hay) y tests pasan.
+- [x] `node --test` pasa y `node --check logica.js` sin errores.
+- [x] Con la partida antigua B del CONTEXTO tras el asistente: `[data-guia][data-fase="robo"]` muestra `[data-lista="guia-cartas"]` y ni 7, ni 12, ni 49 aparecen como `[data-resp="carta"][data-id]`; no hay botones `[data-resp="si"]` ni `[data-resp="no"]`.
+- [x] Tocar una carta: desaparece de la lista, `[data-progreso][data-k]` pasa de 1 a 2, aparece en `S.pl.drawn` y deja de estar en `[data-lista="pendientes"]` de Jugadores. Tras la segunda, `data-fase="infeccion"`.
+- [x] `[data-resp="epidemia"]` lleva a `data-epi-paso="1"`; al acabar el paso 3, la guía vuelve al robo pendiente (o a infectar si era la carta 2).
+- [x] Filtro: con `[data-ambito="turno"][data-v="E"]` solo queda `[data-grupo="E"]`; con `B`, solo azules; con una partida sin eventos no existe `[data-v="E"]`. Al pasar a la carta 2, el pulsado es `todos`.
+- [x] Robo apuntado desde la hoja de Jugadores (`ACT.pdraw()` y `ACT.elegir(id)`) en la carta 1 → al volver a Turno, `data-k="2"` y esa carta ya no está en la lista.
+- [x] Deshacer tras tocar una carta la devuelve a la lista y a `data-k="1"`.
+- [x] Cartas y botón Epidemia ≥ 44 px; contraste ≥ 4.5:1; los ganchos de la hoja de Jugadores (`[data-lista="elegir"]`, `[data-filtros="hoja"]`) siguen funcionando igual.
+- [x] Build (no hay), lint (no hay) y tests pasan.

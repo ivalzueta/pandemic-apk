@@ -955,16 +955,17 @@ const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apun
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
    o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
    a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
-   (sin él no se filtra). Lo reutiliza la hoja del ticket 06. */
+   (sin él no se filtra); o.x: atributos extra de cada carta. Lo reutiliza la hoja del ticket 06. */
 function listaPendientes(pl, o={}){
   const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
   const grupos = P.colores.map(g=>({ k:g.col, ...g }));
+  const atributosCarta = id => [o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`, o.x].filter(Boolean).join(' ');
   if (P.eventos) grupos.push({ k:'E', ...P.eventos });
   if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
     return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
   return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
       <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
-      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
+      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:atributosCarta(id)})).join('')}</div></section>`).join('')}</div>`;
 }
 
 function viewPl(){
@@ -1070,6 +1071,7 @@ function viewTurno(){
   let clave = null;
   if (P.fase==='infeccion') clave = 'i'+P.jugador;
   else if (P.fase==='epidemia' && P.epiPaso===2) clave = 'e2';
+  else if (P.fase==='robo' && Logica.resolveModo(S.pl)!=='sinApuntar') clave = 'r'+P.jugador+'|'+P.k;   // cada carta del robo apuntado
   if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // nueva infección o paso 2 de la epidemia
   GUIA_CLAVE = clave;
   const paso = [P.fase, P.paso, P.epiPaso, P.jugador].join('|');
@@ -1091,8 +1093,12 @@ function viewTurno(){
     return `${at}${cab}<h2 class="g-q alarm">Mazo agotado</h2><p class="g-ayuda">No quedan cartas de jugador: no hay más turnos. Si tienes que robar y no quedan cartas, la partida está perdida.</p></section>`;
   if (P.fase==='robo'){
     const prog = guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`);
-    if (Logica.resolveModo(S.pl)!=='sinApuntar')
-      return `${at}${cab}${prog}<h2 class="g-q">¿Qué carta salió?</h2><p class="g-ayuda">El robo apuntado llegará a esta pestaña en la próxima versión. Mientras, apúntalo en Jugadores y vuelve aquí.</p></section>`;
+    if (Logica.resolveModo(S.pl)!=='sinApuntar'){
+      const hayEv = !!Logica.cartasPendientes(S.pl).eventos;
+      const lista = listaPendientes(S.pl, {a:'guia', x:'data-resp="carta"', lista:'guia-cartas', filtro:FILTROS.turno});
+      return `${at}${cab}${prog}<h2 class="g-q">¿Qué carta salió?</h2>${guiaBtn('epidemia','Epidemia','btn-p g-uno')}
+        ${filaFiltros('turno', [...COLS, ...(hayEv?['E']:[]), 'todos'], FILTROS.turno, 'Filtrar cartas por color')}${lista}</section>`;
+    }
     return `${at}${cab}${prog}<h2 class="g-q">¿Es epidemia?</h2><div class="g-resp">${guiaBtn('si','Sí','btn-p')}${guiaBtn('no','No')}</div></section>`;
   }
   if (P.fase==='epidemia'){
@@ -1204,6 +1210,7 @@ const ACT = {
     const resp = el.dataset.resp, P = Logica.pasoGuia(S);
     let r = null;
     if (['si','no','hecho','epidemia'].includes(resp)) r = { tipo:resp };
+    else if (resp==='carta' && id!=null) r = { tipo:'carta', id };
     else if (resp==='empieza') r = { tipo:'empieza', jugador:+el.dataset.v };
     else if (resp==='confirmar' && P.fase==='antigua') r = { tipo:'nombres', nombres:[...document.querySelectorAll('input[data-nombre]')].sort((a,b)=>a.dataset.nombre-b.dataset.nombre).map(i=>i.value) };
     else if (resp==='ciudad' && id!=null){

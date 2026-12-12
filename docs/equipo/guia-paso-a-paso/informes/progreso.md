@@ -11,8 +11,8 @@
 | 01 | hecho (revisor APROBADO, verificador PASA 18/18; 177 tests) |
 | 02 | hecho (revisor APROBADO, verificador PASA; 194 tests) |
 | 03 | hecho (revisor APROBADO, verificador PASA 17/17; «Mazo agotado» verificado por la vía real) |
-| 04 | en curso |
-| 05 | pendiente |
+| 04 | hecho (revisor APROBADO, verificador PASA) |
+| 05 | en curso |
 | 06 | pendiente |
 
 ## Mejoras pendientes (no bloqueantes)
@@ -25,3 +25,5 @@
 - T03 (revisor): sin foco ni aria-live al cambiar de paso; doble toque en Sí/No registra dos respuestas (Deshacer lo arregla); confirm duplicado con ACT.draw; CSS de filtros de Turno duplica el del Tablero; `input{font:inherit;user-select:text}` global; rama «la tasa se mantiene» casi inalcanzable; «la partida está perdida» en Mazo agotado; viewTurno muta FILTROS/GUIA_*; nombres sin tope en la lógica.
 - T03 (verificador): en apaisado 812x375 la lista de la guía deja ~205 px visibles (4 filas).
 - CONTEXTO.md: actualizar al cierre (arranque en Turno, 5 pestañas, FILTROS.turno, ganchos de la guía).
+- T04 (verificador): a 360x640 no se ve ninguna carta de la guía sin desplazar (Epidemia + filtros + barra de pestañas).
+- T04 (revisor): las cartas de la guía llevan también `data-pend`; `cartasPendientes` se calcula dos veces por pintado; comentario de `listaPendientes` desactualizado; con todos los eventos robados el botón E sigue apareciendo.
