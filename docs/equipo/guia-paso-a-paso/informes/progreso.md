@@ -1,7 +1,7 @@
 # Progreso: guía paso a paso
 
 - Rama: `feat/guia-paso-a-paso` (sale de `feat/rediseno-centro-control`, commit 1bf1180). PR propio apilado sobre el PR 4.
-- Fase: 3 (construir). Aprobación (a) dada el 2026-12-12 («Sí, adelante»).
+- Fase: 4 (verificación final). Aprobación (a) dada el 2026-12-12 («Sí, adelante»).
 - Simplificador: «en todos los tickets» (elección del usuario en rediseno-centro-control; se mantiene).
 - Decisiones posteriores a la spec: «Hecho» en el paso 1 de la epidemia; lo apuntado en otras pestañas cuenta para el turno; partida con infección y sin montones sigue la preparación sin repetir la infección.
 
@@ -13,7 +13,7 @@
 | 03 | hecho (revisor APROBADO, verificador PASA 17/17; «Mazo agotado» verificado por la vía real) |
 | 04 | hecho (revisor APROBADO, verificador PASA) |
 | 05 | hecho (revisor APROBADO, verificador PASA) |
-| 06 | en curso |
+| 06 | hecho (revisor APROBADO, verificador PASA) |
 
 ## Mejoras pendientes (no bloqueantes)
 - T01 (revisor): faltan tests de «Mazo agotado» a mitad de turno (1 carta robada y mazo vacío) y de mazo vaciado con la carta 2 que aún infecta (el comportamiento ya es correcto).
@@ -30,3 +30,4 @@
 - T05 (decisiones aceptadas por el jefe, a enseñar al usuario): epidemias/modo/eventos resaltan el valor actual antes de responder; en la mano se pueden marcar más de n (Confirmar solo con n exactas); textos de las preguntas propuestos por el desarrollador.
 - T05 (revisor): la lista de la infección inicial se arma en index.html (mover a logica.js con test); GUIA_SEL puede conservar cartas repartidas desde Jugadores; se pierde el foco al marcar carta o elegir nº de jugadores.
 - T05 (verificador): botón Confirmar deshabilitado de la mano a 2,69:1 (opacidad .5; exento WCAG, el contador sí cumple).
+- T06 (revisor): en apaisado bajo `main.turno .filtros` conserva `margin:0 -14px` sin el padding que compensaba (estético; medido sin desborde).

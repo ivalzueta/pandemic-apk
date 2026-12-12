@@ -455,6 +455,26 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 main.turno .ftr{min-width:0}
 main.turno .ftr .sy{width:20px;height:20px}
+main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* 5 o 6 botones (con Eventos) siempre en una fila */
+/* Pantallas bajas (375x667, 360x640 y apaisado bajo): cabecera del turno y progreso compactos para que la pregunta,
+   sus botones y el principio de la lista entren sin desplazar. Solo dentro de la guía. */
+@media (max-height:700px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  .guia{gap:10px;padding-top:8px}
+  .g-cab{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+  .g-nombre{font-size:clamp(26px,8vw,40px)}
+  .g-cab .chips{flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .g-prog{flex-direction:row;align-items:center;gap:12px}
+  .g-prog .num{font-size:15px;white-space:nowrap}
+  .g-prog .num b{font-size:22px}
+  .g-bar{flex:1}
+  .g-q{font-size:24px;margin:0 2px}
+  .g-btn{min-height:56px;font-size:20px}
+  .g-btn.g-uno,.g-resp{margin-top:0}
+  .g-tasa b{font-size:44px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  main.turno .filtros{position:static;padding:0 0 8px}   /* sin barra fija: no se come el alto escaso */
+}
 
 /* ---- Diseño adaptable ----
    Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
