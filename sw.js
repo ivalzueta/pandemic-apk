@@ -1,4 +1,4 @@
-const CACHE = 'pandemic-v36';
+const CACHE = 'pandemic-v37';
 const FILES = ['./', 'index.html', 'logica.js', 'mapa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2', 'fonts/ibm-plex-mono-500.woff2', 'fonts/ibm-plex-sans.woff2'];
 

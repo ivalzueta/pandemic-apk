@@ -157,6 +157,15 @@ function proximasInfecciones(inf, sel, max=8){
   return { filas: todas.slice(0, max), mas: Math.max(0, todas.length - max) };
 }
 
+/* Tono (0-360, HSL) del indicador de probabilidad: 120 (verde) en la p más baja de la lista, 0 (rojo) en la
+   más alta, interpolado en continuo. Si todas valen igual, 60 (ámbar). null si p <= 0 (gris). */
+function colorProb(p, pmin, pmax){
+  if (!(p > 0)) return null;
+  if (!(pmax > pmin)) return 60;
+  const t = Math.min(1, Math.max(0, (p - pmin) / (pmax - pmin)));
+  return 120 * (1 - t);
+}
+
 /* Estado de una ciudad en el mazo de infección: 'top' (montón superior), 'deck' (en el mazo
    pero no arriba), 'discard' o 'removed'. null si la carta no está en el seguimiento. */
 function cityState(inf, id){
@@ -445,7 +454,7 @@ function listaGuiaInfeccion(inf, sel){
   };
 }
 
-const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, cityState, drawInfection,
+const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, colorProb, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, listaGuiaInfeccion };
 

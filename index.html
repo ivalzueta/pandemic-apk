@@ -101,6 +101,8 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .prox .pp{font:600 16px/1 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
 .prox .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ground)}
 .prox .bar i{display:block;height:100%;width:var(--w);background:var(--rc)}
+.prox .ley{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.prox .ley i{flex:1;min-width:30px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(120 90% 62%),hsl(90 90% 62%),hsl(60 90% 62%),hsl(30 90% 62%),hsl(0 90% 62%))}
 .prox .mas{margin:0;font-size:12px;color:var(--mut)}
 .prox .vacio{margin:0;padding:12px;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center}
 /* Filtro de colores. Alto: 44 + 8 de separación. */
@@ -404,6 +406,20 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   main.turno .filtros{position:static;padding:0 0 8px}   /* sin barra fija: no se come el alto escaso */
 }
 
+/* Mapa apaisado (cualquier alto: móvil y tablet): filtros en columna a la izquierda, el mapa en el centro y
+   a la derecha una columna de max(160px, 11vw) con la lista de ciudades (scroll propio) sobre el dock (Epidemia). */
+@media (orientation:landscape){
+  body:has(main.mapa){--dockh:0px;--proxw:max(160px,11vw)}
+  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));flex-direction:row;gap:8px}
+  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
+  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  main.mapa .prox{width:var(--proxw);height:auto;margin-bottom:60px;padding-top:0;flex:none}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
+  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
+  body:has(main.mapa) #dock{left:auto;width:calc(var(--proxw) + max(8px,env(safe-area-inset-right)));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
+  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
+  body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
+}
+
 /* ---- Diseño adaptable ----
    Móvil apaisado (alto <= 540 px): márgenes laterales seguros (muesca) en todas las pestañas. */
 @media (orientation:landscape) and (max-height:540px){
@@ -418,15 +434,6 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
      filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
      mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. main llega al borde derecho:
      la columna derecha (lista «Próximas infecciones» sobre el dock) va dentro de él. */
-  body:has(main.mapa){--dockh:0px}
-  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px var(--padl);flex-direction:row;gap:8px}
-  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
-  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
-  /* La lista pasa a la columna derecha, encima del dock (Epidemia): una columna con scroll propio. */
-  main.mapa .prox{width:calc(var(--dockw) + env(safe-area-inset-right) - max(8px,env(safe-area-inset-right)));height:auto;margin-bottom:60px;padding-top:0}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
-  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
-  body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
-  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
   /* Tablero apaisado: filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
      en columna a la derecha; la lista ocupa el centro. */
   body:has(main.board) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0;background:none}
@@ -838,6 +845,7 @@ function medirMapa(reencuadrar, ajustar=false){
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
+matchMedia('(orientation:landscape)').addEventListener('change', () => { if (tab==='mapa') { reenc = true; render(); } });   // la lista cambia de tamaño al girar
 // Safari iOS: que el pellizco no haga zoom de la página.
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
@@ -848,17 +856,19 @@ function viewMapa(){
 }
 
 /* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
+const esApaisado = () => matchMedia('(orientation:landscape)').matches;
 function proximas(I){
-  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa);
+  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() ? Infinity : 8);   // apaisado: todas, con scroll
+  const ps = filas.map(c => c.p), pmin = Math.min(...ps), pmax = Math.max(...ps);
   let cuerpo;
   if (filas.length) {
-    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
+    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
     cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
   } else {
     const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
     cuerpo = `<p class="vacio">${texto}</p>`;
   }
-  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${cuerpo}</section>`;
+  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${filas.length?'<div class="ley" data-leyenda aria-hidden="true"><span>menos</span><i></i><span>más</span></div>':''}${cuerpo}</section>`;
 }
 
 

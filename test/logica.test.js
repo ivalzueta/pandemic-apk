@@ -641,6 +641,20 @@ test('fraseRiesgo: mazo agotado devuelve null', () => {
   assert.equal(L.fraseRiesgo(mazoJ([10, 10, true], [10, 10, true])), null);
 });
 
+test('colorProb: verde (120) en la p mínima, rojo (0) en la máxima, continuo en medio', () => {
+  assert.equal(L.colorProb(0.1, 0.1, 0.5), 120);
+  assert.equal(L.colorProb(0.5, 0.1, 0.5), 0);
+  assert.ok(Math.abs(L.colorProb(0.3, 0.1, 0.5) - 60) < 1e-9);
+  assert.ok(L.colorProb(0.2, 0.1, 0.5) > L.colorProb(0.4, 0.1, 0.5));
+});
+
+test('colorProb: todas iguales da ámbar (60); p = 0 da null; fuera de rango se acota', () => {
+  assert.equal(L.colorProb(0.25, 0.25, 0.25), 60);
+  assert.equal(L.colorProb(0, 0, 0.5), null);
+  assert.equal(L.colorProb(0.9, 0.1, 0.5), 0);
+  assert.equal(L.colorProb(0.05, 0.1, 0.5), 120);
+});
+
 /* ---------- proximasInfecciones (lista «Próximas infecciones» del Mapa) ---------- */
 const nom = c => L.CITIES[c.id].name;
 const porNombre = (a, b) => a.localeCompare(b, 'es');
