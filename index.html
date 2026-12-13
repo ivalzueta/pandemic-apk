@@ -300,13 +300,19 @@ main.mapa>.avisos{flex:none;display:flex;flex-direction:column;gap:4px;margin:0 
 .avisos .avisoinf.pred button{flex:none;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:700 14px var(--f-disp);letter-spacing:.06em;text-transform:uppercase}
 .avisos .avisoinf.noche{border-color:var(--line2)}
 .avisos .avisoinf .ic{width:18px;height:18px;color:var(--focus)}
-/* Eventos del Mapa (Noche tranquila, Predicción): fila compacta sobre Epidemia e Infectar. */
-#dock .in{flex-wrap:wrap}
-#dock .evs{flex:1 1 100%;display:flex;gap:8px}
-#dock .btn.ev{flex:1;min-width:0;min-height:44px;padding:0 10px;gap:6px;background:var(--s1);color:var(--tx);font-size:15px;letter-spacing:.06em}
-#dock .btn.ev .ic{width:20px;height:20px;color:var(--focus)}
-#dock .btn.ev[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus)}
-@media not (orientation:landscape){ body:has(#dock .evs){--dockh:116px} }   /* 44 de eventos + 8 de hueco + 54 + 10 de padding */
+/* Acciones del Mapa (eventos, Epidemia, Infectar): arriba, bajo los filtros (vertical) o sobre la lista (apaisado). */
+body:has(main.mapa){--dockh:0px}
+main.mapa .acc{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.acc .evs{flex:1 1 100%;display:flex;gap:6px}
+.acc .btn{margin:0}
+.acc .btn:disabled{opacity:.4}
+.acc .btn.ev{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:50px;padding:3px 4px;background:var(--s1);color:var(--tx);font-size:12px;line-height:1.1;letter-spacing:.03em;text-align:center}
+.acc .btn.ev .ic{width:20px;height:20px;color:var(--focus)}
+.acc .btn.ev[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus)}
+.acc .btn.main,.acc .btn.go{min-height:46px;font-size:16px}
+.acc .btn.main{flex:1.2}.acc .btn.go{flex:1}
+main.mapa>.der{display:contents}
+@media not (orientation:landscape){ main.mapa>.filtros{order:0} main.mapa .acc{order:1} main.mapa>.avisos{order:2} main.mapa>.map{order:3} main.mapa .prox{order:4} }
 .prox .ord{flex:none;margin:0 -3px;font:700 15px/1 var(--f-disp);color:var(--focus)}
 .prox li.elegida{padding:0 10px}
 .prox li.fuera{opacity:.45}
@@ -436,15 +442,14 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   main.mapa>.avisos button{pointer-events:auto}
   main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
-  main.mapa .prox{width:var(--proxw);height:auto;margin-bottom:112px;padding-top:0;flex:none}   /* 112 = dos botones de 52 apilados + 2 de hueco + 6 de padding inferior del dock */
+  main.mapa>.der{display:flex;flex-direction:column;gap:6px;width:var(--proxw);flex:none;min-height:0}
+  main.mapa .acc{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0}
+  .acc .evs{flex:none;gap:2px}
+  .acc .btn.ev{min-height:46px;padding:3px 1px;font-size:10px;letter-spacing:0;gap:1px}
+  .acc .btn.ev .ic{width:18px;height:18px}
+  .acc .btn.main,.acc .btn.go{flex:none;min-height:40px;padding:0 10px;font-size:15px}
+  main.mapa .prox{width:auto;height:auto;margin:0;padding-top:0;flex:1 1 0;min-height:0}
   main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
-  body:has(main.mapa) #dock{left:auto;width:calc(var(--proxw) + max(8px,env(safe-area-inset-right)));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
-  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px;min-height:52px}
-  body:has(main.mapa) #dock .in{flex-direction:column;flex-wrap:nowrap;gap:2px}
-  body:has(main.mapa) #dock .evs{flex:none;gap:2px}
-  body:has(main.mapa) #dock .btn.ev{flex:1 1 0;flex-direction:column;justify-content:center;gap:1px;min-height:50px;padding:3px 4px;font-size:12px;line-height:1.05;letter-spacing:.03em;text-align:center}
-  body:has(main.mapa) #dock .btn.ev .ic{width:18px;height:18px}
-  body:has(main.mapa):has(#dock .evs) main.mapa .prox{margin-bottom:164px}   /* 112 + 50 de eventos + 2 de hueco */
   body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
@@ -498,6 +503,7 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="5" width="11" height="15" rx="2.2"/><path d="M8 5l.8-1.2A2 2 0 0110.4 3H17a3.5 3.5 0 013.5 3.5V15a2 2 0 01-1.5 1.9"/><path d="M7 11h4M7 14h2.5"/></symbol>
   <symbol id="i-infectar" viewBox="0 0 24 24"><rect x="4" y="3.5" width="11" height="15" rx="2.2"/><path d="M18 8.5l2.5 2M18 14l2.5-2M18 11h3"/><path d="M7.5 9.5l5 5M12.5 9.5l-5 5"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z"/><path d="M16.5 3.5v3M15 5h3"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6z"/><path d="M12 9v6M9 12h6"/></symbol>
   <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -569,7 +575,7 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H})); }catch(e){} }
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
-function undo(){ if (!H.length) return; PRED = null; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
+function undo(){ if (!H.length) return; PRED = null; RES = null; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
 
 /* ---------- Consultas de lógica (reglas en logica.js) ---------- */
 const rate = () => Logica.infectionRate(S.inf.epi);
@@ -886,11 +892,22 @@ document.addEventListener('gesturestart', e=>e.preventDefault());
 let INF_ACT = null;
 /* Modo Predicción del Mapa (estado de vista, fuera de S): cartas tocadas en orden. null = inactivo. */
 let PRED = null;
+/* Modo Población resiliente del Mapa (estado de vista): se elige una carta del descarte para eliminarla del juego. null = inactivo. */
+let RES = null;
 function avisoInfectar(){
   const P = Logica.pasoGuia(S);
   if (P.fase==='infeccion') return { k:P.k-1, n:P.n };
   if (INF_ACT){ const k = (S.inf.robadas||0)-INF_ACT.base; if (k>=0 && k<INF_ACT.n) return { k, n:INF_ACT.n }; }
   return null;
+}
+/* Botones de acción del Mapa (arriba, en el contenido). Eventos solo si la partida los usa. */
+function accionesMapa(){
+  const aviso = !!avisoInfectar(), pred = !!PRED, res = !!RES;
+  const off = !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || aviso || pred || res;
+  const predOff = !pred && (res || aviso || !Logica.candidatasPrediccion(S.inf).n);   // Predicción: ni con otro modo/aviso activo ni sin cartas en el mazo
+  const resOff = !res && (pred || aviso || !S.inf.discard.length);
+  const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}">${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff?' disabled':''}>${ic('ojo')}<span>Predicción</span></button><button class="btn ev" data-a="res" data-evento="resiliente" aria-pressed="${res}"${resOff?' disabled':''}>${ic('escudo')}<span>Población resiliente</span></button></div>` : '';
+  return `<div class="acc">${evs}<button class="btn alarm main" data-a="epi"${pred||res?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button></div>`;
 }
 function viewMapa(){
   const I = S.inf;
@@ -900,9 +917,10 @@ function viewMapa(){
     const n = Logica.candidatasPrediccion(I).n, k = PRED.ids.length;
     aviso += `<div class="avisoinf pred" data-prediccion data-k="${k}" data-n="${n}" role="status"><span>Predicción · toca las cartas de arriba en orden · ${k} de ${n}</span><button type="button" data-a="predCancel">Cancelar</button></div>`;
   }
+  if (RES) aviso += `<div class="avisoinf pred" data-resiliente role="status"><span>Población resiliente · toca la ciudad del descarte que quieres eliminar</span><button type="button" data-a="resCancel">Cancelar</button></div>`;
   if (I.noche) aviso += `<div class="avisoinf noche" data-noche role="status">${ic('luna')}<span>Noche tranquila: el próximo Infectar no infecta</span></div>`;
   if (aviso) aviso = `<div class="avisos">${aviso}</div>`;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)).replace('<div class="map">', aviso+'<div class="map">') + proximas(I);
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)).replace('<div class="map">', aviso+'<div class="map">') + `<div class="der">${accionesMapa()}${proximas(I)}</div>`;
 }
 
 /* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
@@ -913,11 +931,12 @@ const ordinal = k => `${k}.º`;
 function filaProx(c, pmin, pmax, modo, orden){
   const nm = CITIES[c.id].name, ord = orden ? `<span class="ord" data-orden="${orden}">${ordinal(orden)}</span>` : '';
   const mas = modo==='infectar' || modo==='pred' ? '<svg class="mas-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' : '';
-  const cont = `<i class="dot" aria-hidden="true"></i>${ord}<span class="nm">${nm}</span><span class="pp">${pct(c.p)}</span>${mas}`;
-  const cls = modo==='infectar' || modo==='pred' ? 'sel' : modo==='elegida' ? 'sel elegida' : modo==='fuera' ? 'fuera' : '';
+  const cont = `<i class="dot" aria-hidden="true"></i>${ord}<span class="nm">${nm}</span>${modo==='res'?'':`<span class="pp">${pct(c.p)}</span>`}${mas}`;
+  const cls = modo==='infectar' || modo==='pred' || modo==='res' ? 'sel' : modo==='elegida' ? 'sel elegida' : modo==='fuera' ? 'fuera' : '';
   const cuerpo = modo==='infectar' ? `<button type="button" data-a="draw" data-id="${c.id}" aria-label="Infectar ${nm}">${cont}</button>`
-    : modo==='pred' ? `<button type="button" data-a="predCarta" data-id="${c.id}" aria-label="${nm} sale después">${cont}</button>` : cont;
-  return `<li${cls?` class="${cls}"`:''} data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)">${cuerpo}<span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`;
+    : modo==='pred' ? `<button type="button" data-a="predCarta" data-id="${c.id}" aria-label="${nm} sale después">${cont}</button>`
+    : modo==='res' ? `<button type="button" data-a="resCarta" data-id="${c.id}" aria-label="Eliminar ${nm} del juego">${cont}</button>` : cont;
+  return `<li${cls?` class="${cls}"`:''} data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)">${cuerpo}${modo==='res'?'':`<span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span>`}</li>`;
 }
 /* Modo Predicción: solo las candidatas (Logica.candidatasPrediccion) del color elegido, por p desc y nombre. */
 function filasPrediccion(I){
@@ -927,10 +946,19 @@ function filasPrediccion(I){
     .sort((a, b) => b.p - a.p || nom(a.id).localeCompare(nom(b.id), 'es'))
     .map(c => ({ c, modo: PRED.ids.includes(c.id) ? 'elegida' : C.tocables.includes(c.id) ? 'pred' : 'fuera', orden: PRED.ids.indexOf(c.id)+1 || 0 }));
 }
+/* Modo Población resiliente: solo el descarte (del color elegido), por nombre. */
+function filasResiliente(I){
+  const nom = id => CITIES[id].name;
+  return I.discard.filter(id => FILTROS.mapa==='todos' || CITIES[id].col===FILTROS.mapa)
+    .map(id => ({ id, col:CITIES[id].col, p:0 }))
+    .sort((a, b) => nom(a.id).localeCompare(nom(b.id), 'es'))
+    .map(c => ({ c, modo:'res', orden:0 }));
+}
 function proximas(I){
-  const sel = !PRED && !!avisoInfectar();   // con el aviso activo las filas son botones y se muestran todas (con scroll)
+  const sel = !PRED && !RES && !!avisoInfectar();   // con el aviso activo las filas son botones y se muestran todas (con scroll)
   let filas, mas = 0;
-  if (PRED) filas = filasPrediccion(I);
+  if (RES) filas = filasResiliente(I);
+  else if (PRED) filas = filasPrediccion(I);
   else {
     const r = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() || sel ? Infinity : 8);   // apaisado: todas, con scroll
     const ord = Logica.ordenConocido(I);
@@ -938,16 +966,16 @@ function proximas(I){
     filas = r.filas   // las de orden conocido ya vienen delante, en su orden
       .map(c => ({ c, modo: sel ? 'infectar' : 'ver', orden: ord[c.id] || 0 }));
   }
-  const ps = filas.map(f => f.c.p).filter(p => p > 0), pmin = Math.min(...ps), pmax = Math.max(...ps);
+  const ps = RES ? [] : filas.map(f => f.c.p).filter(p => p > 0), pmin = Math.min(...ps), pmax = Math.max(...ps);
   let cuerpo;
   if (filas.length) {
     const items = filas.map(f => filaProx(f.c, pmin, pmax, f.modo, f.orden)).join('');
     cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
   } else {
-    const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
+    const texto = RES ? 'El descarte está vacío' : FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
     cuerpo = `<p class="vacio">${texto}</p>`;
   }
-  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${filas.length?'<div class="ley" data-leyenda aria-hidden="true"><span>menos</span><i></i><span>más</span></div>':''}${cuerpo}</section>`;
+  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">${RES?'Descarte de infección':'Próximas infecciones'}</span></div>${filas.length&&!RES?'<div class="ley" data-leyenda aria-hidden="true"><span>menos</span><i></i><span>más</span></div>':''}${cuerpo}</section>`;
 }
 
 
@@ -1133,7 +1161,7 @@ function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
-  if (entra) PRED = null;   // el modo Predicción no sobrevive a un cambio de pestaña
+  if (entra){ PRED = null; RES = null; }   // los modos Predicción y Población resiliente no sobrevive a un cambio de pestaña
   if (entra && tab==='board') FILTROS.infeccion = 'todos';
   const pr0 = !entra && !reenc && tab==='mapa' ? app.querySelector('[data-lista="proximas"]') : null, prTop = pr0 ? pr0.scrollTop : 0;   // la lista conserva el scroll entre repintados
   app.innerHTML = tab==='turno' ? viewTurno() : tab==='mapa' ? viewMapa() : viewBoard();
@@ -1152,14 +1180,6 @@ function render(){
   $('#undoBtn').disabled = !H.length;
   let d = '';
   if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
-  if (tab==='mapa'){
-    const aviso = !!avisoInfectar(), pred = !!PRED;
-    const off = !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || aviso || pred;
-    // Eventos (solo si la partida los usa): Predicción no se puede abrir con el aviso de Infectar activo ni sin cartas en el mazo.
-    const predOff = !pred && (aviso || !Logica.candidatasPrediccion(S.inf).n);
-    const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}">${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff?' disabled':''}>${ic('ojo')}<span>Predicción</span></button></div>` : '';
-    d = `${evs}<button class="btn alarm main" data-a="epi"${pred?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button>`;
-  }
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
 }
@@ -1229,6 +1249,7 @@ const ACT = {
   },
   close:()=>closeModal(),
   draw:(id)=>{
+    if (RES){ ACT.resCarta(id); return; }   // en modo Población resiliente, el toque en el mapa elige la carta del descarte
     if (PRED){ ACT.predCarta(id); return; }   // en modo Predicción, el toque en el mapa elige la carta
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
     if (!st) return;
@@ -1242,7 +1263,7 @@ const ACT = {
     commit(()=>{ S = Logica.removeFromGame(S, id); });
   },
   infectar:()=>{
-    if (PRED || !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || avisoInfectar()) return;
+    if (PRED || RES || !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || avisoInfectar()) return;
     const noche = !!S.inf.noche, nx = Logica.infectarRobos(S);   // con Noche tranquila no se abre el modo infección
     if (JSON.stringify(nx)===JSON.stringify(S)) return;
     haptic(10); INF_ACT = noche ? null : { base:S.inf.robadas||0, n:rate() }; commit(()=>{ S = nx; });
@@ -1251,10 +1272,23 @@ const ACT = {
   noche:()=>{ haptic(8); commit(()=>{ S = Logica.alternarNoche(S); }); },
   pred:()=>{
     if (PRED){ PRED = null; render(); return; }
-    if (avisoInfectar() || !Logica.candidatasPrediccion(S.inf).n) return;
+    if (RES || avisoInfectar() || !Logica.candidatasPrediccion(S.inf).n) return;
     haptic(8); PRED = { ids:[] }; render();
   },
   predCancel:()=>{ PRED = null; render(); },
+  res:()=>{
+    if (RES){ RES = null; render(); return; }
+    if (PRED || avisoInfectar() || !S.inf.discard.length) return;
+    haptic(8); RES = {}; render();
+  },
+  resCancel:()=>{ RES = null; render(); },
+  resCarta:(id)=>{
+    if (!RES) return;
+    const name = CITIES[id].name;
+    if (!S.inf.discard.includes(id)){ toast(`${name} no está en el descarte`); return; }
+    haptic(10); RES = null;
+    commit(()=>{ S = Logica.removeFromGame(S, id); }); toast(`${name} eliminada del juego`, true);
+  },
   predCarta:(id)=>{
     if (!PRED || !Logica.candidatasPrediccion(S.inf, PRED.ids).tocables.includes(id)) return;
     haptic(8); PRED.ids.push(id);
@@ -1263,7 +1297,7 @@ const ACT = {
     if (JSON.stringify(nx)===JSON.stringify(S)){ render(); return; }
     commit(()=>{ S = nx; }); toast('Predicción registrada', true);
   },
-  epi:()=>{ if (PRED) return; if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
+  epi:()=>{ if (PRED || RES) return; if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
   epiPick:(id)=>{
     const name = id>=0 ? CITIES[id].name : '';
     const shuffled = S.inf.discard.length + (id>=0?1:0);
@@ -1278,7 +1312,7 @@ const ACT = {
       <button class="btn go" data-a="close">Seguir</button>`);
   },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='turno'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; PRED=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; PRED=null; RES=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
