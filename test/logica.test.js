@@ -726,3 +726,12 @@ test('proximasInfecciones: mazo vacío da lista vacía, el máximo es configurab
   assert.deepEqual([r.filas.length, r.mas], [3, 45]);
   assert.equal(J(inf), antes);
 });
+
+test('proximasInfecciones: las de orden conocido salen siempre delante, por posición, aunque p=0, y no se recortan', () => {
+  const inf = { ...sinCartas, groups: [[...Array(20).keys()].slice(3), [2], [1], [0]], epi: 0 };
+  const r = L.proximasInfecciones(inf, 'todos', 2);
+  assert.deepEqual(r.filas.slice(0, 3).map(c => c.id), [0, 1, 2]);
+  assert.equal(r.filas.length, 3);
+  assert.equal(r.filas[2].p, 0);
+  assert.equal(r.mas, 0);   // el resto del mazo tiene p=0 y no se lista
+});

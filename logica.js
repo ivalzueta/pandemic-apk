@@ -149,13 +149,18 @@ function filtrarLista(lista, sel){
 
 /* «Próximas infecciones» del Mapa: las cartas que pueden salir en el próximo robo (p > 0 de listaInfeccion, de
    cualquier montón: con el montón superior más corto que la tasa entra también el siguiente) del color sel
-   ('B'|'Y'|'K'|'R'|'todos'), ordenadas por p descendente y luego por nombre (es), recortadas a `max` filas.
+   ('B'|'Y'|'K'|'R'|'todos'), ordenadas por p descendente y luego por nombre (es), recortadas a `max` filas. Las de orden conocido
+   (ordenConocido, aunque p=0) van siempre delante, por posición, y no se recortan.
    Devuelve { filas:[{id,col,p}], mas } con `mas` = las que no caben. Mazo vacío: { filas:[], mas:0 }.
    No muta la entrada. */
 function proximasInfecciones(inf, sel, max=8){
-  const todas = listaInfeccion(inf).flatMap(m => m.cartas).filter(c => c.p > 0 && (sel==='todos' || c.col===sel))
-    .sort((a, b) => b.p - a.p || CITIES[a.id].name.localeCompare(CITIES[b.id].name, 'es'));
-  return { filas: todas.slice(0, max), mas: Math.max(0, todas.length - max) };
+  const ord = ordenConocido(inf), nom = c => CITIES[c.id].name;
+  const cartas = listaInfeccion(inf).flatMap(m => m.cartas).filter(c => sel==='todos' || c.col===sel);
+  const conocidas = cartas.filter(c => ord[c.id]).sort((a, b) => ord[a.id] - ord[b.id]);
+  const resto = cartas.filter(c => !ord[c.id] && c.p > 0)
+    .sort((a, b) => b.p - a.p || nom(a).localeCompare(nom(b), 'es'));
+  const hueco = Math.max(0, max - conocidas.length);   // las de orden conocido nunca se recortan
+  return { filas: [...conocidas, ...resto.slice(0, hueco)], mas: Math.max(0, resto.length - hueco) };
 }
 
 /* Tono (0-360, HSL) del indicador de probabilidad: 120 (verde) en la p más baja de la lista, 0 (rojo) en la

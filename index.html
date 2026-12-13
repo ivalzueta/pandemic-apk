@@ -933,12 +933,12 @@ function proximas(I){
   if (PRED) filas = filasPrediccion(I);
   else {
     const r = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() || sel ? Infinity : 8);   // apaisado: todas, con scroll
-    const ord = Logica.ordenConocido(I), pos = id => ord[id] || Infinity;
+    const ord = Logica.ordenConocido(I);
     mas = r.mas;
-    filas = r.filas.sort((a, b) => b.p - a.p || pos(a.id) - pos(b.id))   // tras una Predicción, las de orden conocido van en su orden
+    filas = r.filas   // las de orden conocido ya vienen delante, en su orden
       .map(c => ({ c, modo: sel ? 'infectar' : 'ver', orden: ord[c.id] || 0 }));
   }
-  const ps = filas.map(f => f.c.p), pmin = Math.min(...ps), pmax = Math.max(...ps);
+  const ps = filas.map(f => f.c.p).filter(p => p > 0), pmin = Math.min(...ps), pmax = Math.max(...ps);
   let cuerpo;
   if (filas.length) {
     const items = filas.map(f => filaProx(f.c, pmin, pmax, f.modo, f.orden)).join('');
