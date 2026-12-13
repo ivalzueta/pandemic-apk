@@ -358,3 +358,17 @@ test('listaGuiaInfeccion: probables por p desc y nombre; resto por nombre; sin d
   assert.ok([...R.probables, ...R.resto].every(c => c.col === 'R'));
   assert.equal(R.probables.length + R.resto.length, enMazo.filter(i => L.CITIES[i].col === 'R').length);
 });
+
+test('infectarRobos: resta 2 cartas del mazo en cualquier modo, o las que queden', () => {
+  const total = x => x.pl.piles.reduce((a, p) => a + p.n, 0);
+  for (const modo of ['sinApuntar', 'apuntando']) {
+    const S = partida({ modo }), t = L.infectarRobos(S);
+    assert.equal(total(t) - total(S), 2);
+    assert.equal(t.pl.drawn.length, S.pl.drawn.length);
+    assert.equal(L.pasoGuia(t).fase, 'infeccion');
+  }
+  const u = L.infectarRobos(L.aplicarGuia(partida(), { tipo: 'no' }));
+  assert.equal(L.pasoGuia(u).fase, 'infeccion');
+  const sin = L.fresh();
+  assert.equal(J(L.infectarRobos(sin)), J(sin));
+});

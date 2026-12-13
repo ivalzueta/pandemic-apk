@@ -356,6 +356,14 @@ function pasoGuia(state){
   return { fase:'infeccion', paso:'infeccion', ...base, k:di+1, n:tasa };
 }
 
+/* «Infectar» del Mapa: resta 2 cartas del mazo de jugadores (las que queden si hay menos), sin identificarlas,
+   en cualquier modo y fase. Sin montones devuelve un estado igual. */
+function infectarRobos(state){
+  let S = clone(state);
+  for (let i=0; i<2; i++) S = drawPlayer(S, null);
+  return S;
+}
+
 const nombreValido = (n, i) => (typeof n==='string' && n.trim()) || `Jugador ${i+1}`;
 
 /* Aplica una respuesta al paso actual y devuelve el estado siguiente (sin mutar el de entrada). Una respuesta
@@ -456,7 +464,7 @@ function listaGuiaInfeccion(inf, sel){
 
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, colorProb, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, listaGuiaInfeccion };
+  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, infectarRobos, listaGuiaInfeccion };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;

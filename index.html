@@ -289,6 +289,9 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 #dock .btn-s:active,#dock .btn-p:active{transform:scale(.97)}
 #dock .btn-s:disabled,#dock .btn-p:disabled{opacity:.4}
 #dock:empty{display:none}
+#dock .btn.go{flex:1}
+#dock .btn:disabled{opacity:.4}
+main.mapa>.avisoinf{flex:none;margin:0 0 6px;padding:6px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--focus);color:var(--tx);font:700 14px/18px var(--f-body);text-align:center}
 
 /* ---- Navegación ---- */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
@@ -411,12 +414,14 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
 @media (orientation:landscape){
   body:has(main.mapa){--dockh:0px;--proxw:max(160px,11vw)}
   main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));flex-direction:row;gap:8px}
+  main.mapa>.avisoinf{position:absolute;z-index:3;top:6px;left:calc(max(14px,env(safe-area-inset-left)) + 68px);margin:0;pointer-events:none}
   main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
   main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
-  main.mapa .prox{width:var(--proxw);height:auto;margin-bottom:60px;padding-top:0;flex:none}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
+  main.mapa .prox{width:var(--proxw);height:auto;margin-bottom:112px;padding-top:0;flex:none}   /* 112 = dos botones de 52 apilados + 2 de hueco + 6 de padding inferior del dock */
   main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
   body:has(main.mapa) #dock{left:auto;width:calc(var(--proxw) + max(8px,env(safe-area-inset-right)));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
-  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
+  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px;min-height:52px}
+  body:has(main.mapa) #dock .in{flex-direction:column;gap:2px}
   body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
@@ -468,6 +473,7 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="2.5" r=".6"/><circle cx="12" cy="21.5" r=".6"/><circle cx="2.5" cy="12" r=".6"/><circle cx="21.5" cy="12" r=".6"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="5" width="11" height="15" rx="2.2"/><path d="M8 5l.8-1.2A2 2 0 0110.4 3H17a3.5 3.5 0 013.5 3.5V15a2 2 0 01-1.5 1.9"/><path d="M7 11h4M7 14h2.5"/></symbol>
+  <symbol id="i-infectar" viewBox="0 0 24 24"><rect x="4" y="3.5" width="11" height="15" rx="2.2"/><path d="M18 8.5l2.5 2M18 14l2.5-2M18 11h3"/><path d="M7.5 9.5l5 5M12.5 9.5l-5 5"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -850,9 +856,20 @@ matchMedia('(orientation:landscape)').addEventListener('change', () => { if (tab
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
+/* Aviso de infección del Mapa: en la fase `infeccion` de la guía usa su k y n; si no, cuenta los toques desde
+   que se pulsó Infectar (INF_ACT, estado de vista) con n = tasa actual. */
+let INF_ACT = null;
+function avisoInfectar(){
+  const P = Logica.pasoGuia(S);
+  if (P.fase==='infeccion') return { k:P.k-1, n:P.n };
+  if (INF_ACT){ const k = (S.inf.robadas||0)-INF_ACT.base; if (k>=0 && k<INF_ACT.n) return { k, n:INF_ACT.n }; }
+  return null;
+}
 function viewMapa(){
   const I = S.inf;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)) + proximas(I);
+  const A = avisoInfectar();
+  const aviso = A ? `<div class="avisoinf" data-infectar data-k="${A.k}" data-n="${A.n}" role="status">Infecta ${A.n} ciudades · ${A.k} de ${A.n}</div>` : '';
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)).replace('<div class="map">', aviso+'<div class="map">') + proximas(I);
 }
 
 /* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
@@ -1069,7 +1086,11 @@ function render(){
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
+  if (tab==='mapa'){
+    const off = !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || !!avisoInfectar();
+    d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button>`;
+  }
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
 }
@@ -1150,6 +1171,12 @@ const ACT = {
     if (!confirm(`¿Eliminar ${CITIES[id].name} del juego (Población resiliente)?`)) return;
     commit(()=>{ S = Logica.removeFromGame(S, id); });
   },
+  infectar:()=>{
+    if (!S.pl.piles || Logica.pasoGuia(S).fase==='fin' || avisoInfectar()) return;
+    const nx = Logica.infectarRobos(S);
+    if (JSON.stringify(nx)===JSON.stringify(S)) return;
+    haptic(10); INF_ACT = { base:S.inf.robadas||0, n:rate() }; commit(()=>{ S = nx; });
+  },
   epi:()=>{ if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
   epiPick:(id)=>{
     const name = id>=0 ? CITIES[id].name : '';
@@ -1165,7 +1192,7 @@ const ACT = {
       <button class="btn go" data-a="close">Seguir</button>`);
   },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='turno'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
