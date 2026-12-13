@@ -99,6 +99,9 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .prox .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .prox .nm{flex:1;min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .prox .pp{font:600 16px/1 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.prox li.sel{padding:0;min-height:44px;border-color:var(--focus);background:#1B3240}
+.prox li.sel button{flex:1;align-self:stretch;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.prox .mas-i{width:18px;height:18px;flex:none;fill:none;stroke:var(--focus);stroke-width:2.4;stroke-linecap:round}
 .prox .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ground)}
 .prox .bar i{display:block;height:100%;width:var(--w);background:var(--rc)}
 .prox .ley{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
@@ -875,11 +878,15 @@ function viewMapa(){
 /* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
 const esApaisado = () => matchMedia('(orientation:landscape)').matches;
 function proximas(I){
-  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() ? Infinity : 8);   // apaisado: todas, con scroll
+  const sel = !!avisoInfectar();   // con el aviso activo las filas son botones y se muestran todas (con scroll)
+  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() || sel ? Infinity : 8);   // apaisado: todas, con scroll
   const ps = filas.map(c => c.p), pmin = Math.min(...ps), pmax = Math.max(...ps);
   let cuerpo;
   if (filas.length) {
-    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
+    const items = filas.map(c => {
+      const cont = `<i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span>` + (sel ? '<svg class="mas-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' : '');
+      return `<li${sel?' class="sel"':''} data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)">${sel?`<button type="button" data-a="draw" data-id="${c.id}" aria-label="Infectar ${CITIES[c.id].name}">${cont}</button>`:cont}<span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`;
+    }).join('');
     cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
   } else {
     const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
@@ -1072,9 +1079,11 @@ function render(){
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
   if (entra && tab==='board') FILTROS.infeccion = 'todos';
+  const pr0 = !entra && !reenc && tab==='mapa' ? app.querySelector('[data-lista="proximas"]') : null, prTop = pr0 ? pr0.scrollTop : 0;   // la lista conserva el scroll entre repintados
   app.innerHTML = tab==='turno' ? viewTurno() : tab==='mapa' ? viewMapa() : viewBoard();
   app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' || tab==='turno' ? tab : ''); animTab = false;
   if (guiaArriba){ guiaArriba = false; window.scrollTo(0,0); }
+  if (prTop){ const pr = app.querySelector('[data-lista="proximas"]'); if (pr) pr.scrollTop = prTop; }
   if (tab==='mapa') medirMapa(entra || reenc);
   reenc = false;
   document.querySelectorAll('#tabs button').forEach(b=>{
