@@ -34,7 +34,7 @@ const clone = s => JSON.parse(JSON.stringify(s));
 
 function fresh(){
   return {
-    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0, robadas:0 },
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0, robadas:0, noche:false },
     pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'sinApuntar' },
     board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } },
     guia: guiaInicial()
@@ -67,6 +67,7 @@ function normalize(state){
   S.board = Object.assign({}, S.board, { outbreaks: Number.isInteger(o) ? clampOutbreaks(o) : 0, cures });
   if (S.pl && typeof S.pl === 'object') S.pl.modo = resolveModo(S.pl);
   if (S.inf && typeof S.inf === 'object' && !Number.isInteger(S.inf.robadas)) S.inf.robadas = 0;
+  if (S.inf && typeof S.inf === 'object') S.inf.noche = S.inf.noche === true;   // Noche tranquila pendiente
   S.guia = Object.assign(guiaInicial(), S.guia && typeof S.guia === 'object' ? S.guia : {});
   return S;
 }
@@ -357,11 +358,68 @@ function pasoGuia(state){
 }
 
 /* «Infectar» del Mapa: resta 2 cartas del mazo de jugadores (las que queden si hay menos), sin identificarlas,
-   en cualquier modo y fase. Sin montones devuelve un estado igual. */
+   en cualquier modo y fase. Sin montones devuelve un estado igual.
+   Con Noche tranquila activa (S.inf.noche) además la consume: apaga la noche y, si la guía queda en la fase de
+   infección de este turno, la da por hecha (baja la marca inf0 lo justo) y pasa al siguiente jugador. */
 function infectarRobos(state){
   let S = clone(state);
+  if (!S.pl.piles) return S;
   for (let i=0; i<2; i++) S = drawPlayer(S, null);
+  if (S.inf.noche!==true) return S;
+  S = normalize(S); S.inf.noche = false;
+  const P = pasoGuia(S);
+  if (P.fase==='infeccion') S.guia.inf0 = Math.min(S.guia.inf0, robadasInfeccion(S) - P.n);
+  return sincronizarTurno(S);
+}
+
+/* ---------- Eventos ---------- */
+/* Noche tranquila: activa o cancela el aviso (lo consume el siguiente Infectar). No muta la entrada. */
+function alternarNoche(state){
+  const S = normalize(state);
+  S.inf.noche = !S.inf.noche;
   return S;
+}
+
+/* Predicción: las n = min(6, cartas del mazo) cartas de arriba. Devuelve { n, ids, tocables }:
+   ids = cartas de los estratos superiores que suman las n (las que pueden estar arriba); tocables = las que aún se
+   pueden elegir después de `elegidas` (en orden) sin que la selección deje de poder completarse: de un estrato que las
+   n cubren del todo, cualquiera no elegida; del estrato cubierto en parte, solo mientras falten cartas de él. */
+const PREDICCION_MAX = 6;
+function candidatasPrediccion(inf, elegidas=[]){
+  const gs = inf.groups, n = Math.min(PREDICCION_MAX, gs.reduce((s,g)=>s+g.length,0));
+  const ids = [], tocables = [];
+  let rem = n;
+  for (let i=gs.length-1; i>=0 && rem>0; i--){
+    const g = gs[i], parcial = g.length>rem, enG = elegidas.filter(id=>g.includes(id)).length;
+    for (const id of g){
+      ids.push(id);
+      if (!elegidas.includes(id) && (!parcial || enG<rem)) tocables.push(id);
+    }
+    rem -= g.length;
+  }
+  return { n, ids, tocables };
+}
+
+/* Aplica una Predicción: ids son las n cartas de arriba en el orden en que saldrán (ids[0] primero). Si no son
+   válidas (ver candidatasPrediccion) devuelve el estado igual. Quita esas cartas de sus estratos, elimina los vacíos
+   y pone cada una como estrato de 1 encima, ids[0] arriba del todo. No muta la entrada. */
+function prediccion(state, ids){
+  const S = clone(state);
+  if (!Array.isArray(ids)) return S;
+  const { n } = candidatasPrediccion(S.inf);
+  if (!n || ids.length!==n) return S;
+  for (let i=0; i<n; i++) if (!candidatasPrediccion(S.inf, ids.slice(0,i)).tocables.includes(ids[i])) return S;
+  S.inf.groups = S.inf.groups.map(g=>g.filter(id=>!ids.includes(id))).filter(g=>g.length);
+  for (let i=n-1; i>=0; i--) S.inf.groups.push([ids[i]]);
+  return S;
+}
+
+/* Cartas de orden conocido: los estratos de 1 carta consecutivos desde lo alto del mazo. Devuelve { id: posición }
+   con la posición desde 1 (la que sale primero). No muta la entrada. */
+function ordenConocido(inf){
+  const out = {}, gs = inf.groups;
+  for (let i=gs.length-1, k=1; i>=0 && gs[i].length===1; i--, k++) out[gs[i][0]] = k;
+  return out;
 }
 
 const nombreValido = (n, i) => (typeof n==='string' && n.trim()) || `Jugador ${i+1}`;
@@ -464,7 +522,8 @@ function listaGuiaInfeccion(inf, sel){
 
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, colorProb, cityState, drawInfection,
   removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
-  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, infectarRobos, listaGuiaInfeccion };
+  probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, infectarRobos, listaGuiaInfeccion,
+  alternarNoche, candidatasPrediccion, prediccion, ordenConocido };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else globalThis.Logica = api;
