@@ -5,8 +5,8 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 ## Comandos
 
 - **Instalar / build / lint / typecheck:** no hay. El proyecto es HTML+JS estático.
-- **Tests:** `node --test` desde la raíz (Node v26, sin dependencias). Tests en `test/*.test.js`; `logica.js` y `mapa.js` son scripts clásicos con `module.exports` en Node y `globalThis.Logica` / `globalThis.Mapa` en el navegador.
-- **Comprobación de sintaxis:** `for f in logica.js mapa.js sw.js; do node --check $f; done`.
+- **Tests:** `node --test` desde la raíz (Node v26, sin dependencias). Tests en `test/*.test.js` (124 desde solo-turno-y-tablero); `logica.js` es un script clásico con `module.exports` en Node y `globalThis.Logica` en el navegador. `mapa.js` y sus tests se borraron.
+- **Comprobación de sintaxis:** `for f in logica.js sw.js; do node --check $f; done`.
 - **Vista previa:** `python3 -m http.server 48123` en la raíz del repo y abrir `http://localhost:48123`. En el panel de navegador de Claude: configuración `pandemic` de `.claude/launch.json` (puerto 48123). El puerto 8765 está ocupado por otro proceso de la máquina: no usarlo.
 - **Prueba de humo:** abrir la página, registrar cartas de infección, lanzar una epidemia, deshacer.
 
@@ -23,9 +23,9 @@ PWA de un solo archivo (`index.html` con CSS y JS en línea) para seguir los maz
 
 - Probar a tamaño móvil (375x812): es una app para el teléfono.
 - El estado se guarda en `localStorage` con la clave `pandemic-tracker-v1` (`{S, H, tab}`). Para empezar limpio desde la consola: `S=fresh();H=[];save();render()`. **No** recargar la página desde un script en mitad de una prueba.
-- La app no guarda la pestaña. Desde guia-paso-a-paso las pestañas van en el orden Turno, Partida, Jugadores, Tablero, Mapa (`turno`, `game`, `pl`, `board`, `mapa`) y la app **siempre arranca en Turno** (`turno`, la guía paso a paso); «Nueva partida» también lleva a Turno. **El mapa solo está en la pestaña `mapa`** (quinta): el Tablero ya no tiene mapa. Cada ciudad del mapa es un `[data-city="<id>"]`.
+- La app no guarda la pestaña. **Desde solo-turno-y-tablero solo hay dos pestañas: Turno y Tablero** (`turno`, `board`); la app siempre arranca en Turno y «Nueva partida» también lleva a Turno. Partida, Jugadores y Mapa (`game`, `pl`, `mapa`) se eliminaron con su código (`viewGame`, `viewPl`, `viewMapa`, `cardGrid`, la hoja `pdraw`/`askPlayerCard`/`htmlHoja`, `FILTROS.mapa`/`hoja`). «Reiniciar mazo de jugadores» y «Nueva partida» están en el menú ⋮ de la cabecera (`#menuBtn`, `#menu`; cierra al tocar fuera, con Escape o al elegir). **Las notas de más abajo sobre Mapa, Partida, Jugadores y la hoja son históricas.** Sin tope de ancho: `main`, `#dock .in` y `#sheet` ocupan toda la pantalla también en tablet. Paso «mano» de la guía: Confirmar va arriba, el filtro incluye `E` si hay eventos y con la mano llena las demás cartas llevan `aria-disabled` y no se pueden marcar.
 - Funciones globales útiles en la consola: `ACT.draw(id)`, `ACT.epiPick(id)`, `ACT.start()`, `ACT.pdraw()`, `ACT.undo()`.
-- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v35`). Lista cacheada: `./`, `index.html`, `logica.js`, `mapa.js`, `manifest.webmanifest`, los dos iconos y las 4 fuentes de `fonts/`. Cambiar el contenido de un archivo ya listado no obliga a subirla; añadir un archivo a la lista sí.
+- El service worker (`sw.js`) va primero a la red (con `cache:'no-cache'`), así que los cambios se ven al recargar. Si se cambian archivos cacheados, subir la versión de `CACHE` (va por `pandemic-v36`). Lista cacheada: `./`, `index.html`, `logica.js`, `manifest.webmanifest`, los dos iconos y las 4 fuentes de `fonts/`. Cambiar el contenido de un archivo ya listado no obliga a subirla; añadir un archivo a la lista sí.
 - Si la app sale en blanco con `Logica.X is not a function` tras actualizar, es la mezcla de versiones de un SW antiguo (v9–v12): recargar una vez más, o desregistrar el SW y borrar `caches` desde la consola.
 - En el mapa, un toque simple registra ~300 ms después (espera de doble toque); el `click` global ignora clics con `detail>0` dentro del svg. En pruebas, esperar más de 400 ms o usar `ACT.draw(id)`.
 - Sin conexión en el panel: `preview_stop` del servidor y recargar (el SW sirve desde caché); luego volver a arrancarlo.
