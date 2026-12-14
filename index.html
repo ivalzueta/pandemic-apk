@@ -69,7 +69,6 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
 #menu[hidden]{display:none}
 #menu button{min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--tx);font:500 16px var(--f-body);text-align:left}
 #menu button:active{background:var(--s1)}
-.tile[aria-disabled="true"]{opacity:.4;cursor:default}
 
 main{margin:0;padding:4px 14px calc(var(--nav) + 120px + env(safe-area-inset-bottom))}
 main.enter>*{animation:rise .42s var(--ease) both}
@@ -92,6 +91,7 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
    Barra y número con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %. */
 .prox{flex:none;display:flex;flex-direction:column;gap:8px;height:min(236px,34vh);padding-top:10px;overflow:auto}
 @media (max-height:700px) and (orientation:portrait){.prox{height:min(236px,22vh)}}   /* pantallas bajas (375x667): con 34vh el mapa quedaba en 164 px y tapaba 5 ciudades; la lista hace scroll */
+@media (max-height:700px) and (orientation:portrait){main.mapa:has(.acc .nota) .prox{height:calc(min(236px,22vh) - 34px)}}   /* la nota de epidemia (28 + 6 px) sale de la lista, no del mapa */
 .prox .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .prox ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .prox li{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);overflow:hidden;--rc:var(--amber)}
@@ -204,32 +204,19 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .pop{animation:tilePop .55s var(--ease) both}
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
-/* ---- Jugadores ---- */
-.pend section{--c:var(--tx);padding-left:10px;border-left:3px solid var(--c);margin-top:6px}
-.pend section[data-grupo=B]{--c:var(--B)}.pend section[data-grupo=Y]{--c:var(--Y)}.pend section[data-grupo=K]{--c:var(--K)}.pend section[data-grupo=R]{--c:var(--R)}.pend section[data-grupo=E]{--c:var(--E)}
-.pend .sect{color:var(--c)}
-.pend .sect span{color:var(--mut)}
-.pend .sect span .num{color:var(--tx);font-size:16px}
-.pend .ev{margin-top:18px;padding-top:6px}
-.pend .tile:disabled{color:var(--tx)}
-.pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
-.pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
-#sheet .pend .sect:first-child{margin-top:8px}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
-/* Panel de riesgo «Epidemia en este turno» (--rc: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
-.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip)}
-.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--focus)}
-.nota b{color:var(--alarm-lt);font-weight:600}
-.sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 15px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
-.sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
+/* Nota de riesgo: probabilidad de epidemia en el próximo robo de 2 cartas, en las acciones de Partida
+   (--rc con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
+.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip);--rc:var(--amber)}
+.nota[data-r=or]{--rc:var(--alarm)}.nota[data-r=cero]{--rc:var(--mut)}
+.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--rc)}
+.nota b{color:var(--rc);font-weight:600;white-space:nowrap}
 
 /* ---- Formulario de preparación ---- */
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;min-height:52px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font:700 22px var(--f-disp);transition:transform .12s var(--ease),background .2s,border-color .2s}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
-.seg.modo small{font-size:12px}
-.modotag{color:var(--focus)}
 .seg small{display:block;font:500 11px var(--f-body);letter-spacing:.02em}
 .plan{display:flex;gap:6px}
 .plan div{flex:1;text-align:center;padding:10px 0;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--s1);font:600 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
@@ -272,6 +259,8 @@ main.mapa .acc{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .acc .btn.ev[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus)}
 .acc .btn.main,.acc .btn.go{min-height:46px;font-size:16px}
 .acc .btn.main{flex:1.2}.acc .btn.go{flex:1}
+main.mapa .acc .nota{flex:1 1 100%;align-items:center;gap:8px;margin:0;padding:4px 10px;min-height:28px;border-radius:8px;font-size:13px;line-height:1.2}
+main.mapa .acc .nota .ic{width:16px;height:16px;margin:0}
 main.mapa>.der{display:contents}
 @media not (orientation:landscape){ main.mapa>.filtros{order:0} main.mapa .acc{order:1} main.mapa>.avisos{order:2} main.mapa>.map{order:3} main.mapa .prox{order:4} }
 .prox .ord{flex:none;margin:0 -3px;font:700 15px/1 var(--f-disp);color:var(--focus)}
@@ -315,80 +304,45 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{flex:none;border:1px solid var(--line);background:var(--ground);color:var(--focus);border-radius:var(--r-btn);height:44px;min-width:44px;padding:0 14px;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
 
-/* ---- Partida ---- */
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-
-/* ---- Turno (guía paso a paso) ---- */
-input{font:inherit;-webkit-user-select:text;user-select:text}
+/* ---- Configuración (preparación guiada y resumen) ---- */
 .guia{display:flex;flex-direction:column;gap:14px;padding-top:14px}
-.g-cab{display:flex;flex-direction:column;gap:12px}
-.g-quien{display:flex;flex-direction:column;gap:4px;min-width:0}
-.g-nombre{font:700 clamp(36px,13vw,56px)/1 var(--f-disp);letter-spacing:.02em;overflow-wrap:anywhere}
-.g-fase{color:var(--focus)}
-.chip b{color:var(--tx);font-weight:500}
 .g-prog{display:flex;flex-direction:column;gap:8px}
 .g-prog .num{font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--chip)}
 .g-prog .num b{color:var(--tx);font-weight:600;font-size:28px}
 .g-bar{display:block;height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
 .g-bar i{display:block;height:100%;width:var(--w);background:var(--focus);border-radius:99px}
 .g-q{display:block;color:var(--tx);margin:6px 2px 0;font:700 30px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase}
-.g-q.alarm{color:var(--alarm-lt)}
 .g-ayuda{margin:0 2px;color:var(--chip);font-size:14px}
 .g-ayuda b{color:var(--tx);font-weight:600}
-.g-resp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px}
 .g-btn{min-height:64px;font-size:22px;width:100%}
 .g-btn.g-uno{margin-top:6px}
-.g-tasa{display:flex;align-items:center;justify-content:center;gap:20px}
-.g-tasa div{display:flex;flex-direction:column;align-items:center;gap:4px}
-.g-tasa b{font:600 56px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.g-tasa .nueva b{color:var(--alarm-lt)}
-.g-tasa .ic{width:32px;height:32px;color:var(--mut)}
-.g-campos{display:flex;flex-direction:column;gap:6px}
-.g-campos label{margin:8px 2px 0;font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.g-campos input{min-height:52px;padding:0 14px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font-size:18px}
-.g-campos input::placeholder{color:var(--mut);opacity:1}
-.g-lista{display:flex;flex-direction:column;gap:8px}
-.g-lista .btn-s{text-transform:none;letter-spacing:.02em;font-size:20px;overflow-wrap:anywhere}
-.g-sub{margin:6px 2px 0;font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.g-sub+.glist{margin-top:8px}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
 .glist .fila{min-height:48px;width:100%;cursor:pointer}
 .glist .fila:active{background:var(--s2)}
-.glist .fila .pp{width:44px}
-.g-resto{margin-top:12px;padding-top:14px;border-top:1px dashed var(--line)}
 .g-vacio{margin:0;padding:14px 12px;border-radius:var(--r-btn);border:1px dashed var(--line);color:var(--chip);font-size:14px;text-align:center}
 .g-opc{margin:6px 0 0}
 .g-opc button{min-height:64px;font-size:26px}
-.g-opc.modo button{font-size:22px}
-.g-opc.modo small{margin-top:4px;font-size:12px}
 .g-res{margin:0;display:flex;flex-direction:column;gap:12px}
 .g-res div{display:flex;flex-direction:column;gap:2px}
 .g-res dt{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 .g-res dd{margin:0;font-size:18px;overflow-wrap:anywhere}
 .g-plan{margin-top:2px;flex-wrap:wrap}
 .g-plan div{min-height:64px;flex:1 0 28%}
-.guia .tile[aria-pressed=true]{border-color:var(--focus);border-width:2px;background:#17405a}
-.guia .g-btn:disabled{opacity:.5;cursor:default}
 .g-q b{color:var(--focus)}
-main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 main.turno .ftr{min-width:0}
 main.turno .ftr .sy{width:20px;height:20px}
-main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* 5 o 6 botones (con Eventos) siempre en una fila */
-/* Pantallas bajas (375x667, 360x640 y apaisado bajo): cabecera del turno y progreso compactos para que la pregunta,
-   sus botones y el principio de la lista entren sin desplazar. Solo dentro de la guía. */
+/* Pantallas bajas (375x667, 360x640 y apaisado bajo): progreso compacto para que la pregunta y el principio de la
+   lista entren sin desplazar. */
 @media (max-height:700px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
   .guia{gap:10px;padding-top:8px}
-  .g-cab{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
-  .g-nombre{font-size:clamp(26px,8vw,40px)}
-  .g-cab .chips{flex-direction:column;align-items:flex-end;gap:6px;flex:none}
   .g-prog{flex-direction:row;align-items:center;gap:12px}
   .g-prog .num{font-size:15px;white-space:nowrap}
   .g-prog .num b{font-size:22px}
   .g-bar{flex:1}
   .g-q{font-size:24px;margin:0 2px}
   .g-btn{min-height:56px;font-size:20px}
-  .g-btn.g-uno,.g-resp{margin-top:0}
-  .g-tasa b{font-size:44px}
+  .g-btn.g-uno{margin-top:0}
 }
 @media (orientation:landscape) and (max-height:540px){
   main.turno .filtros{position:static;padding:0 0 8px}   /* sin barra fija: no se come el alto escaso */
@@ -409,6 +363,7 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   .acc .btn.ev{min-height:46px;padding:3px 1px;font-size:10px;letter-spacing:0;gap:1px}
   .acc .btn.ev .ic{width:18px;height:18px}
   .acc .btn.main,.acc .btn.go{flex:none;min-height:40px;padding:0 10px;font-size:15px}
+  main.mapa .acc .nota{flex:none;padding:3px 8px;font-size:12px}
   main.mapa .prox{width:auto;height:auto;margin:0;padding-top:0;flex:1 1 0;min-height:0}
   main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
   body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
@@ -468,7 +423,6 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   <symbol id="d-K" viewBox="0 0 24 24"><path d="M12 2.2L21.8 12 12 21.8 2.2 12z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
   <symbol id="i-turno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.4l4.2 3.6-4.2 3.6"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
@@ -526,7 +480,12 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H})); }catch(e){} }
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
-function undo(){ if (!H.length) return; PRED = null; RES = null; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
+function undo(){
+  if (!H.length) return;
+  PRED = null; RES = null; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false;
+  if (INF_ACT && (!S.pl.piles || remaining() > INF_ACT.quedan)) INF_ACT = null;   // se ha deshecho el Infectar: fuera el modo infección
+  save(); render(); toast('Acción deshecha');
+}
 
 /* ---------- Consultas de lógica (reglas en logica.js) ---------- */
 const rate = () => Logica.infectionRate(S.inf.epi);
@@ -827,29 +786,36 @@ matchMedia('(orientation:landscape)').addEventListener('change', () => { if (tab
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
-/* Aviso de infección del Mapa: en la fase `infeccion` de la guía usa su k y n; si no, cuenta los toques desde
-   que se pulsó Infectar (INF_ACT, estado de vista) con n = tasa actual. */
+/* Aviso de infección de Partida: solo tras pulsar Infectar. INF_ACT (estado de vista) = { base: S.inf.robadas al
+   pulsar, n: tasa en ese momento, quedan: cartas de jugador que quedaban tras Infectar }. Cuenta los toques hasta n
+   y se cierra al llegar; undo() lo anula si se deshace el propio Infectar (vuelven cartas al mazo de jugadores). */
 let INF_ACT = null;
 /* Modo Predicción del Mapa (estado de vista, fuera de S): cartas tocadas en orden. null = inactivo. */
 let PRED = null;
 /* Modo Población resiliente del Mapa (estado de vista): se elige una carta del descarte para eliminarla del juego. null = inactivo. */
 let RES = null;
 function avisoInfectar(){
-  const P = Logica.pasoGuia(S);
-  if (P.fase==='infeccion') return { k:P.k-1, n:P.n };
-  if (INF_ACT){ const k = (S.inf.robadas||0)-INF_ACT.base; if (k>=0 && k<INF_ACT.n) return { k, n:INF_ACT.n }; }
-  return null;
+  if (!INF_ACT) return null;
+  const k = (S.inf.robadas||0)-INF_ACT.base;
+  return k>=0 && k<INF_ACT.n ? { k, n:INF_ACT.n } : null;
+}
+/* Probabilidad de epidemia en el próximo robo de 2 cartas (Logica.probEpidemic). Sin montones o con el mazo de
+   jugadores agotado no se muestra. Colores de nivelFila en .nota (gris 0 %, ámbar < 50 %, naranja desde 50 %). */
+function notaEpidemia(){
+  if (!S.pl.piles || curPile()<0) return '';
+  const p = Logica.probEpidemic(S.pl, 2), v = Math.round(p*100);
+  return `<p class="nota" data-prob-epi="${v}" data-r="${nivelFila(p)}">${ic('alerta')}<span>Epidemia en el próximo robo: <b>${v} %</b></span></p>`;
 }
 /* Botones de acción del Mapa (arriba, en el contenido). Eventos solo si la partida los usa. */
 function accionesMapa(){
   const aviso = !!avisoInfectar(), pred = !!PRED, res = !!RES;
-  const off = !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || aviso || pred || res;
+  const off = !S.pl.piles || curPile()<0 || aviso || pred || res;
   const predOff = !pred && (res || aviso || !Logica.candidatasPrediccion(S.inf).n);   // Predicción: ni con otro modo/aviso activo ni sin cartas en el mazo
   const resOff = !res && (pred || aviso || !S.inf.discard.length);
   const U = S.inf.usos, M = Logica.USOS_MAX;
   const nocheOff = !S.inf.noche && U.noche>=M, predAgot = !pred && U.pred>=M, resAgot = !res && U.res>=M;
   const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}"${nocheOff?' disabled':''}>${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff||predAgot?' disabled':''}>${ic('ojo')}<span>Predicción</span></button><button class="btn ev" data-a="res" data-evento="resiliente" aria-pressed="${res}"${resOff||resAgot?' disabled':''}>${ic('escudo')}<span>Población resiliente</span></button></div>` : '';
-  return `<div class="acc">${evs}<button class="btn alarm main" data-a="epi"${pred||res?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button></div>`;
+  return `<div class="acc">${evs}<button class="btn alarm main" data-a="epi"${pred||res?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button>${notaEpidemia()}</div>`;
 }
 function viewMapa(){
   const I = S.inf;
@@ -921,73 +887,33 @@ function proximas(I){
 }
 
 
-const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
-/* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
-   o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
-   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
-   (sin él no se filtra); o.x: atributos extra de cada carta (texto, o función de id). Lo reutiliza la hoja del ticket 06. */
-function listaPendientes(pl, o={}){
-  const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
-  const grupos = P.colores.map(g=>({ k:g.col, ...g }));
-  const atributosCarta = id => [o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`, typeof o.x==='function'?o.x(id):o.x].filter(Boolean).join(' ');
-  if (P.eventos) grupos.push({ k:'E', ...P.eventos });
-  if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
-    return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
-  return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
-      <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
-      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:atributosCarta(id)})).join('')}</div></section>`).join('')}</div>`;
-}
-
-/* ---------- Turno: guía paso a paso ----------
-   La pestaña solo pinta Logica.pasoGuia(S) y conecta eventos (ACT.guia → Logica.aplicarGuia). Los nombres de
-   los jugadores los escribe el usuario: siempre por esc(). */
-const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- Configuración: preparación guiada ----------
+   La pestaña solo pinta Logica.pasoGuia(S) y conecta eventos (ACT.guia → Logica.aplicarGuia). La app no lleva
+   turnos: terminada la preparación, la pestaña muestra el resumen de la partida. */
 let GUIA_CLAVE = null, GUIA_PASO = null, guiaArriba = false;   // vista: reinicio del filtro y scroll al cambiar de paso
-let GUIA_NJ = null, GUIA_NOM = [], GUIA_SEL = new Set();   // vista de la preparación: nº de jugadores, nombres escritos y mano marcada
-const nombresEscritos = () => [...document.querySelectorAll('input[data-nombre]')].sort((a,b)=>a.dataset.nombre-b.dataset.nombre).map(i=>i.value);
 
 const guiaProg = (k, n, texto) => `<div class="g-prog" data-progreso data-k="${k}" data-n="${n}"><span class="num">${texto}</span><span class="g-bar" aria-hidden="true"><i style="--w:${Math.max(0,k-1)/n*100}%"></i></span></div>`;
-const guiaCab = (P, tasa) => `<div class="g-cab panel-c"><div class="g-quien"><span class="etq">Turno de</span><b class="g-nombre" data-turno-de>${esc(P.nombre)}</b></div>
-  <div class="chips"><span class="chip g-fase" data-fase-turno>${P.fase==='infeccion'?'Infectar':'Robar'}</span><span class="chip">Infección: <b data-tasa-turno>${tasa}</b> ciudades</span></div></div>`;
 const guiaBtn = (resp, texto, cls='btn-s', attrs='') => `<button class="${cls} g-btn" data-a="guia" data-resp="${resp}"${attrs}>${texto}</button>`;
-const guiaFila = (c, con) => `<button type="button" class="fila" data-a="guia" data-resp="ciudad" data-id="${c.id}" style="--c:var(--${c.col})"${con?` data-r="${nivelFila(c.p)}"`:''}><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span>${con?`<span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span>`:''}</button>`;
+const guiaFila = c => `<button type="button" class="fila" data-a="guia" data-resp="ciudad" data-id="${c.id}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span></button>`;
 const guiaFiltro = () => filaFiltros('turno', [...COLS, 'todos'], FILTROS.turno, 'Filtrar ciudades por color');
-
-/* Preparación guiada (fase 'preparacion'): una pregunta por pantalla. Estado de vista: GUIA_NJ, GUIA_NOM, GUIA_SEL. */
 const opc = (resp, v, activo, texto, peq='') => `<button class="${activo?'on':''}" aria-pressed="${activo}" data-a="guia" data-resp="${resp}" data-v="${v}">${texto}${peq?`<small>${peq}</small>`:''}</button>`;
+/* Resumen de la configuración (paso resumen y pestaña en partida): R = { players, epis, eventos }. */
+const resumenPartida = R => `<dl class="panel-c g-res"><div data-res="jugadores"><dt>Jugadores</dt><dd>${R.players} jugadores</dd></div>
+    <div data-res="epidemias"><dt>Epidemias</dt><dd>${R.epis} epidemias · ${DIFF[R.epis]}</dd></div>
+    <div data-res="eventos"><dt>Eventos</dt><dd>${R.eventos?'Con las 5 cartas de evento':'Sin eventos'}</dd></div></dl>`;
+
+/* Preparación guiada (fase 'preparacion'): una pregunta por pantalla. */
 function viewPreparacion(P, at){
   const pl = S.pl, etq = '<span class="etq">Preparación de la partida</span>';
-  if (P.paso==='jugadores'){
-    const n = GUIA_NJ || pl.players;
-    return `${at}${etq}<h2 class="g-q">¿Cuántos jugadores sois?</h2>
-      <div class="seg g-opc" role="group" aria-label="Número de jugadores">${[2,3,4].map(k=>opc('jugadores',k,k===n,k)).join('')}</div>
-      <p class="g-ayuda">Nombres en orden de turno. Si dejas uno en blanco, se llamará «Jugador N».</p>
-      <div class="g-campos">${Array.from({length:n},(_,i)=>`<label for="nombre-${i}">Jugador ${i+1}</label><input id="nombre-${i}" data-nombre="${i}" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Opcional" value="${esc(GUIA_NOM[i]||'')}">`).join('')}</div>
-      ${guiaBtn('confirmar','Confirmar','btn-p g-uno')}</section>`;
-  }
+  if (P.paso==='jugadores')
+    return `${at}${etq}<h2 class="g-q">¿Cuántos jugadores sois?</h2><div class="seg g-opc" role="group" aria-label="Número de jugadores">${[2,3,4].map(k=>opc('jugadores',k,k===pl.players,k)).join('')}</div></section>`;
   if (P.paso==='epidemias')
     return `${at}${etq}<h2 class="g-q">¿Cuántas epidemias?</h2><div class="seg g-opc" role="group" aria-label="Número de epidemias">${[4,5,6].map(k=>opc('epidemias',k,k===pl.epis,k,DIFF[k])).join('')}</div></section>`;
-  if (P.paso==='modo')
-    return `${at}${etq}<h2 class="g-q">¿Cómo quieres jugar?</h2><div class="seg modo g-opc" role="group" aria-label="Modo de juego">${MODOS.map(m=>opc('modo',m.id,pl.modo===m.id,m.n,m.d)).join('')}</div></section>`;
   if (P.paso==='eventos')
     return `${at}${etq}<h2 class="g-q">¿Incluyes las 5 cartas de evento?</h2><div class="seg g-opc" role="group" aria-label="Cartas de evento">${opc('eventos','si',pl.events,'Sí')}${opc('eventos','no',!pl.events,'No')}</div></section>`;
-  if (P.paso==='resumen'){
-    const R = P.resumen, modo = MODOS.find(m=>m.id===R.modo).n;
-    return `${at}${etq}<h2 class="g-q">¿Todo correcto?</h2>
-      <dl class="panel-c g-res"><div data-res="jugadores"><dt>Jugadores</dt><dd>${R.nombres.map(esc).join(', ')}</dd></div>
-        <div data-res="epidemias"><dt>Epidemias</dt><dd>${R.epis} epidemias · ${DIFF[R.epis]}</dd></div>
-        <div data-res="modo"><dt>Modo</dt><dd>${modo}</dd></div>
-        <div data-res="eventos"><dt>Eventos</dt><dd>${R.eventos?'Con las 5 cartas de evento':'Sin eventos'}</dd></div></dl>
+  if (P.paso==='resumen')
+    return `${at}${etq}<h2 class="g-q">¿Todo correcto?</h2>${resumenPartida(P.resumen)}
       ${guiaBtn('confirmar','Confirmar y repartir','btn-p g-uno')}</section>`;
-  }
-  if (P.paso==='mano'){
-    const marcadas = GUIA_SEL.size;
-    return `${at}${etq}<h2 class="g-q">Mano de ${esc(P.nombre)} · ${P.n} cartas</h2>
-      <p class="g-ayuda">Marca las cartas que ha recibido. <b data-marcadas>${marcadas} de ${P.n}</b> marcadas.</p>
-      <button class="btn-p g-btn g-uno" data-a="guia" data-resp="confirmar"${marcadas===P.n?'':' disabled'}>Confirmar</button>
-      ${filaFiltros('turno', [...COLS, ...(pl.events?['E']:[]), 'todos'], FILTROS.turno, 'Filtrar cartas por color')}
-      ${listaPendientes(pl, {a:'guia', x:id=>`data-resp="mano" aria-pressed="${GUIA_SEL.has(id)}"${!GUIA_SEL.has(id)&&marcadas>=P.n?' aria-disabled="true"':''}`, lista:'guia-cartas', filtro:FILTROS.turno})}</section>`;
-  }
   if (P.paso==='mazo')
     return `${at}${etq}<h2 class="g-q">Prepara el mazo de jugadores</h2>
       <p class="g-ayuda">Reparte las ${P.total} cartas restantes en <b>${P.montones.length} montones</b> y añade una epidemia a cada uno. Los montones mayores van <b>arriba</b>.</p>
@@ -995,76 +921,23 @@ function viewPreparacion(P, at){
       ${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
   // infeccionInicial
   const ids = S.inf.groups.flat().sort(Logica.ordenVista).filter(id=>FILTROS.turno==='todos' || CITIES[id].col===FILTROS.turno).map(id=>({ id, col:CITIES[id].col }));
-  const lista = ids.length ? `<div class="glist" data-lista="guia-ciudades">${ids.map(c=>guiaFila(c,false)).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el mazo</p>`;
+  const lista = ids.length ? `<div class="glist" data-lista="guia-ciudades">${ids.map(guiaFila).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el mazo</p>`;
   return `${at}${etq}${guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`)}<h2 class="g-q">Infección inicial: pon <b data-cubos="${P.cubos}">${P.cubos}</b> cubo${P.cubos===1?'':'s'}</h2>
     <p class="g-ayuda">¿Qué ciudad ha salido? Roba la carta de infección y pon ${P.cubos} cubo${P.cubos===1?'':'s'} en ella.</p>${guiaFiltro()}${lista}</section>`;
 }
 
 function viewTurno(){
   const P = Logica.pasoGuia(S);
-  let clave = null;
-  if (P.fase==='infeccion') clave = 'i'+P.jugador;
-  else if (P.fase==='epidemia' && P.epiPaso===2) clave = 'e2';
-  else if (P.fase==='robo' && Logica.resolveModo(S.pl)!=='sinApuntar') clave = 'r'+P.jugador+'|'+P.k;   // cada carta del robo apuntado
-  else if (P.fase==='preparacion' && P.paso==='mano') clave = 'm'+P.jugador;
-  else if (P.fase==='preparacion' && P.paso==='infeccionInicial') clave = 'p'+P.k;
-  if (clave!==GUIA_CLAVE) GUIA_SEL = new Set();
-  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // nueva infección, paso 2 de la epidemia, mano o carta inicial
+  const clave = P.paso==='infeccionInicial' ? 'p'+P.k : null;
+  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // cada carta de la infección inicial
   GUIA_CLAVE = clave;
-  const paso = [P.fase, P.paso, P.epiPaso, P.jugador].join('|');
+  const paso = [P.fase, P.paso].join('|');
   if (paso!==GUIA_PASO){ GUIA_PASO = paso; guiaArriba = true; }
-  const at = `<section class="guia" data-guia data-fase="${P.fase}" data-paso="${P.paso}"${P.jugador!=null?` data-jugador="${P.jugador}"`:''}${P.fase==='epidemia'?` data-epi-paso="${P.epiPaso}"`:''}>`;
-  const nom = S.guia.nombres || [];
+  const at = `<section class="guia" data-guia data-fase="${P.fase}" data-paso="${P.paso}">`;
   if (P.fase==='preparacion') return viewPreparacion(P, at);
-  if (P.fase==='antigua'){
-    if (P.paso==='nombres')
-      return `${at}<h2 class="g-q">¿Cómo se llaman los jugadores?</h2><p class="g-ayuda">En orden de turno. Si dejas uno en blanco, se llamará «Jugador N».</p>
-        <div class="g-campos">${Array.from({length:P.n},(_,i)=>`<label for="nombre-${i}">Jugador ${i+1}</label><input id="nombre-${i}" data-nombre="${i}" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Opcional">`).join('')}</div>
-        ${guiaBtn('confirmar','Confirmar','btn-p g-uno')}</section>`;
-    return `${at}<h2 class="g-q">¿A quién le toca?</h2><div class="g-lista">${nom.map((n,i)=>`<button class="btn-s g-btn" data-a="guia" data-resp="empieza" data-v="${i}">${esc(n)}</button>`).join('')}</div></section>`;
-  }
-  const tasa = P.fase==='epidemia' ? P.tasaDespues : P.tasa;
-  const cab = guiaCab(P, tasa);
-  if (P.fase==='fin')
-    return `${at}${cab}<h2 class="g-q alarm">Mazo agotado</h2><p class="g-ayuda">No quedan cartas de jugador: no hay más turnos. Si tienes que robar y no quedan cartas, la partida está perdida.</p></section>`;
-  if (P.fase==='robo'){
-    const prog = guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`);
-    if (Logica.resolveModo(S.pl)!=='sinApuntar'){
-      const hayEv = !!Logica.cartasPendientes(S.pl).eventos;
-      const lista = listaPendientes(S.pl, {a:'guia', x:'data-resp="carta"', lista:'guia-cartas', filtro:FILTROS.turno});
-      return `${at}${cab}${prog}<h2 class="g-q">¿Qué carta salió?</h2>${guiaBtn('epidemia','Epidemia','btn-p g-uno')}
-        ${filaFiltros('turno', [...COLS, ...(hayEv?['E']:[]), 'todos'], FILTROS.turno, 'Filtrar cartas por color')}${lista}</section>`;
-    }
-    return `${at}${cab}${prog}<h2 class="g-q">¿Es epidemia?</h2><div class="g-resp">${guiaBtn('si','Sí','btn-p')}${guiaBtn('no','No')}</div></section>`;
-  }
-  if (P.fase==='epidemia'){
-    const prog = guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`);
-    const pasos = `<span class="etq">Epidemia · paso ${P.epiPaso} de 3</span>`;
-    if (P.epiPaso===1){
-      const igual = P.tasaAntes===P.tasaDespues;
-      return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">${igual?`La tasa de infección se mantiene en ${P.tasaDespues}`:`Sube la tasa de infección a ${P.tasaDespues}`}</h2>
-        <div class="panel-c g-tasa"><div><span class="etq">Antes</span><b class="num" data-tasa-antes>${P.tasaAntes}</b></div>${ic('chev')}<div class="nueva"><span class="etq">Ahora</span><b class="num" data-tasa-nueva>${P.tasaDespues}</b></div></div>
-        ${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
-    }
-    if (P.epiPaso===2){
-      const fondo = S.inf.groups[0] || [];
-      const filas = [...fondo].sort(Logica.ordenVista).filter(id=>FILTROS.turno==='todos' || CITIES[id].col===FILTROS.turno).map(id=>({ id, col:CITIES[id].col }));
-      let cuerpo;
-      if (!fondo.length) cuerpo = `<p class="g-vacio">No quedan cartas en el mazo de infección.</p>${guiaBtn('ciudad','Continuar','btn-p g-uno',' data-id="-1"')}`;
-      else cuerpo = guiaFiltro() + (filas.length ? `<div class="glist" data-lista="guia-ciudades" data-grupo="fondo">${filas.map(c=>guiaFila(c,false)).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el fondo del mazo</p>`);
-      return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">Roba la carta del fondo del mazo de infección: ¿qué ciudad?</h2><p class="g-ayuda">Pon <b>3 cubos</b> en esa ciudad.</p>${cuerpo}</section>`;
-    }
-    return `${at}${cab}${prog}${pasos}<h2 class="g-q alarm">Baraja el descarte y ponlo encima</h2><p class="g-ayuda">Baraja las cartas del descarte de infección y colócalas <b>encima</b> del mazo.</p>${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
-  }
-  // infección
-  const L = Logica.listaGuiaInfeccion(S.inf, FILTROS.turno);
-  const grupo = (clave, titulo, filas, con, extra='') => `<div class="${extra}"><h3 class="g-sub">${titulo}</h3><div class="glist" data-grupo="${clave}">${filas.map(c=>guiaFila(c,con)).join('')}</div></div>`;
-  let lista = '';
-  if (L.probables.length) lista += grupo('probables','Más probables',L.probables,true);
-  if (L.resto.length) lista += grupo('resto','Resto del mazo · no deberían salir ahora',L.resto,false,'g-resto');
-  if (!lista) lista = `<p class="g-vacio">No quedan ciudades de este color en el mazo</p>`;
-  return `${at}${cab}${guiaProg(P.k, P.n, `Ciudad <b>${P.k}</b> de ${P.n}`)}<h2 class="g-q">Infecta ${P.n} ciudad${P.n===1?'':'es'}</h2>
-    ${guiaFiltro()}<div data-lista="guia-ciudades">${lista}</div></section>`;
+  // partida: la configuración ya está hecha
+  return `${at}<span class="etq">Partida en curso</span><h2 class="g-q">Configuración</h2>${resumenPartida(P.resumen)}
+    <button class="btn-s g-btn g-uno" data-a="newGame">Nueva partida</button></section>`;
 }
 
 function render(){
@@ -1134,28 +1007,18 @@ const ACT = {
   guia:(id,v,el)=>{
     const resp = el.dataset.resp, P = Logica.pasoGuia(S);
     let r = null;
-    if (resp==='jugadores'){ GUIA_NJ = +v; render(); return; }   // solo cambian los campos: estado de vista
-    if (resp==='mano' && id!=null && P.paso==='mano'){ if (!GUIA_SEL.delete(id)){ if (GUIA_SEL.size>=P.n) return; GUIA_SEL.add(id); } haptic(8); render(); return; }
-    if (['si','no','hecho','epidemia'].includes(resp)) r = { tipo:resp };
-    else if (P.fase==='preparacion' && resp==='epidemias') r = { tipo:'epidemias', v:+v };
-    else if (P.fase==='preparacion' && resp==='modo') r = { tipo:'modo', v };
-    else if (P.fase==='preparacion' && resp==='eventos') r = { tipo:'eventos', v:v==='si' };
-    else if (P.fase==='preparacion' && resp==='confirmar') r = P.paso==='jugadores' ? { tipo:'jugadores', nombres:nombresEscritos() }
-      : P.paso==='mano' ? { tipo:'mano', ids:[...GUIA_SEL] } : { tipo:'confirmar' };
-    else if (resp==='carta' && id!=null) r = { tipo:'carta', id };
-    else if (resp==='empieza') r = { tipo:'empieza', jugador:+el.dataset.v };
-    else if (resp==='confirmar' && P.fase==='antigua') r = { tipo:'nombres', nombres:nombresEscritos() };
-    else if (resp==='ciudad' && id!=null){
-      if (id>=0 && P.fase==='infeccion' && Logica.cityState(S.inf, id)==='deck' && !confirm(`${CITIES[id].name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
-      r = { tipo:'ciudad', id };
-    }
+    if (resp==='jugadores') r = { tipo:'jugadores', v:+v };
+    else if (resp==='epidemias') r = { tipo:'epidemias', v:+v };
+    else if (resp==='eventos') r = { tipo:'eventos', v:v==='si' };
+    else if (resp==='confirmar' || resp==='hecho') r = { tipo:resp };
+    else if (resp==='ciudad' && id!=null) r = { tipo:'ciudad', id };
     if (!r) return;
     const nx = Logica.aplicarGuia(S, r);
     if (JSON.stringify(nx)===JSON.stringify(S)) return;   // respuesta no válida para este paso: sin paso de Deshacer
     haptic(10);
     commit(()=>{ S = nx; });
-    const en = f => f==='preparacion' || f==='antigua';   // la configuración termina al pasar a robo (tras infección inicial y «quién empieza»)
-    if (en(P.fase) && !en(Logica.pasoGuia(S).fase) && tab!=='mapa'){ tab='mapa'; animTab=true; save(); render(); window.scrollTo(0,0); }
+    // la configuración termina al acabar la preparación (normalmente tras la 9.ª carta de la infección inicial)
+    if (P.fase==='preparacion' && Logica.pasoGuia(S).fase!=='preparacion' && tab!=='mapa'){ tab='mapa'; animTab=true; save(); render(); window.scrollTo(0,0); }
   },
   close:()=>closeModal(),
   draw:(id)=>{
@@ -1169,10 +1032,10 @@ const ACT = {
     popId = id; haptic(12); commit(()=>{ S = Logica.drawInfection(S, id); }); toast(`${name} al descarte`, true);
   },
   infectar:()=>{
-    if (PRED || RES || !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || avisoInfectar()) return;
+    if (PRED || RES || !S.pl.piles || curPile()<0 || avisoInfectar()) return;
     const noche = !!S.inf.noche, nx = Logica.infectarRobos(S);   // con Noche tranquila no se abre el modo infección
     if (JSON.stringify(nx)===JSON.stringify(S)) return;
-    haptic(10); INF_ACT = noche ? null : { base:S.inf.robadas||0, n:rate() }; commit(()=>{ S = nx; });
+    haptic(10); commit(()=>{ S = nx; INF_ACT = noche ? null : { base:S.inf.robadas||0, n:rate(), quedan:remaining() }; });
     if (noche) toast('Noche tranquila: este turno no se infecta', true);
   },
   noche:()=>{ haptic(8); commit(()=>{ S = Logica.alternarNoche(S); }); },
@@ -1218,7 +1081,7 @@ const ACT = {
       <button class="btn go" data-a="close">Seguir</button>`);
   },
   resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='turno'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; PRED=null; RES=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; GUIA_NJ=null; GUIA_NOM=[]; GUIA_SEL=new Set(); FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; PRED=null; RES=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
@@ -1231,8 +1094,6 @@ document.addEventListener('click', e=>{
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
 });
-document.addEventListener('input', e=>{ if (e.target.matches('input[data-nombre]')) GUIA_NOM[+e.target.dataset.nombre] = e.target.value; });
-document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.matches('input[data-nombre]')) document.querySelector('[data-resp="confirmar"]')?.click(); });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ closeModal(); setMenu(false); } });
 document.addEventListener('click', e=>{ if (!e.target.closest('.menu-wrap')) setMenu(false); });

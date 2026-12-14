@@ -5,18 +5,14 @@ const assert = require('node:assert/strict');
 const L = require('../logica.js');
 
 const J = x => JSON.stringify(x);
-const NOMBRES = ['Ana', 'Beto', 'Carla', 'Dani'];
 
-function partida({ modo = 'sinApuntar', epi = 0 } = {}) {
+function partida() {
   let S = L.fresh();
-  S.pl.players = NOMBRES.length; S.pl.modo = modo;
+  S.pl.players = 4; S.guia.prep = 4;
   S = L.startPlayerDeck(S);
-  S.inf.epi = epi;
-  S.guia = { nombres: [...NOMBRES], turno: 0, pl0: 0, inf0: 0, epiPaso: 0, prep: 0 };
   return L.normalize(S);
 }
 const total = x => x.pl.piles.reduce((a, p) => a + p.n, 0);
-const topId = S => L.listaGuiaInfeccion(S.inf, 'todos').probables[0].id;
 
 /* ---------- Noche tranquila ---------- */
 test('fresh y normalize: noche apagada por defecto; normalize conserva la activa', () => {
@@ -37,53 +33,21 @@ test('alternarNoche: activa y cancela sin mutar la entrada', () => {
   assert.equal(J(L.alternarNoche(t)), J(S));
 });
 
-test('infectarRobos con noche: resta 2 cartas, apaga la noche y salta la infección de la guía', () => {
-  for (const modo of ['sinApuntar', 'apuntando']) {
-    const S = L.alternarNoche(partida({ modo })), copia = J(S);
-    const t = L.infectarRobos(S);
-    assert.equal(J(S), copia, 'no muta la entrada');
-    assert.equal(total(t) - total(S), 2);
-    assert.equal(t.inf.noche, false);
-    assert.equal(t.inf.robadas, S.inf.robadas, 'no roba cartas de infección');
-    const p = L.pasoGuia(t);
-    assert.equal(p.fase, 'robo');
-    assert.equal(p.jugador, 1);
-    assert.equal(p.k, 1);
-  }
-});
-
-test('infectarRobos con noche tras robar 1 carta en la guía: el turno siguiente arranca con la carta de más', () => {
-  const S = L.alternarNoche(L.aplicarGuia(partida(), { tipo: 'no' }));
-  const t = L.infectarRobos(S), p = L.pasoGuia(t);
-  assert.equal(t.inf.noche, false);
-  assert.equal(p.fase, 'robo');
-  assert.equal(p.jugador, 1);
-  assert.equal(p.k, 2);
-});
-
-test('el turno siguiente a una noche tranquila infecta con normalidad', () => {
-  let S = L.infectarRobos(L.alternarNoche(partida()));
-  S = L.aplicarGuia(L.aplicarGuia(S, { tipo: 'no' }), { tipo: 'no' });
-  const p = L.pasoGuia(S);
-  assert.equal(p.fase, 'infeccion');
-  assert.equal(p.jugador, 1);
-  assert.equal(p.k, 1);
-  for (let i = 0; i < p.n; i++) S = L.aplicarGuia(S, { tipo: 'ciudad', id: topId(S) });
-  assert.equal(L.pasoGuia(S).jugador, 2);
-});
-
-test('infectarRobos sin noche no cambia: abre la infección de la guía', () => {
-  const t = L.infectarRobos(partida());
-  assert.equal(t.inf.noche, false);
-  assert.equal(L.pasoGuia(t).fase, 'infeccion');
-});
-
-test('infectarRobos con noche y sin guía: resta 2 y apaga la noche', () => {
-  let S = L.fresh(); S = L.startPlayerDeck(S); S.inf.noche = true;
+test('infectarRobos con noche: resta 2 cartas, apaga la noche y no roba infección; no muta la entrada', () => {
+  const S = L.alternarNoche(partida()), copia = J(S);
   const t = L.infectarRobos(S);
-  assert.equal(total(t), 2);
+  assert.equal(J(S), copia, 'no muta la entrada');
+  assert.equal(total(t) - total(S), 2);
   assert.equal(t.inf.noche, false);
-  assert.equal(t.inf.robadas, 0);
+  assert.equal(t.inf.robadas, S.inf.robadas);
+  assert.equal(J(t.inf.groups), J(S.inf.groups));
+});
+
+test('infectarRobos sin noche: resta 2 y deja la noche apagada', () => {
+  const S = partida(), t = L.infectarRobos(S);
+  assert.equal(total(t) - total(S), 2);
+  assert.equal(t.inf.noche, false);
+  assert.equal(t.inf.usos.noche, 0);
 });
 
 test('infectarRobos sin montones no consume la noche', () => {
