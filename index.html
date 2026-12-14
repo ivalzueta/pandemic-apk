@@ -30,7 +30,7 @@
   --nav:75px;   /* borde 1 + pestaña 60 + relleno inferior 14 (como el diseño) */
   --hdr:calc(77px + env(safe-area-inset-top));
   --dockh:64px;   /* alto del dock en la pestaña Mapa: depende del botón (.btn 54 px) y del padding inferior del dock (10 px); si cambia uno, cambiar este */
-  --dockw:148px;  /* ancho de la columna del dock en la pestaña Mapa apaisada */
+  --dockw:148px;  /* ancho de la columna del dock en el Mapa apaisado */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
@@ -64,8 +64,13 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
 .icon-btn .ic{width:20px;height:20px;stroke-width:2}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn:disabled{opacity:.35}
+.menu-wrap{position:relative;flex:none}
+#menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:240px;padding:6px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);box-shadow:0 10px 30px #000a;display:flex;flex-direction:column;gap:2px}
+#menu[hidden]{display:none}
+#menu button{min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--tx);font:500 16px var(--f-body);text-align:left}
+#menu button:active{background:var(--s1)}
 
-main{max-width:640px;margin:0 auto;padding:4px 14px calc(var(--nav) + 120px + env(safe-area-inset-bottom))}
+main{margin:0;padding:4px 14px calc(var(--nav) + 120px + env(safe-area-inset-bottom))}
 main.enter>*{animation:rise .42s var(--ease) both}
 main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}
 main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(n+5){animation-delay:.16s}
@@ -86,6 +91,7 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
    Barra y número con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %. */
 .prox{flex:none;display:flex;flex-direction:column;gap:8px;height:min(236px,34vh);padding-top:10px;overflow:auto}
 @media (max-height:700px) and (orientation:portrait){.prox{height:min(236px,22vh)}}   /* pantallas bajas (375x667): con 34vh el mapa quedaba en 164 px y tapaba 5 ciudades; la lista hace scroll */
+@media (max-height:700px) and (orientation:portrait){main.mapa:has(.acc .nota) .prox{height:calc(min(236px,22vh) - 34px)}}   /* la nota de epidemia (28 + 6 px) sale de la lista, no del mapa */
 .prox .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .prox ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .prox li{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);overflow:hidden;--rc:var(--amber)}
@@ -93,11 +99,16 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .prox .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .prox .nm{flex:1;min-width:0;font-size:13px;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .prox .pp{font:600 16px/1 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
+.prox li.sel{padding:0;min-height:44px;border-color:var(--focus);background:#1B3240}
+.prox li.sel button{flex:1;align-self:stretch;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.prox .mas-i{width:18px;height:18px;flex:none;fill:none;stroke:var(--focus);stroke-width:2.4;stroke-linecap:round}
 .prox .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ground)}
 .prox .bar i{display:block;height:100%;width:var(--w);background:var(--rc)}
+.prox .ley{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.prox .ley i{flex:1;min-width:30px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(120 90% 62%),hsl(90 90% 62%),hsl(60 90% 62%),hsl(30 90% 62%),hsl(0 90% 62%))}
 .prox .mas{margin:0;font-size:12px;color:var(--mut)}
 .prox .vacio{margin:0;padding:12px;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center}
-/* Filtro de colores: fila fuera de .map (no forma parte del gesto ni de la reserva). Alto: 44 + 8 de separación. */
+/* Filtro de colores. Alto: 44 + 8 de separación. */
 .filtros{flex:none;display:flex;gap:8px;padding:0 0 8px}
 .ftr{flex:1 1 44px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);display:grid;place-items:center;font:600 15px var(--f-disp);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s var(--ease),background .2s,border-color .2s}
 .ftr:active{transform:scale(.95)}
@@ -105,14 +116,6 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .ftr .sy,.ftr .ic{width:24px;height:24px;color:var(--c);opacity:.6}
 .ftr[aria-pressed="true"] .sy,.ftr[aria-pressed="true"] .ic,.filtros:has(.todos[aria-pressed="true"]) .sy,.filtros:has(.todos[aria-pressed="true"]) .ic{opacity:1}
 .ftr.todos{flex:1.5 1 64px}
-/* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
-#sheet .filtros{gap:6px;padding:4px 0 10px}
-#sheet .ftr{padding:0 4px;background:var(--s2)}
-#sheet .ftr[aria-pressed="true"]{background:#1B3240}
-#sheet .ftr.todos{flex:1.4 1 56px}
-main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-main.board .ftr{min-width:0}
-main.board .ftr .sy{width:20px;height:20px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
@@ -173,40 +176,7 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
   .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
 }
 
-/* ---- Franja del Tablero: ritmo de infección (pista de 7 casillas, solo lectura) ---- */
-.franja{margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line2);min-width:0}
-.franja [data-marcador]{display:flex;flex-direction:column;gap:10px}
-.franja .fr-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.franja .lb{font:400 12px/1.2 var(--f-body);color:var(--mut)}
-.franja .fr-t{margin:0;font-size:13px;color:var(--chip)}
-.franja .fr-t b{color:var(--tx);font-weight:600}
-.franja .rate{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.franja .rate li{width:auto;height:36px;border-radius:8px;font:700 20px/1 var(--f-disp);background:var(--s2);color:var(--chip);box-shadow:none}
-.franja .rate li.past{background:var(--ground);color:var(--dim)}
-.franja .rate li.past span{text-decoration:none}
-.franja .rate li .ic{display:none}
-.franja .rate li.now{background:var(--alarm);color:var(--alarm-tx)}
 
-/* ---- Descarte (tira horizontal) ---- */
-.strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
-.strip{scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
-.strip .empty{color:var(--dim);font-size:13px;padding:10px 2px}
-.mini{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 11px;border-radius:22px;background:var(--s2);border:1px solid var(--line);font:600 14px var(--f-disp);letter-spacing:.01em;scroll-snap-align:start}
-
-/* ---- Aviso infección inicial ---- */
-.note{position:relative;margin-top:10px;padding:12px 14px 16px;border-radius:14px;background:#1a2c36;border:1px solid #2c5163;overflow:hidden}
-.note b{font:700 15px var(--f-disp);letter-spacing:.04em}
-.note span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.note i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--focus);transition:width .4s var(--ease)}
-
-/* ---- Estado del mazo de infección (estratos resumidos) ---- */
-.deck{display:flex;flex-direction:column;gap:8px}
-.stratum{border-radius:16px;background:var(--s1);border:1px solid var(--line2);overflow:hidden}
-.stratum.top{border-color:var(--focus)}
-.stratum .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--line2);font:600 17px/1.2 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.stratum.top .hd{background:#13232D;color:var(--focus)}
-.stratum .hd small{font:500 11px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--mut)}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .fila{display:flex;text-align:left;color:var(--tx);align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid #18252E;border-radius:0;background:none;font:400 14px/1.2 var(--f-body)}
 .fila .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -217,9 +187,6 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .fila[data-r=or] .pp{color:var(--alarm)}
 .fila[data-r=cero] .bar i{background:var(--mut)}
 .fila[data-r=cero] .pp{color:var(--mut)}
-.stratum.pop{animation:layerIn .6s var(--ease) both}
-.deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
-@keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ---- Fichas de ciudad ---- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
@@ -237,82 +204,23 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .pop{animation:tilePop .55s var(--ease) both}
 @keyframes tilePop{0%{transform:scale(.8);background:var(--alarm);opacity:0}40%{opacity:1}100%{transform:none}}
 
-/* ---- Jugadores ---- */
-.pend section{--c:var(--tx);padding-left:10px;border-left:3px solid var(--c);margin-top:6px}
-.pend section[data-grupo=B]{--c:var(--B)}.pend section[data-grupo=Y]{--c:var(--Y)}.pend section[data-grupo=K]{--c:var(--K)}.pend section[data-grupo=R]{--c:var(--R)}.pend section[data-grupo=E]{--c:var(--E)}
-.pend .sect{color:var(--c)}
-.pend .sect span{color:var(--mut)}
-.pend .sect span .num{color:var(--tx);font-size:16px}
-.pend .ev{margin-top:18px;padding-top:6px}
-.pend .tile:disabled{color:var(--tx)}
-.pend.elige .tile{border-color:#3a6a82;background:var(--s2);cursor:pointer}
-.pend.elige .tile::after{content:"+";margin-left:auto;font:700 18px/1 var(--f-disp);color:var(--focus)}
-#sheet .pend .sect:first-child{margin-top:8px}
-.gauge{padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;--gc:var(--ok)}
-.gauge.hi{--gc:var(--alarm);border-color:#7a3a22;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #ff6a3d22}}
-.gauge .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.gauge .gh span{font:700 13px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.gauge .tot{font-size:13.5px;color:var(--mut)}
-.gauge .tot b{font:700 20px var(--f-disp);color:var(--tx)}
-.gauge p{margin:0;font-size:13.5px;color:var(--mut)}
-/* Panel de riesgo «Epidemia en este turno» (--rc: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
-.rk{--rc:var(--mut);display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;margin-bottom:6px}
-.rk.warm{--rc:var(--amber)}.rk.hot{--rc:var(--alarm)}
-.rk .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.rk .etq{color:var(--rc)}
-.rk .frase{margin:6px 0 0;font-size:13px;color:var(--mut);max-width:190px}
-.rk .pc{font:700 64px/.85 var(--f-disp);color:var(--rc);font-variant-numeric:tabular-nums}
-.rk .pc small{font-size:30px}
-.rk .bar{height:8px;border-radius:99px;background:var(--ground);margin:0;overflow:hidden}
-.rk .bar i{display:block;height:100%;width:var(--w);background:var(--rc);border-radius:99px;transition:width .6s var(--ease)}
-.rk .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rk .dos div{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:var(--r-btn);background:var(--ground)}
-.rk .dos b{font:600 28px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.rk .dos span{font-size:12px;line-height:1.2;color:var(--mut)}
-.mh{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px}
-.mh .etq{margin:0}.mh em{font:400 12px var(--f-body);font-style:normal;color:var(--mut)}
-.piles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:10px}
-.pile{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px;border-radius:var(--r-btn);border:1px solid var(--s3);background:var(--s1);text-align:center}
-.pile .pn{font:500 9px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.pile b{font:600 34px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.pile .pe{font-size:10px;line-height:1.3;padding:2px 6px;border-radius:4px}
-.pile.out .pe{background:var(--ok);color:var(--ground)}
-.pile.hid .pe{border:1px solid var(--amber);color:var(--amber)}
-.pile.cur{border:2px solid var(--focus);background:var(--s2)}
-.pile.done{background:var(--nav-bg);border-color:var(--line2);color:var(--dim)}
-.pile.done .pn,.pile.done .pe{color:var(--dim)}
-.pile.done .pe{background:none;border:1px solid var(--line)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:12px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:2px;box-sizing:border-box}
-.legend .l-out{background:var(--ok)}.legend .l-hid{border:1.5px solid var(--amber)}
-.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip)}
-.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--focus)}
-.nota b{color:var(--alarm-lt);font-weight:600}
-.sect{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 15px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase}
-.sect span{margin-left:auto;font:500 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--mut)}
+/* Nota de riesgo: probabilidad de epidemia en el próximo robo de 2 cartas, en las acciones de Partida
+   (--rc con los colores de nivelFila: gris con 0 %, ámbar < 50 %, naranja desde 50 %) */
+.nota{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:#0F1A20;border:1px solid var(--line2);font-size:13px;color:var(--chip);--rc:var(--amber)}
+.nota[data-r=or]{--rc:var(--alarm)}.nota[data-r=cero]{--rc:var(--mut)}
+.nota .ic{width:20px;height:20px;margin-top:1px;stroke-width:1.8;color:var(--rc)}
+.nota b{color:var(--rc);font-weight:600;white-space:nowrap}
 
 /* ---- Formulario de preparación ---- */
-.prep{display:flex;flex-direction:column;gap:6px;padding:16px 14px;margin-top:10px}
-.prep .etq{display:block;margin:6px 2px 4px}
-.prep .etq:first-child{margin-top:0}
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;min-height:52px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);color:var(--tx);font:700 22px var(--f-disp);transition:transform .12s var(--ease),background .2s,border-color .2s}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--focus);border-color:var(--focus);color:#06202e}
-.seg.modo small{font-size:12px}
-.modotag{color:var(--focus)}
-.sh{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
-.sh h2,.mh h2{margin:0}
 .seg small{display:block;font:500 11px var(--f-body);letter-spacing:.02em}
-.check{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 12px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2)}
-.check input{width:22px;height:22px;accent-color:var(--focus)}
 .plan{display:flex;gap:6px}
 .plan div{flex:1;text-align:center;padding:10px 0;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--s1);font:600 24px/1 var(--f-disp);font-variant-numeric:tabular-nums}
 .plan div small{display:block;margin-top:4px;font:500 10px var(--f-mono);letter-spacing:.04em;color:var(--mut)}
-.prep-nota{margin:0 2px 4px;font-size:13px;color:var(--mut)}
-.mh em .num{font-size:15px;color:var(--tx)}
 
 /* ---- Botones ---- */
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 18px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--s2);font:700 17px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),filter .2s;width:100%}
@@ -324,16 +232,43 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .btn.warn{border-color:var(--alarm-ln);color:var(--alarm-lt);background:var(--alarm-bg)}
 .btn+.btn{margin-top:8px}
 #dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:6;padding:26px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--ground) 55%);pointer-events:none}
-#dock .in{max-width:640px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
+#dock .in{display:flex;gap:8px;pointer-events:auto}
 #dock .btn{margin:0}
 #dock .btn-s{flex:1}#dock .btn.main,#dock .btn-p{flex:1.2}
 #dock .btn-s,#dock .btn-p{margin:0;min-height:56px;font-size:19px;transition:transform .12s var(--ease)}
 #dock .btn-s:active,#dock .btn-p:active{transform:scale(.97)}
 #dock .btn-s:disabled,#dock .btn-p:disabled{opacity:.4}
 #dock:empty{display:none}
+#dock .btn.go{flex:1}
+#dock .btn:disabled{opacity:.4}
+main.mapa>.avisos{flex:none;display:flex;flex-direction:column;gap:4px;margin:0 0 6px}
+.avisos .avisoinf{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--focus);color:var(--tx);font:700 14px/18px var(--f-body);text-align:center}
+.avisos .avisoinf.pred{padding:0 0 0 10px;justify-content:space-between;text-align:left}
+.avisos .avisoinf.pred button{flex:none;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:700 14px var(--f-disp);letter-spacing:.06em;text-transform:uppercase}
+.avisos .avisoinf.noche{border-color:var(--line2)}
+.avisos .avisoinf .ic{width:18px;height:18px;color:var(--focus)}
+/* Acciones del Mapa (eventos, Epidemia, Infectar): arriba, bajo los filtros (vertical) o sobre la lista (apaisado). */
+body:has(main.mapa){--dockh:0px}
+main.mapa .acc{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.acc .evs{flex:1 1 100%;display:flex;gap:6px}
+.acc .btn{margin:0}
+.acc .btn:disabled{opacity:.4}
+.acc .btn.ev{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:50px;padding:3px 4px;background:var(--s1);color:var(--tx);font-size:12px;line-height:1.1;letter-spacing:.03em;text-align:center}
+.acc .btn.ev .ic{width:20px;height:20px;color:var(--focus)}
+.acc .btn.ev{position:relative}
+.acc .btn.ev[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus)}
+.acc .btn.main,.acc .btn.go{min-height:46px;font-size:16px}
+.acc .btn.main{flex:1.2}.acc .btn.go{flex:1}
+main.mapa .acc .nota{flex:1 1 100%;align-items:center;gap:8px;margin:0;padding:4px 10px;min-height:28px;border-radius:8px;font-size:13px;line-height:1.2}
+main.mapa .acc .nota .ic{width:16px;height:16px;margin:0}
+main.mapa>.der{display:contents}
+@media not (orientation:landscape){ main.mapa>.filtros{order:0} main.mapa .acc{order:1} main.mapa>.avisos{order:2} main.mapa>.map{order:3} main.mapa .prox{order:4} }
+.prox .ord{flex:none;margin:0 -3px;font:700 15px/1 var(--f-disp);color:var(--focus)}
+.prox li.elegida{padding:0 10px}
+.prox li.fuera{opacity:.45}
 
 /* ---- Navegación ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;color:var(--mut);font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
 nav button.on{color:var(--focus)}
 nav button::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:transparent}
@@ -343,7 +278,7 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 /* ---- Hojas y avisos ---- */
 #modal{position:fixed;inset:0;z-index:20;background:#02080bb3;display:none;align-items:flex-end;justify-content:center}
 #modal.show{display:flex}
-#sheet{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:sheetIn .4s var(--ease)}
+#sheet{width:100%;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:sheetIn .4s var(--ease)}
 #sheet .icon-btn{background:var(--s2)}
 #sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 @keyframes sheetIn{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -369,41 +304,73 @@ nav button .ic{width:22px;height:22px;stroke-width:1.8}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{flex:none;border:1px solid var(--line);background:var(--ground);color:var(--focus);border-radius:var(--r-btn);height:44px;min-width:44px;padding:0 14px;font:700 14px var(--f-disp);letter-spacing:.08em;text-transform:uppercase}
 
-/* ---- Partida ---- */
-.pg{display:flex;flex-direction:column;gap:22px;padding-top:14px}
-.pg>section{display:flex;flex-direction:column;gap:10px}
-.pg h2{margin:0}
-.pg .sh{display:flex;align-items:baseline;justify-content:space-between}
-.pg .sh h2{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em}
-.encurso{display:flex;align-items:center;gap:6px;font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--ok)}
-.encurso i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpis .panel-c{display:flex;flex-direction:column;gap:4px}
-.kpis b{font:600 40px/1 var(--f-disp);font-variant-numeric:tabular-nums}
-.kpis b.epi{color:var(--alarm)}
-.kpis b small{font-size:22px;color:var(--mut)}
-.kpis span{font-size:12px;line-height:1.25;color:var(--mut)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.rows{border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
-.rows details{border-top:1px solid var(--line2)}.rows details:first-child{border-top:0}
-.rows summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-weight:500;cursor:pointer}
-.rows summary::-webkit-details-marker{display:none}
-.rows summary .ic{width:20px;height:20px;stroke-width:1.8}
-.rows summary .t{flex:1}
-.rows summary .chev{width:18px;height:18px;stroke-width:2;color:var(--mut);transition:transform .2s var(--ease)}
-.rows details[open] summary .chev{transform:rotate(90deg)}
-.rows .body{padding:0 16px 16px;color:var(--mut);font-size:14px}
-.rows .body p{margin:0 0 10px}
-.rows .body b{color:var(--tx)}
-.peligro{border:1px dashed #5A2A1C;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#140F0E}
-.pg .peligro-h{color:var(--alarm-lt)}
-.btn-pel{border:1px solid var(--alarm-ln);background:var(--alarm-bg);color:var(--alarm-lt)}
-.peligro small{font-size:12px;color:var(--mut);text-align:center}
+/* ---- Configuración (preparación guiada y resumen) ---- */
+.guia{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.g-prog{display:flex;flex-direction:column;gap:8px}
+.g-prog .num{font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--chip)}
+.g-prog .num b{color:var(--tx);font-weight:600;font-size:28px}
+.g-bar{display:block;height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
+.g-bar i{display:block;height:100%;width:var(--w);background:var(--focus);border-radius:99px}
+.g-q{display:block;color:var(--tx);margin:6px 2px 0;font:700 30px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase}
+.g-ayuda{margin:0 2px;color:var(--chip);font-size:14px}
+.g-ayuda b{color:var(--tx);font-weight:600}
+.g-btn{min-height:64px;font-size:22px;width:100%}
+.g-btn.g-uno{margin-top:6px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
+.glist .fila{min-height:48px;width:100%;cursor:pointer}
+.glist .fila:active{background:var(--s2)}
+.g-vacio{margin:0;padding:14px 12px;border-radius:var(--r-btn);border:1px dashed var(--line);color:var(--chip);font-size:14px;text-align:center}
+.g-opc{margin:6px 0 0}
+.g-opc button{min-height:64px;font-size:26px}
+.g-res{margin:0;display:flex;flex-direction:column;gap:12px}
+.g-res div{display:flex;flex-direction:column;gap:2px}
+.g-res dt{font:500 11px/1.2 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.g-res dd{margin:0;font-size:18px;overflow-wrap:anywhere}
+.g-plan{margin-top:2px;flex-wrap:wrap}
+.g-plan div{min-height:64px;flex:1 0 28%}
+.g-q b{color:var(--focus)}
+main.turno .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+main.turno .ftr{min-width:0}
+main.turno .ftr .sy{width:20px;height:20px}
+/* Pantallas bajas (375x667, 360x640 y apaisado bajo): progreso compacto para que la pregunta y el principio de la
+   lista entren sin desplazar. */
+@media (max-height:700px) and (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  .guia{gap:10px;padding-top:8px}
+  .g-prog{flex-direction:row;align-items:center;gap:12px}
+  .g-prog .num{font-size:15px;white-space:nowrap}
+  .g-prog .num b{font-size:22px}
+  .g-bar{flex:1}
+  .g-q{font-size:24px;margin:0 2px}
+  .g-btn{min-height:56px;font-size:20px}
+  .g-btn.g-uno{margin-top:0}
+}
+@media (orientation:landscape) and (max-height:540px){
+  main.turno .filtros{position:static;padding:0 0 8px}   /* sin barra fija: no se come el alto escaso */
+}
+
+/* Mapa apaisado (cualquier alto: móvil y tablet): filtros en columna a la izquierda, el mapa en el centro y
+   a la derecha una columna de max(160px, 11vw) con la lista de ciudades (scroll propio) sobre el dock (Epidemia). */
+@media (orientation:landscape){
+  body:has(main.mapa){--dockh:0px;--proxw:max(160px,11vw)}
+  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));flex-direction:row;gap:8px}
+  main.mapa>.avisos{position:absolute;z-index:3;top:6px;left:calc(max(14px,env(safe-area-inset-left)) + 68px);right:calc(var(--proxw) + max(8px,env(safe-area-inset-right)) + 14px);align-items:flex-start;margin:0;pointer-events:none}
+  main.mapa>.avisos button{pointer-events:auto}
+  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
+  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
+  main.mapa>.der{display:flex;flex-direction:column;gap:6px;width:var(--proxw);flex:none;min-height:0}
+  main.mapa .acc{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0}
+  .acc .evs{flex:none;gap:2px}
+  .acc .btn.ev{min-height:46px;padding:3px 1px;font-size:10px;letter-spacing:0;gap:1px}
+  .acc .btn.ev .ic{width:18px;height:18px}
+  .acc .btn.main,.acc .btn.go{flex:none;min-height:40px;padding:0 10px;font-size:15px}
+  main.mapa .acc .nota{flex:none;padding:3px 8px;font-size:12px}
+  main.mapa .prox{width:auto;height:auto;margin:0;padding-top:0;flex:1 1 0;min-height:0}
+  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
+  body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
+}
 
 /* ---- Diseño adaptable ----
-   Tablero: sin el ancho máximo de main, para que la lista aproveche el ancho en tableta.
    Móvil apaisado (alto <= 540 px): márgenes laterales seguros (muesca) en todas las pestañas. */
-main.board{max-width:none}
 @media (orientation:landscape) and (max-height:540px){
   :root{--padl:max(14px, env(safe-area-inset-left))}
   /* Cabecera y barra compactas (alto escaso): 61 + 49 px; botones de 44 px */
@@ -416,27 +383,10 @@ main.board{max-width:none}
      filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
      mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. main llega al borde derecho:
      la columna derecha (lista «Próximas infecciones» sobre el dock) va dentro de él. */
-  body:has(main.mapa){--dockh:0px}
-  main.mapa{right:0;padding:0 max(8px,env(safe-area-inset-right)) 6px var(--padl);flex-direction:row;gap:8px}
-  main.mapa .filtros{flex-direction:column;gap:4px;width:60px;padding:0}
-  main.mapa .ftr,main.mapa .ftr.todos{flex:1 1 44px}
-  /* La lista pasa a la columna derecha, encima del dock (Epidemia): una columna con scroll propio. */
-  main.mapa .prox{width:calc(var(--dockw) + env(safe-area-inset-right) - max(8px,env(safe-area-inset-right)));height:auto;margin-bottom:60px;padding-top:0}   /* 60 = botón del dock 54 + 6 de padding inferior del dock */
-  main.mapa .prox ol{grid-template-columns:minmax(0,1fr)}
-  body:has(main.mapa) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0}
-  body:has(main.mapa) #dock .btn{padding:0 10px;font-size:15px}
-  /* Tablero apaisado: como el Mapa, filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
-     en columna a la derecha; la lista ocupa el centro. */
-  body:has(main.board) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0;background:none}
-  body:has(main.board) #dock .btn{padding:0 10px;font-size:15px}
-  main.board{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:start;padding-right:calc(var(--dockw) + env(safe-area-inset-right) + 8px)}
-  main.board>*{grid-column:2;min-width:0}
-  main.board>.filtros{grid-column:1;grid-row:1/span 30;align-self:start;display:flex;flex-direction:column;gap:4px;width:60px;margin:0;padding:8px 0}
-  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none}
-  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Tablero y Mapa (dock a la derecha; en Jugadores el dock ocupa todo el ancho y el aviso sigue encima) */
+  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Mapa (dock a la derecha) */
   #sheet{max-height:94vh;padding-top:6px}
   #sheet::before{margin-bottom:6px}
-  body:has(main.board) #toast,body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
+  body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
@@ -445,16 +395,9 @@ main.board{max-width:none}
   .stratum .hd{font-size:18px}
 }
 /* Móvil apaisado, Jugadores: montones y línea de probabilidad compactos para verlos juntos sin desplazar;
-   el dock se hace más bajo para tapar menos (--dockh = su alto: botón de 46 px + padding inferior de 8 px). */
+   el dock se hace más bajo para tapar menos. */
 @media (orientation:landscape) and (max-height:540px){
-  .rk{padding:10px 14px;gap:8px}
-  .rk .pc{font-size:44px}.rk .pc small{font-size:22px}
-  .rk .dos div{padding:6px 10px}
-  .piles{margin-top:6px}
-  .pile{padding:6px 4px}
-  .pile b{font-size:28px}
   .nota{margin-top:8px;padding:8px 12px}
-  :root{--dockh:54px}
   #dock{padding-top:12px;padding-bottom:8px}
   #dock .btn,#dock .btn-s,#dock .btn-p{min-height:46px}
 }
@@ -466,20 +409,22 @@ main.board{max-width:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="2.5" r=".6"/><circle cx="12" cy="21.5" r=".6"/><circle cx="2.5" cy="12" r=".6"/><circle cx="21.5" cy="12" r=".6"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="5" width="11" height="15" rx="2.2"/><path d="M8 5l.8-1.2A2 2 0 0110.4 3H17a3.5 3.5 0 013.5 3.5V15a2 2 0 01-1.5 1.9"/><path d="M7 11h4M7 14h2.5"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
+  <symbol id="i-infectar" viewBox="0 0 24 24"><rect x="4" y="3.5" width="11" height="15" rx="2.2"/><path d="M18 8.5l2.5 2M18 14l2.5-2M18 11h3"/><path d="M7.5 9.5l5 5M12.5 9.5l-5 5"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z"/><path d="M16.5 3.5v3M15 5h3"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6z"/><path d="M12 9v6M9 12h6"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h9.5a6 6 0 010 12H10"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 2.6-3.2 14.4 0 17M12 3.5c3.2 2.6 3.2 14.4 0 17"/></symbol>
-  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
   <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
   <symbol id="d-B" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 19.5 10.5 19.5 15a7.5 7.5 0 01-15 0C4.5 10.5 12 2.5 12 2.5z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-Y" viewBox="0 0 24 24"><path d="M12 2.8L21.6 20H2.4z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-K" viewBox="0 0 24 24"><path d="M12 2.2L21.8 12 12 21.8 2.2 12z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-R" viewBox="0 0 24 24"><path d="M12 2.8L14.6 9.2 21.5 9.7 16.2 14.2 17.9 20.9 12 17.2 6.1 20.9 7.8 14.2 2.5 9.7 9.4 9.2z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3zM12 10v4M12 17h.01"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-turno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.4l4.2 3.6-4.2 3.6"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></symbol>
 </svg>
 
@@ -489,14 +434,19 @@ main.board{max-width:none}
     <h1>Pandemic<small>CONTROL DE MAZOS</small></h1>
   </div>
   <button class="icon-btn" id="undoBtn" data-a="undo" aria-label="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
+  <div class="menu-wrap">
+    <button class="icon-btn" id="menuBtn" data-a="menu" aria-label="Menú" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></button>
+    <div id="menu" role="menu" hidden>
+      <button role="menuitem" data-a="resetPl">Reiniciar mazo de jugadores</button>
+      <button role="menuitem" data-a="newGame">Nueva partida</button>
+    </div>
+  </div>
 </header>
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs" aria-label="Pestañas">
-  <button data-a="tab" data-v="game"><svg class="ic"><use href="#i-sliders"/></svg>Partida</button>
-  <button data-a="tab" data-v="pl"><svg class="ic"><use href="#i-cards"/></svg>Jugadores</button>
-  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
-  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Mapa</button>
+  <button data-a="tab" data-v="turno"><svg class="ic"><use href="#i-turno"/></svg>Configuración</button>
+  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Partida</button>
 </nav>
 <div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="flash"></div>
@@ -518,10 +468,10 @@ const pct = q => Math.round(q*100)+'%';
 const haptic = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 
 /* ---------- Estado ---------- */
-/* La pestaña activa no se guarda: la app arranca siempre en Tablero (se ignora el `tab` de
+/* La pestaña activa no se guarda: la app arranca siempre en Turno (se ignora el `tab` de
    partidas guardadas con versiones anteriores). */
 const KEY = 'pandemic-tracker-v1';
-let S, H = [], tab = 'game', popId = null, popLayer = false, animTab = true;
+let S, H = [], tab = 'turno', lastTab = null, popId = null, popLayer = false, animTab = true;
 
 const fresh = () => Logica.fresh();
 function load(){
@@ -530,7 +480,12 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({S,H})); }catch(e){} }
 function commit(fn){ H.push(JSON.stringify(S)); if (H.length>200) H.shift(); fn(); save(); render(); }
-function undo(){ if (!H.length) return; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false; save(); render(); toast('Acción deshecha'); }
+function undo(){
+  if (!H.length) return;
+  PRED = null; RES = null; S = Logica.normalize(JSON.parse(H.pop())); popId=null; popLayer=false;
+  if (INF_ACT && (!S.pl.piles || remaining() > INF_ACT.quedan)) INF_ACT = null;   // se ha deshecho el Infectar: fuera el modo infección
+  save(); render(); toast('Acción deshecha');
+}
 
 /* ---------- Consultas de lógica (reglas en logica.js) ---------- */
 const rate = () => Logica.infectionRate(S.inf.epi);
@@ -546,18 +501,13 @@ function tile(id, o={}){
     + `<i class="cube"></i><span class="nm">${c.name}</span>`
     + (p!=null ? `<span class="pp">${pct(p)}</span><span class="heat"></span>` : '') + `</button>`;
 }
-function mini(id,a){
-  const c = CITIES[id];
-  return `<button class="mini ${id===popId?'pop':''}" style="--c:var(--${c.col})" data-a="${a}" data-id="${id}" aria-label="${c.name}, eliminar del juego"><i class="cube"></i>${c.name}</button>`;
-}
-
 /* ---------- Mapa del tablero (arte propio en SVG) ---------- */
 const LAND = 'M39 61L67 51L111 57L144 56L181 60L222 61L239 50L272 58L278 72L292 78L322 83L331 94L344 106L333 119L317 125L306 133L294 138L289 147L290 153L275 164L278 179L272 175L267 167L253 167L239 168L231 178L229 189L236 199L247 199L258 190L256 206L269 208L268 221L279 225L285 228L278 229L269 226L261 218L244 210L233 206L208 196L194 186L181 168L175 160L165 154L156 138L156 122L154 115L144 108L131 97L119 88L94 82L78 86L61 93L44 99L61 88L50 83L42 76ZM297 33L333 22L417 19L444 28L450 42L439 56L411 61L383 83L367 81L353 67L347 53L317 39ZM433 68L450 65L463 69L450 74L438 73ZM264 189L278 186L294 194L285 195ZM285 228L300 217L322 221L333 226L356 236L361 250L378 257L403 265L403 275L392 289L390 300L386 311L375 315L365 324L358 336L350 346L340 347L342 357L328 358L319 367L318 375L313 381L308 392L310 397L303 400L294 394L290 378L296 361L296 353L301 336L305 301L289 289L279 272L275 263L278 253L282 244ZM483 151L497 151L508 148L528 147L531 157L542 161L556 165L556 160L569 161L582 164L590 163L590 167L597 183L603 197L608 206L619 215L622 219L642 217L642 222L633 236L617 253L610 264L613 279L613 292L597 306L599 317L590 329L578 342L556 347L551 344L547 331L540 313L533 297L538 281L533 264L525 253L526 240L517 238L506 233L492 236L479 238L467 231L458 219L451 209L456 197L453 192L464 174L474 165L474 158ZM637 283L640 293L631 319L622 318L621 308L624 295ZM475 131L476 147L484 150L494 148L500 143L508 134L511 129L519 129L525 127L529 131L535 135L544 144L546 139L551 139L542 133L534 126L538 123L543 128L554 135L557 142L563 149L567 144L564 138L572 137L574 143L578 148L589 149L600 149L599 157L596 163L590 167L597 168L600 175L608 190L619 214L625 214L644 207L656 200L665 188L657 182L656 177L650 183L643 182L640 178L633 168L639 167L647 175L658 178L672 180L686 181L696 192L703 197L707 211L713 227L717 226L722 221L723 207L728 204L740 194L742 190L747 189L754 188L761 200L763 206L771 204L774 214L774 226L779 232L781 242L788 246L789 246L788 239L785 233L779 213L786 215L792 226L796 224L803 218L803 207L796 200L800 190L808 190L817 188L825 185L832 178L839 167L836 161L832 153L840 146L828 144L826 142L838 137L839 142L847 140L851 146L851 154L859 152L860 147L856 142L861 136L867 131L876 128L885 119L890 107L881 100L892 86L914 85L931 86L933 108L950 94L953 83L972 83L992 76L1000 69L1000 58L972 56L944 57L917 51L889 49L861 53L833 47L814 45L792 34L778 39L744 40L722 46L694 47L686 58L667 58L653 61L625 60L614 65L597 58L583 56L569 53L553 56L539 61L528 75L514 79L515 88L522 89L531 86L533 93L544 94L551 83L549 76L560 68L569 68L561 78L560 82L578 82L564 85L558 92L558 97L539 100L528 100L524 96L524 92L522 101L513 104L510 108L504 109L495 112L487 116L496 121L496 129ZM0 69L22 71L31 67L14 63L0 58ZM484 111L504 108L505 104L500 101L494 95L495 90L491 87L486 87L483 93L487 98L492 102L486 106ZM483 105L483 100L479 97L472 100L473 106ZM861 163L865 158L875 157L881 154L889 153L892 144L893 135L889 135L886 144L878 149L868 151L863 156ZM892 134L904 130L893 124L889 131ZM834 188L838 182L838 180L833 185ZM833 199L840 199L839 206L844 214L838 212L835 210L833 206ZM839 228L851 231L850 224L844 225ZM765 235L772 239L789 254L794 266L783 261L774 250ZM793 269L818 272L818 274L794 271ZM803 246L825 231L831 236L828 247L822 261L807 258ZM832 265L835 249L847 246L836 253L840 264ZM864 253L892 257L910 267L918 279L900 272L892 275L883 273L872 260ZM815 311L817 324L819 344L828 347L843 344L864 338L876 347L883 346L890 356L907 358L917 354L926 329L925 319L906 303L904 292L896 280L893 286L893 297L889 299L878 292L881 284L868 282L860 292L850 289L839 299L836 304ZM902 363L912 364L911 370L906 371ZM980 346L996 354L991 361L986 365L980 363L985 356ZM979 363L984 366L975 374L969 380L963 378L967 372ZM722 223L727 229L726 233L722 232Z';
 const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L243 92ZM578 136L579 129L583 124L593 126L601 124L606 119L610 119L615 133L600 135L592 133ZM631 125L647 121L649 133L650 146L636 146L638 138L631 131Z';
 /* La parte fija del mapa (fondo, tierra, conexiones) se cachea; las ciudades se dibujan en cada
    render porque su anillo (probabilidad) y su marca (estado) cambian con la partida. */
 let mapBase = '';
-/* Nivel de la fila del Tablero (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
+/* Nivel de la fila (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
 function nivelFila(p){
   if (p<=0) return 'cero';
   if (p>=.5) return 'or';
@@ -569,17 +519,11 @@ const ST_TXT = { top:'arriba del mazo', deck:'en el mazo', discard:'en el descar
 const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
 const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
     ${listaTasa(ri)}</div>`;
-/* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
-const franja = (ri, epi) => `<div class="franja" data-franja>
-  <div data-marcador="tasa"><div class="fr-h"><span class="etq">Ritmo de infección</span><span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
-    ${listaTasa(ri)}
-    <p class="fr-t">Roba <b>${Logica.infectionRate(epi)} cartas</b> de infección al final de cada turno.</p></div>
-</div>`;
-/* Filtros: estado de vista, como VIEW (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
+/* Filtros: estado de vista (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
    ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
    cachean por selección. */
 const COLS = ['B','Y','K','R'];
-const FILTROS = { mapa:'todos', infeccion:'todos', hoja:'todos' };
+const FILTROS = { mapa:'todos', turno:'todos' };
 const filtroMapa = () => FILTROS.mapa==='todos' ? new Set(COLS) : new Set([FILTROS.mapa]);   // colores visibles
 const linksCache = {};
 function linksD(vis){
@@ -590,6 +534,7 @@ function linksD(vis){
   }
   return linksCache[key];
 }
+
 /* Fila de filtros común a todos los ámbitos: una opción activa a la vez (Logica.siguienteFiltro). */
 const filaFiltros = (ambito, opciones, activo, etiqueta='Filtro') => `<div class="filtros" data-filtros="${ambito}" role="group" aria-label="${etiqueta}">`
   + opciones.map(k=>k==='todos'
@@ -646,7 +591,7 @@ function boardMap(P, marc=''){
 let VIEW = Mapa.ENCUADRE_INICIAL, reenc = false;   // reenc: el próximo render() recalcula BASE (cambio de filtro)
 /* VISTA: tamaño del contenedor en unidades (siempre 1000 de ancho). BASE: encuadre al que vuelve «Ver todo».
    Solo la pestaña Mapa los usa: medirMapa los mide y calcula al entrar. */
-let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL, lastTab = null;
+let VISTA = { w:Mapa.W, h:Mapa.H }, BASE = Mapa.ENCUADRE_INICIAL;
 const igualEnc = (a, b) => Math.abs(a.k-b.k) < 1e-6 && Math.abs(a.x-b.x) < 1e-6 && Math.abs(a.y-b.y) < 1e-6;
 const TAP_MOVE = 9, TAP_WAIT = 300, TAP_NEAR = 40;
 const vpTransform = () => `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`;
@@ -836,184 +781,175 @@ function medirMapa(reencuadrar, ajustar=false){
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
+matchMedia('(orientation:landscape)').addEventListener('change', () => { if (tab==='mapa') { reenc = true; render(); } });   // la lista cambia de tamaño al girar
 // Safari iOS: que el pellizco no haga zoom de la página.
 document.addEventListener('gesturestart', e=>e.preventDefault());
 
 /* ---------- Vistas ---------- */
-
+/* Aviso de infección de Partida: solo tras pulsar Infectar. INF_ACT (estado de vista) = { base: S.inf.robadas al
+   pulsar, n: tasa en ese momento, quedan: cartas de jugador que quedaban tras Infectar }. Cuenta los toques hasta n
+   y se cierra al llegar; undo() lo anula si se deshace el propio Infectar (vuelven cartas al mazo de jugadores). */
+let INF_ACT = null;
+/* Modo Predicción del Mapa (estado de vista, fuera de S): cartas tocadas en orden. null = inactivo. */
+let PRED = null;
+/* Modo Población resiliente del Mapa (estado de vista): se elige una carta del descarte para eliminarla del juego. null = inactivo. */
+let RES = null;
+function avisoInfectar(){
+  if (!INF_ACT) return null;
+  const k = (S.inf.robadas||0)-INF_ACT.base;
+  return k>=0 && k<INF_ACT.n ? { k, n:INF_ACT.n } : null;
+}
+/* Probabilidad de epidemia en el próximo robo de 2 cartas (Logica.probEpidemic). Sin montones o con el mazo de
+   jugadores agotado no se muestra. Colores de nivelFila en .nota (gris 0 %, ámbar < 50 %, naranja desde 50 %). */
+function notaEpidemia(){
+  if (!S.pl.piles || curPile()<0) return '';
+  const p = Logica.probEpidemic(S.pl, 2), v = Math.round(p*100);
+  return `<p class="nota" data-prob-epi="${v}" data-r="${nivelFila(p)}">${ic('alerta')}<span>Epidemia en el próximo robo: <b>${v} %</b></span></p>`;
+}
+/* Botones de acción del Mapa (arriba, en el contenido). Eventos solo si la partida los usa. */
+function accionesMapa(){
+  const aviso = !!avisoInfectar(), pred = !!PRED, res = !!RES;
+  const off = !S.pl.piles || curPile()<0 || aviso || pred || res;
+  const predOff = !pred && (res || aviso || !Logica.candidatasPrediccion(S.inf).n);   // Predicción: ni con otro modo/aviso activo ni sin cartas en el mazo
+  const resOff = !res && (pred || aviso || !S.inf.discard.length);
+  const U = S.inf.usos, M = Logica.USOS_MAX;
+  const nocheOff = !S.inf.noche && U.noche>=M, predAgot = !pred && U.pred>=M, resAgot = !res && U.res>=M;
+  const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}"${nocheOff?' disabled':''}>${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff||predAgot?' disabled':''}>${ic('ojo')}<span>Predicción</span></button><button class="btn ev" data-a="res" data-evento="resiliente" aria-pressed="${res}"${resOff||resAgot?' disabled':''}>${ic('escudo')}<span>Población resiliente</span></button></div>` : '';
+  return `<div class="acc">${evs}<button class="btn alarm main" data-a="epi"${pred||res?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button>${notaEpidemia()}</div>`;
+}
 function viewMapa(){
   const I = S.inf;
-  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)) + proximas(I);
+  const A = avisoInfectar();
+  let aviso = A ? `<div class="avisoinf" data-infectar data-k="${A.k}" data-n="${A.n}" role="status">Infecta ${A.n} ciudades · ${A.k} de ${A.n}</div>` : '';
+  if (PRED){
+    const n = Logica.candidatasPrediccion(I).n, k = PRED.ids.length;
+    aviso += `<div class="avisoinf pred" data-prediccion data-k="${k}" data-n="${n}" role="status"><span>Predicción · toca las cartas de arriba en orden · ${k} de ${n}</span><button type="button" data-a="predCancel">Cancelar</button></div>`;
+  }
+  if (RES) aviso += `<div class="avisoinf pred" data-resiliente role="status"><span>Población resiliente · toca la ciudad del descarte que quieres eliminar</span><button type="button" data-a="resCancel">Cancelar</button></div>`;
+  if (I.noche) aviso += `<div class="avisoinf noche" data-noche role="status">${ic('luna')}<span>Noche tranquila: el próximo Infectar no infecta</span></div>`;
+  if (aviso) aviso = `<div class="avisos">${aviso}</div>`;
+  return filaFiltros('mapa', [...COLS, 'todos'], FILTROS.mapa, 'Filtrar mapa por color') + boardMap(Logica.nextProb(I), marcadores(Logica.rateIndex(I.epi), I.epi)).replace('<div class="map">', aviso+'<div class="map">') + `<div class="der">${accionesMapa()}${proximas(I)}</div>`;
 }
 
 /* Lista «Próximas infecciones»: montón superior del color elegido en el Mapa (Logica.proximasInfecciones). */
+const esApaisado = () => matchMedia('(orientation:landscape)').matches;
+/* Fila de la lista. modo: 'ver' (solo lectura), 'infectar' (botón draw), 'pred' (botón predCarta), 'elegida' (ya tocada
+   en Predicción, con su número de orden) o 'fuera' (candidata que ya no cabe en la Predicción). orden: posición conocida. */
+const ordinal = k => `${k}.º`;
+function filaProx(c, pmin, pmax, modo, orden){
+  const nm = CITIES[c.id].name, ord = orden ? `<span class="ord" data-orden="${orden}">${ordinal(orden)}</span>` : '';
+  const mas = modo==='infectar' || modo==='pred' ? '<svg class="mas-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' : '';
+  const cont = `<i class="dot" aria-hidden="true"></i>${ord}<span class="nm">${nm}</span>${modo==='res'?'':`<span class="pp">${pct(c.p)}</span>`}${mas}`;
+  const cls = modo==='infectar' || modo==='pred' || modo==='res' ? 'sel' : modo==='elegida' ? 'sel elegida' : modo==='fuera' ? 'fuera' : '';
+  const cuerpo = modo==='infectar' ? `<button type="button" data-a="draw" data-id="${c.id}" aria-label="Infectar ${nm}">${cont}</button>`
+    : modo==='pred' ? `<button type="button" data-a="predCarta" data-id="${c.id}" aria-label="${nm} sale después">${cont}</button>`
+    : modo==='res' ? `<button type="button" data-a="resCarta" data-id="${c.id}" aria-label="Eliminar ${nm} del juego">${cont}</button>` : cont;
+  return `<li${cls?` class="${cls}"`:''} data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col});--rc:hsl(${Logica.colorProb(c.p, pmin, pmax)} 90% 62%)">${cuerpo}${modo==='res'?'':`<span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span>`}</li>`;
+}
+/* Modo Predicción: solo las candidatas (Logica.candidatasPrediccion) del color elegido, por p desc y nombre. */
+function filasPrediccion(I){
+  const P = Logica.nextProb(I), C = Logica.candidatasPrediccion(I, PRED.ids), nom = id => CITIES[id].name;
+  return C.ids.filter(id => FILTROS.mapa==='todos' || CITIES[id].col===FILTROS.mapa)
+    .map(id => ({ id, col:CITIES[id].col, p:P[id] || 0 }))
+    .sort((a, b) => b.p - a.p || nom(a.id).localeCompare(nom(b.id), 'es'))
+    .map(c => ({ c, modo: PRED.ids.includes(c.id) ? 'elegida' : C.tocables.includes(c.id) ? 'pred' : 'fuera', orden: PRED.ids.indexOf(c.id)+1 || 0 }));
+}
+/* Modo Población resiliente: solo el descarte (del color elegido), por nombre. */
+function filasResiliente(I){
+  const nom = id => CITIES[id].name;
+  return I.discard.filter(id => FILTROS.mapa==='todos' || CITIES[id].col===FILTROS.mapa)
+    .map(id => ({ id, col:CITIES[id].col, p:0 }))
+    .sort((a, b) => nom(a.id).localeCompare(nom(b.id), 'es'))
+    .map(c => ({ c, modo:'res', orden:0 }));
+}
 function proximas(I){
-  const { filas, mas } = Logica.proximasInfecciones(I, FILTROS.mapa);
+  const sel = !PRED && !RES && !!avisoInfectar();   // con el aviso activo las filas son botones y se muestran todas (con scroll)
+  let filas, mas = 0;
+  if (RES) filas = filasResiliente(I);
+  else if (PRED) filas = filasPrediccion(I);
+  else {
+    const r = Logica.proximasInfecciones(I, FILTROS.mapa, esApaisado() || sel ? Infinity : 8);   // apaisado: todas, con scroll
+    const ord = Logica.ordenConocido(I);
+    mas = r.mas;
+    filas = r.filas   // las de orden conocido ya vienen delante, en su orden
+      .map(c => ({ c, modo: sel ? 'infectar' : 'ver', orden: ord[c.id] || 0 }));
+  }
+  const ps = RES ? [] : filas.map(f => f.c.p).filter(p => p > 0), pmin = Math.min(...ps), pmax = Math.max(...ps);
   let cuerpo;
   if (filas.length) {
-    const items = filas.map(c => `<li data-prox="${c.id}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="pp">${pct(c.p)}</span><span class="bar" aria-hidden="true"><i style="--w:${c.p*100}%"></i></span></li>`).join('');
+    const items = filas.map(f => filaProx(f.c, pmin, pmax, f.modo, f.orden)).join('');
     cuerpo = `<ol>${items}</ol>` + (mas ? `<p class="mas" data-mas>y ${mas} más</p>` : '');
   } else {
-    const texto = FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
+    const texto = RES ? 'El descarte está vacío' : FILTROS.mapa==='todos' ? 'No quedan ciudades arriba del mazo' : 'Ninguna ciudad de este color arriba del mazo';
     cuerpo = `<p class="vacio">${texto}</p>`;
   }
-  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">Próximas infecciones</span></div>${cuerpo}</section>`;
+  return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">${RES?'Descarte de infección':'Próximas infecciones'}</span></div>${filas.length&&!RES?'<div class="ley" data-leyenda aria-hidden="true"><span>menos</span><i></i><span>más</span></div>':''}${cuerpo}</section>`;
 }
 
-function viewBoard(){
-  const I = S.inf, gs = I.groups;
-  const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  let h = franja(Logica.rateIndex(I.epi), I.epi) + filaFiltros('infeccion', [...COLS, 'todos'], FILTROS.infeccion, 'Filtrar mazo por color');
 
-  const n = I.discard.length;
-  if (I.epi===0 && n<9 && gs.length===1){
-    const cubes = n<3?3:n<6?2:1;
-    h += `<div class="note"><b>Infección inicial · carta ${n+1} de 9</b><span>Roba una carta y coloca ${cubes} cubo${cubes>1?'s':''} en esa ciudad.</span><i style="--w:${n/9*100}%"></i></div>`;
-  }
+/* ---------- Configuración: preparación guiada ----------
+   La pestaña solo pinta Logica.pasoGuia(S) y conecta eventos (ACT.guia → Logica.aplicarGuia). La app no lleva
+   turnos: terminada la preparación, la pestaña muestra el resumen de la partida. */
+let GUIA_CLAVE = null, GUIA_PASO = null, guiaArriba = false;   // vista: reinicio del filtro y scroll al cambiar de paso
 
-  h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
-    <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
+const guiaProg = (k, n, texto) => `<div class="g-prog" data-progreso data-k="${k}" data-n="${n}"><span class="num">${texto}</span><span class="g-bar" aria-hidden="true"><i style="--w:${Math.max(0,k-1)/n*100}%"></i></span></div>`;
+const guiaBtn = (resp, texto, cls='btn-s', attrs='') => `<button class="${cls} g-btn" data-a="guia" data-resp="${resp}"${attrs}>${texto}</button>`;
+const guiaFila = c => `<button type="button" class="fila" data-a="guia" data-resp="ciudad" data-id="${c.id}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span></button>`;
+const guiaFiltro = () => filaFiltros('turno', [...COLS, 'todos'], FILTROS.turno, 'Filtrar ciudades por color');
+const opc = (resp, v, activo, texto, peq='') => `<button class="${activo?'on':''}" aria-pressed="${activo}" data-a="guia" data-resp="${resp}" data-v="${v}">${texto}${peq?`<small>${peq}</small>`:''}</button>`;
+/* Resumen de la configuración (paso resumen y pestaña en partida): R = { players, epis, eventos }. */
+const resumenPartida = R => `<dl class="panel-c g-res"><div data-res="jugadores"><dt>Jugadores</dt><dd>${R.players} jugadores</dd></div>
+    <div data-res="epidemias"><dt>Epidemias</dt><dd>${R.epis} epidemias · ${DIFF[R.epis]}</dd></div>
+    <div data-res="eventos"><dt>Eventos</dt><dd>${R.eventos?'Con las 5 cartas de evento':'Sin eventos'}</dd></div></dl>`;
 
-  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
-  const lista = Logica.filtrarLista(Logica.listaInfeccion(I), FILTROS.infeccion);
-  if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
-  else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
-  const resumen = Logica.resumenEstratos(I);
-  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g];
-    const ultimo = m.g===0;
-    let tit = `${e.nombre} · ${e.cartas}`, nota = '';
-    if (e.superior) {
-      tit = `ARRIBA · ${e.cartas} CARTA${e.cartas===1?'':'S'}`;
-      nota = ultimo ? 'mazo completo' : 'salen primero';
-    } else if (ultimo) tit = `Mazo completo · ${e.cartas}`;
-    return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
-      <div class="hd"><span>${tit}</span>${nota?`<small>${nota}</small>`:''}</div>
-      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
-  return h + `</div>`;
+/* Preparación guiada (fase 'preparacion'): una pregunta por pantalla. */
+function viewPreparacion(P, at){
+  const pl = S.pl, etq = '<span class="etq">Preparación de la partida</span>';
+  if (P.paso==='jugadores')
+    return `${at}${etq}<h2 class="g-q">¿Cuántos jugadores sois?</h2><div class="seg g-opc" role="group" aria-label="Número de jugadores">${[2,3,4].map(k=>opc('jugadores',k,k===pl.players,k)).join('')}</div></section>`;
+  if (P.paso==='epidemias')
+    return `${at}${etq}<h2 class="g-q">¿Cuántas epidemias?</h2><div class="seg g-opc" role="group" aria-label="Número de epidemias">${[4,5,6].map(k=>opc('epidemias',k,k===pl.epis,k,DIFF[k])).join('')}</div></section>`;
+  if (P.paso==='eventos')
+    return `${at}${etq}<h2 class="g-q">¿Incluyes las 5 cartas de evento?</h2><div class="seg g-opc" role="group" aria-label="Cartas de evento">${opc('eventos','si',pl.events,'Sí')}${opc('eventos','no',!pl.events,'No')}</div></section>`;
+  if (P.paso==='resumen')
+    return `${at}${etq}<h2 class="g-q">¿Todo correcto?</h2>${resumenPartida(P.resumen)}
+      ${guiaBtn('confirmar','Confirmar y repartir','btn-p g-uno')}</section>`;
+  if (P.paso==='mazo')
+    return `${at}${etq}<h2 class="g-q">Prepara el mazo de jugadores</h2>
+      <p class="g-ayuda">Reparte las ${P.total} cartas restantes en <b>${P.montones.length} montones</b> y añade una epidemia a cada uno. Los montones mayores van <b>arriba</b>.</p>
+      <div class="plan g-plan">${P.montones.map(m=>`<div data-plan-monton="${m.numero}" role="group" aria-label="Montón ${m.numero}: ${m.cartas} cartas más una epidemia">${m.total}<small>${m.cartas} + epidemia</small></div>`).join('')}</div>
+      ${guiaBtn('hecho','Hecho','btn-p g-uno')}</section>`;
+  // infeccionInicial
+  const ids = S.inf.groups.flat().sort(Logica.ordenVista).filter(id=>FILTROS.turno==='todos' || CITIES[id].col===FILTROS.turno).map(id=>({ id, col:CITIES[id].col }));
+  const lista = ids.length ? `<div class="glist" data-lista="guia-ciudades">${ids.map(guiaFila).join('')}</div>` : `<p class="g-vacio" data-lista="guia-ciudades">No quedan ciudades de este color en el mazo</p>`;
+  return `${at}${etq}${guiaProg(P.k, P.n, `Carta <b>${P.k}</b> de ${P.n}`)}<h2 class="g-q">Infección inicial: pon <b data-cubos="${P.cubos}">${P.cubos}</b> cubo${P.cubos===1?'':'s'}</h2>
+    <p class="g-ayuda">¿Qué ciudad ha salido? Roba la carta de infección y pon ${P.cubos} cubo${P.cubos===1?'':'s'} en ella.</p>${guiaFiltro()}${lista}</section>`;
 }
 
-function cardGrid(){
-  const pl = S.pl;
-  const seen = new Set(pl.dealt);
-  let h = '';
-  for (const k of ['B','Y','K','R','E']){
-    if (k==='E' && !pl.events) continue;
-    const list = CITIES.filter(c=>c.col===k).sort((a,b)=>Logica.ordenVista(a.id,b.id));
-    const left = list.filter(c=>!seen.has(c.id)).length;
-    h += `<div class="sect"><i class="cube" style="--c:var(--${k})"></i>${COLORS[k].n}<span>${left} sin salir</span></div>
-      <div class="tiles">${list.map(c=>tile(c.id,{cls:seen.has(c.id)?'sel':'',a:'deal'})).join('')}</div>`;
-  }
-  return h;
-}
-
-const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
-/* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
-   o.a: acción de cada carta (sin ella, solo lectura). o.dato: con o.a, añade data-<dato>="<id>"
-   a cada carta; o.lista: valor de data-lista (por defecto «pendientes»); o.filtro: filtro de la hoja
-   (sin él no se filtra). Lo reutiliza la hoja del ticket 06. */
-function listaPendientes(pl, o={}){
-  const P = Logica.filtrarPendientes(Logica.cartasPendientes(pl), o.filtro||'todos');
-  const grupos = P.colores.map(g=>({ k:g.col, ...g }));
-  if (P.eventos) grupos.push({ k:'E', ...P.eventos });
-  if (o.filtro && o.filtro!=='todos' && !grupos.some(g=>g.quedan))
-    return `<p class="mut" data-lista="${o.lista||'pendientes'}">${o.filtro==='E'?'No quedan eventos':'No quedan cartas de este color'}</p>`;
-  return `<div class="pend ${o.a?'elige':''}" data-lista="${o.lista||'pendientes'}">${grupos.map(g=>`<section class="${g.k==='E'?'ev':''}" data-grupo="${g.k}">
-      <div class="sect"><i class="cube" style="--c:var(--${g.k})"></i>${COLORS[g.k].n}<span><b class="num">${g.quedan}</b> sin salir</span></div>
-      <div class="tiles">${g.ids.map(id=>tile(id,{a:o.a,x:o.dato?`data-${o.dato}="${id}"`:`data-pend="${id}"`})).join('')}</div></section>`).join('')}</div>`;
-}
-
-function viewPl(){
-  const pl = S.pl;
-  if (!pl.piles){
-    const plan = Logica.planPiles(pl);
-    return `<div class="panel-c prep">
-      <span class="etq">Jugadores</span>
-      <div class="seg">${[2,3,4].map(n=>`<button class="${pl.players===n?'on':''}" data-a="set" data-k="players" data-v="${n}">${n}</button>`).join('')}</div>
-      <span class="etq">Epidemias</span>
-      <div class="seg">${[4,5,6].map(n=>`<button class="${pl.epis===n?'on':''}" data-a="set" data-k="epis" data-v="${n}">${n}<small>${DIFF[n]}</small></button>`).join('')}</div>
-      <span class="etq">Modo de juego</span>
-      <div class="seg modo">${MODOS.map(m=>`<button class="${pl.modo===m.id?'on':''}" aria-pressed="${pl.modo===m.id}" data-a="modo" data-v="${m.id}">${m.n}<small>${m.d}</small></button>`).join('')}</div>
-      <label class="check"><input type="checkbox" ${pl.events?'checked':''} data-a="toggleEv"> Incluir las 5 cartas de evento</label>
-    </div>
-    <div class="mh"><h2 class="etq">Montones resultantes</h2><em><b class="num">${plan.total}</b> cartas tras repartir</em></div>
-    <div style="height:10px"></div>
-    <div class="plan">${plan.cards.map(c=>`<div>${c+1}<small>${c} + epidemia</small></div>`).join('')}</div>
-    <div class="mh"><h2 class="etq">Mano inicial</h2><em data-mano><b class="num">${pl.dealt.length}/${HAND[pl.players]*pl.players}</b> · opcional</em></div>
-    <p class="prep-nota" style="margin-top:8px">Marca las cartas que se repartieron para saber cuáles quedan por salir.</p>
-    ${cardGrid()}`;
-  }
-  const piles = pl.piles, ci = curPile(), rem = remaining();
-  const total = `<span class="tot"><b class="num">${rem}</b> carta${rem===1?'':'s'}</span>`;
-  let h = `<div class="sh"><h2 class="etq">Mazo de jugadores</h2><span class="chip modotag">Modo · ${MODOS.find(m=>m.id===pl.modo).n}</span></div>`;
-  if (ci<0){
-    h += `<div class="gauge hi"><div class="gh"><span>Mazo agotado</span>${total}</div><p style="margin-top:8px">Si tienes que robar y no quedan cartas, la partida está perdida.</p></div>`;
-  } else {
-    const p2 = Logica.probEpidemic(pl,2), fr = Logica.fraseRiesgo(pl);
-    const lvl = p2>=.5?'hot':p2>0?'warm':'';
-    h += `<section class="panel-c rk ${lvl}" data-riesgo><div class="top"><div><span class="etq">Epidemia en este turno</span><p class="frase" data-frase="${fr.tipo}">${fr.texto}</p></div><span class="pc" data-pct>${Math.round(p2*100)}<small>%</small></span></div>
-      <div class="bar"><i style="--w:${p2*100}%"></i></div>
-      <div class="dos"><div><b data-mazo>${rem}</b><span>cartas en el mazo</span></div><div><b data-margen>${Math.floor(rem/2)}</b><span>turnos de margen</span></div></div></section>`;
-  }
-  const salidas = piles.filter(p=>p.e).length;
-  h += `<div class="mh"><h2 class="etq">Montones</h2><em>${salidas} de ${piles.length} epidemias</em></div>
-    <div class="piles" style="--n:${piles.length}">${piles.map((p,i)=>{
-      const left = p.size-p.n, est = p.n>=p.size?'hecho':i===ci?'actual':'pendiente';
-      const epi = p.e?'salida':'oculta';
-      const etq = est==='hecho'?'Agotado':p.e?'Salió':'Oculta';
-      return `<div class="pile ${est==='actual'?'cur':''} ${est==='hecho'?'done':''} ${p.e?'out':'hid'}" data-pile="${i}" data-estado="${est}" data-epi="${epi}" role="group" aria-label="Montón ${i+1}: ${left} cartas, epidemia ${p.e?'ya salió':'aún oculta'}, ${est}"><span class="pn">Montón ${i+1}</span><b>${left}</b><span class="pe">${etq}</span></div>`;
-    }).join('')}</div>
-    <div class="legend"><span><i class="l-out"></i>epidemia ya salió</span><span><i class="l-hid"></i>aún oculta</span></div>`;
-  if (ci>=0 && !piles[ci].e){
-    const sig = ci+1<piles.length ? `el montón ${ci+2}` : 'el final del mazo';
-    h += `<div class="nota" data-nota-epi>${ic('info')}<span>Si sale la epidemia, pulsa <b>Epidemia</b> y el riesgo baja a 0 % hasta ${sig}.</span></div>`;
-  }
-  if (pl.modo==='apuntando') h += `<div class="mh"><h2 class="etq">Cartas que quedan</h2><em>por salir</em></div><div style="height:8px"></div>${listaPendientes(pl)}`;
-  return h;
-}
-
-function viewGame(){
-  const I = S.inf, pl = S.pl, enCurso = !!pl.piles;
-  const modo = MODOS.find(m=>m.id===pl.modo).n;
-  const chev = ic('chev').replace('class="ic"','class="ic chev"');
-  return `<div class="pg">
-    <section>
-      <div class="sh"><h2 class="etq">Estado de la partida</h2>${enCurso?'<span class="encurso" data-encurso><i></i>EN CURSO</span>':''}</div>
-      <div class="kpis">
-        <div class="panel-c"><b class="epi" data-kpi="epidemias">${I.epi}<small>/${pl.epis}</small></b><span>epidemias</span></div>
-        <div class="panel-c"><b data-kpi="infeccion">${rate()}</b><span>cartas de infección</span></div>
-        <div class="panel-c"><b data-kpi="jugador">${enCurso?remaining():'—'}</b><span>cartas de jugador</span></div>
-      </div>
-      <div class="chips" data-chips><span class="chip">${pl.players} jugadores</span><span class="chip">${DIFF[pl.epis]} · ${pl.epis} epidemias</span><span class="chip">${modo}</span></div>
-    </section>
-    <section>
-      <h2 class="etq">Ayuda</h2>
-      <div class="rows">
-        <details><summary><svg class="ic" style="color:var(--focus)" aria-hidden="true"><use href="#i-q"/></svg><span class="t">Cómo funciona</span>${chev}</summary><div class="body">
-          <p><b>Infección.</b> Cada carta que robas pasa al descarte. Al salir una epidemia se roba la del <i>fondo</i>, se baraja el descarte y se coloca <i>encima</i>: las ciudades ya infectadas vuelven a salir enseguida. La app agrupa el mazo en estratos para calcular esas probabilidades.</p>
-          <p><b>Jugadores.</b> El mazo se divide en tantos montones como epidemias, con una epidemia por montón. La app muestra cuánto queda en cada uno y el riesgo del próximo turno.</p>
-          <p><b>Epidemia.</b> El botón hace las dos cosas a la vez: la marca en el montón de jugadores y actualiza el mazo de infección.</p></div></details>
-        <details><summary><svg class="ic" style="color:var(--amber)" aria-hidden="true"><use href="#i-alerta"/></svg><span class="t">Limitaciones</span>${chev}</summary><div class="body">
-          <p>Reglas del juego base (48 ciudades y 5 eventos). La carta <i>Predicción</i> no se refleja en el seguimiento. <i>Población resiliente</i>: toca la carta en el descarte de infección.</p></div></details>
-      </div>
-    </section>
-    <section>
-      <h2 class="etq peligro-h">Zona de peligro</h2>
-      <div class="peligro">
-        <button class="btn-s btn-pel" data-a="resetPl">Reiniciar mazo de jugadores</button>
-        <button class="btn-p" data-a="newGame">Nueva partida</button>
-        <small>Las dos acciones piden confirmación.</small>
-      </div>
-    </section>
-  </div>`;
+function viewTurno(){
+  const P = Logica.pasoGuia(S);
+  const clave = P.paso==='infeccionInicial' ? 'p'+P.k : null;
+  if (clave && clave!==GUIA_CLAVE) FILTROS.turno = 'todos';   // cada carta de la infección inicial
+  GUIA_CLAVE = clave;
+  const paso = [P.fase, P.paso].join('|');
+  if (paso!==GUIA_PASO){ GUIA_PASO = paso; guiaArriba = true; }
+  const at = `<section class="guia" data-guia data-fase="${P.fase}" data-paso="${P.paso}">`;
+  if (P.fase==='preparacion') return viewPreparacion(P, at);
+  // partida: la configuración ya está hecha
+  return `${at}<span class="etq">Partida en curso</span><h2 class="g-q">Configuración</h2>${resumenPartida(P.resumen)}
+    <button class="btn-s g-btn g-uno" data-a="newGame">Nueva partida</button></section>`;
 }
 
 function render(){
   const app = $('#app');
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
-  if (entra && tab==='board') FILTROS.infeccion = 'todos';
-  app.innerHTML = tab==='board' ? viewBoard() : tab==='pl' ? viewPl() : tab==='mapa' ? viewMapa() : viewGame();
-  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' ? tab : ''); animTab = false;
+  if (entra){ PRED = null; RES = null; }   // los modos Predicción y Población resiliente no sobrevive a un cambio de pestaña
+  const pr0 = !entra && !reenc && tab==='mapa' ? app.querySelector('[data-lista="proximas"]') : null, prTop = pr0 ? pr0.scrollTop : 0;   // la lista conserva el scroll entre repintados
+  app.innerHTML = tab==='turno' ? viewTurno() : viewMapa();
+  app.className = (animTab ? 'enter ' : '') + (tab==='mapa' || tab==='turno' ? tab : ''); animTab = false;
+  if (guiaArriba){ guiaArriba = false; window.scrollTo(0,0); }
+  if (prTop){ const pr = app.querySelector('[data-lista="proximas"]'); if (pr) pr.scrollTop = prTop; }
   if (tab==='mapa') medirMapa(entra || reenc);
   reenc = false;
   document.querySelectorAll('#tabs button').forEach(b=>{
@@ -1025,11 +961,6 @@ function render(){
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='board' || tab==='mapa') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
-  else if (tab==='pl' && S.pl.piles){
-    const out = curPile()<0;
-    d = `<button class="btn-s" data-a="pdraw" ${out?'disabled':''}>${ic('plus')} Robar</button><button class="btn-p" data-a="epi" ${out?'disabled':''}>${ic('virus')} Epidemia</button>`;
-  } else if (tab==='pl') d = `<button class="btn go main" data-a="start">Preparar mazo y empezar</button>`;
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
 }
@@ -1057,32 +988,42 @@ function askEpidemic(){
     <div style="margin-top:14px">${bottom.length?'':'<button class="btn alarm" data-a="epiPick" data-id="-1">Continuar</button>'}<button class="btn ghost" data-a="close">Cancelar</button></div>`);
 }
 
-function htmlHoja(){
-  const P = Logica.cartasPendientes(S.pl);
-  const hay = P.colores.some(g=>g.quedan) || (P.eventos && P.eventos.quedan);
-  return `<div class="shd"><h3>¿Qué carta salió?</h3><button class="icon-btn" data-a="close" aria-label="Cancelar">${ic('x')}</button></div>`
-    + (hay ? filaFiltros('hoja', [...COLS, 'E', 'todos'], FILTROS.hoja, 'Filtrar cartas por color')
-        + listaPendientes(S.pl, {a:'elegir', dato:'elegir', lista:'elegir', filtro:FILTROS.hoja}) : '<p class="mut">No quedan cartas por apuntar.</p>')
-    + `<div style="margin-top:14px"><button class="btn ghost" data-a="close">Cancelar</button></div>`;
-}
-function askPlayerCard(){ FILTROS.hoja = 'todos'; openModal(htmlHoja()); }
-
+/* ---------- Menú de la cabecera ---------- */
+function setMenu(abre){ $('#menu').hidden = !abre; $('#menuBtn').setAttribute('aria-expanded', String(abre)); }
 /* ---------- Acciones ---------- */
 const ACT = {
   tab:(id,v)=>{ if (tab===v) return; tab=v; animTab=true; save(); render(); window.scrollTo(0,0); },
   undo:()=>undo(),
   fitMap:()=>setView(BASE),
+  menu:()=>{ const m = $('#menu'); setMenu(m.hidden); },
   filtro:(id,v,el)=>{
     const amb = el.dataset.ambito;
     if (!(amb in FILTROS)) return;
     FILTROS[amb] = Logica.siguienteFiltro(FILTROS[amb], v);
     if (amb==='mapa'){ reenc = true; render(); }
-    else if (amb==='infeccion') render();
-    else $('#sheet').innerHTML = htmlHoja();   // la hoja se repinta sola: la pestaña de debajo no cambia
+    else render();
     const b = document.querySelector(`[data-a="filtro"][data-ambito="${amb}"][data-v="${v}"]`); if (b) b.focus({ preventScroll:true });   // render() reescribe #app
+  },
+  guia:(id,v,el)=>{
+    const resp = el.dataset.resp, P = Logica.pasoGuia(S);
+    let r = null;
+    if (resp==='jugadores') r = { tipo:'jugadores', v:+v };
+    else if (resp==='epidemias') r = { tipo:'epidemias', v:+v };
+    else if (resp==='eventos') r = { tipo:'eventos', v:v==='si' };
+    else if (resp==='confirmar' || resp==='hecho') r = { tipo:resp };
+    else if (resp==='ciudad' && id!=null) r = { tipo:'ciudad', id };
+    if (!r) return;
+    const nx = Logica.aplicarGuia(S, r);
+    if (JSON.stringify(nx)===JSON.stringify(S)) return;   // respuesta no válida para este paso: sin paso de Deshacer
+    haptic(10);
+    commit(()=>{ S = nx; });
+    // la configuración termina al acabar la preparación (normalmente tras la 9.ª carta de la infección inicial)
+    if (P.fase==='preparacion' && Logica.pasoGuia(S).fase!=='preparacion' && tab!=='mapa'){ tab='mapa'; animTab=true; save(); render(); window.scrollTo(0,0); }
   },
   close:()=>closeModal(),
   draw:(id)=>{
+    if (RES){ ACT.resCarta(id); return; }   // en modo Población resiliente, el toque en el mapa elige la carta del descarte
+    if (PRED){ ACT.predCarta(id); return; }   // en modo Predicción, el toque en el mapa elige la carta
     const name=CITIES[id].name, st=Logica.cityState(S.inf, id);
     if (!st) return;
     if (st==='discard'){ toast(`${name} ya está en el descarte`); return; }
@@ -1090,11 +1031,42 @@ const ACT = {
     if (st==='deck' && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
     popId = id; haptic(12); commit(()=>{ S = Logica.drawInfection(S, id); }); toast(`${name} al descarte`, true);
   },
-  remove:(id)=>{
-    if (!confirm(`¿Eliminar ${CITIES[id].name} del juego (Población resiliente)?`)) return;
-    commit(()=>{ S = Logica.removeFromGame(S, id); });
+  infectar:()=>{
+    if (PRED || RES || !S.pl.piles || curPile()<0 || avisoInfectar()) return;
+    const noche = !!S.inf.noche, nx = Logica.infectarRobos(S);   // con Noche tranquila no se abre el modo infección
+    if (JSON.stringify(nx)===JSON.stringify(S)) return;
+    haptic(10); commit(()=>{ S = nx; INF_ACT = noche ? null : { base:S.inf.robadas||0, n:rate(), quedan:remaining() }; });
+    if (noche) toast('Noche tranquila: este turno no se infecta', true);
   },
-  epi:()=>{ if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
+  noche:()=>{ haptic(8); commit(()=>{ S = Logica.alternarNoche(S); }); },
+  pred:()=>{
+    if (PRED){ PRED = null; render(); return; }
+    if (RES || avisoInfectar() || !Logica.candidatasPrediccion(S.inf).n) return;
+    haptic(8); PRED = { ids:[] }; render();
+  },
+  predCancel:()=>{ PRED = null; render(); },
+  res:()=>{
+    if (RES){ RES = null; render(); return; }
+    if (PRED || avisoInfectar() || !S.inf.discard.length) return;
+    haptic(8); RES = {}; render();
+  },
+  resCancel:()=>{ RES = null; render(); },
+  resCarta:(id)=>{
+    if (!RES) return;
+    const name = CITIES[id].name;
+    if (!S.inf.discard.includes(id)){ toast(`${name} no está en el descarte`); return; }
+    haptic(10); RES = null;
+    commit(()=>{ S = Logica.eliminarPorEvento(S, id); }); toast(`${name} eliminada del juego`, true);
+  },
+  predCarta:(id)=>{
+    if (!PRED || !Logica.candidatasPrediccion(S.inf, PRED.ids).tocables.includes(id)) return;
+    haptic(8); PRED.ids.push(id);
+    if (PRED.ids.length < Logica.candidatasPrediccion(S.inf).n){ render(); return; }
+    const nx = Logica.prediccion(S, PRED.ids); PRED = null;
+    if (JSON.stringify(nx)===JSON.stringify(S)){ render(); return; }
+    commit(()=>{ S = nx; }); toast('Predicción registrada', true);
+  },
+  epi:()=>{ if (PRED || RES) return; if (S.pl.piles && curPile()<0){ toast('El mazo de jugadores está agotado'); return; } haptic(10); askEpidemic(); },
   epiPick:(id)=>{
     const name = id>=0 ? CITIES[id].name : '';
     const shuffled = S.inf.discard.length + (id>=0?1:0);
@@ -1108,26 +1080,8 @@ const ACT = {
         <p>Tasa de infección: <b>${r1} cartas</b> por turno.<br>${shuffled} carta${shuffled===1?'':'s'} barajada${shuffled===1?'':'s'} forman el nuevo montón superior.</p></div>
       <button class="btn go" data-a="close">Seguir</button>`);
   },
-  pdraw:()=>{
-    if (curPile()<0) return;
-    haptic(10);
-    if (S.pl.modo==='apuntando'){ askPlayerCard(); return; }
-    commit(()=>{ S = Logica.drawPlayer(S, null); });
-  },
-  elegir:(id)=>{
-    if (id==null || !S.pl.piles || curPile()<0) return;
-    if (S.pl.dealt.includes(id) || S.pl.drawn.includes(id)){ closeModal(); toast(`${CITIES[id].name} ya había salido`); return; }
-    closeModal(); haptic(12);
-    commit(()=>{ S = Logica.drawPlayer(S, id); });
-    toast(`${CITIES[id].name} robada`, true);
-  },
-  modo:(id,v)=>{ if (!Logica.MODOS.includes(v) || S.pl.piles) return; S.pl.modo = v; save(); render(); },
-  set:(id,v,el)=>{ S.pl[el.dataset.k] = +v; save(); render(); },
-  toggleEv:()=>{ S.pl.events = !S.pl.events; if (!S.pl.events) S.pl.dealt = S.pl.dealt.filter(i=>!CITIES[i].ev); save(); render(); },
-  deal:(id)=>{ const d=S.pl.dealt, i=d.indexOf(id); i>=0 ? d.splice(i,1) : d.push(id); haptic(8); save(); render(); },
-  start:()=>{ animTab=true; commit(()=>{ S = Logica.startPlayerDeck(S); }); },
-  resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='pl'; animTab=true; render(); },
-  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; tab='game'; animTab=true; save(); render(); }
+  resetPl:()=>{ if (!confirm('¿Reiniciar el mazo de jugadores? La infección no se toca.')) return; commit(()=>{ S.pl.piles=null; S.pl.drawn=[]; S.pl.dealt=[]; }); tab='turno'; animTab=true; render(); },
+  newGame:()=>{ if (!confirm('¿Empezar una partida nueva? Se borrará todo el seguimiento.')) return; S=fresh(); H=[]; INF_ACT=null; PRED=null; RES=null; tab='turno'; GUIA_CLAVE=null; GUIA_PASO=null; FILTROS.turno='todos'; animTab=true; save(); render(); window.scrollTo(0,0); }
 };
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-a]');
@@ -1135,36 +1089,14 @@ document.addEventListener('click', e=>{
   // En el mapa, los toques con puntero los resuelve el gestor de gestos (toque, doble toque,
   // arrastre, pellizco); aquí solo llegan los clics sin puntero (teclado, lector de pantalla).
   if (e.detail && el.closest('.map svg')) return;
-  // Desde la lista, render() reescribe #app y lo de encima puede cambiar de alto (aviso inicial,
-  // tira de descarte): se ancla un montón y se compensa el desplazamiento. Se mide antes de
-  // flushPending(), que también puede repintar. El montón se identifica por su índice en groups
-  // contado desde el fondo (data-g), no por el nombre, que se repite y cambia al vaciarse grupos.
-  const m = el.closest('.lista')?.closest('[data-g]');
-  let ancla = null;
-  if (m){
-    // Con filtro hay montones sin pintar: si el tocado se queda sin filas, se ancla al pintado más
-    // cercano (a igual distancia, el de debajo).
-    const g = +m.dataset.g;
-    let a = m;
-    if (m.querySelectorAll('.fila').length<=1){
-      const o = [...document.querySelectorAll('[data-g]')].filter(x=>x!==m)
-        .sort((x,y)=>Math.abs(x.dataset.g-g)-Math.abs(y.dataset.g-g) || x.dataset.g-y.dataset.g)[0];
-      a = o || document.querySelector('.deck');
-    }
-    const ag = a.dataset.g!=null ? +a.dataset.g : null;
-    // Si el tocado se queda sin cartas, drawInfection quita el montón y los de encima bajan un índice.
-    ancla = { a, g:ag, baja:ag!=null && ag>g && S.inf.groups[g]?.length===1, top:a.getBoundingClientRect().top };
-  }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
+  if (el.dataset.a!=='menu') setMenu(false);
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
-  if (ancla){
-    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g-(ancla.baja?1:0)}"]`) : document.querySelector('.deck');
-    if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
-  }
 });
 $('#modal').addEventListener('click', e=>{ if (e.target.id==='modal') closeModal(); });
-document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModal(); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ closeModal(); setMenu(false); } });
+document.addEventListener('click', e=>{ if (!e.target.closest('.menu-wrap')) setMenu(false); });
 
 load(); render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
