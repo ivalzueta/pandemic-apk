@@ -174,3 +174,42 @@ test('ordenConocido: posiciones de los estratos de 1 carta en lo alto', () => {
   const D = L.drawInfection(t, 41);
   assert.deepEqual(L.ordenConocido(D.inf), { 44: 1, 43: 2, 46: 3, 40: 4, 45: 5, 42: 6 });
 });
+
+/* ---------- Límite de 2 usos por evento ---------- */
+test('usos: fresh a 0, normalize sanea', () => {
+  assert.deepEqual(L.fresh().inf.usos, { noche: 0, pred: 0, res: 0 });
+  const v = L.fresh(); delete v.inf.usos;
+  assert.deepEqual(L.normalize(v).inf.usos, { noche: 0, pred: 0, res: 0 });
+  v.inf.usos = { noche: 9, pred: -1, res: 1.5 };
+  assert.deepEqual(L.normalize(v).inf.usos, { noche: 2, pred: 0, res: 0 });
+});
+
+test('usos: Noche tranquila cuenta al consumirse y a la tercera no se activa', () => {
+  let S = partida();
+  S = L.alternarNoche(S); assert.equal(S.inf.usos.noche, 0);
+  S = L.alternarNoche(S); assert.equal(S.inf.usos.noche, 0);
+  for (let i = 1; i <= 2; i++) {
+    S = L.infectarRobos(L.alternarNoche(S));
+    assert.equal(S.inf.usos.noche, i); assert.equal(S.inf.noche, false);
+  }
+  assert.equal(J(L.alternarNoche(S)), J(S));
+});
+
+test('usos: Predicción cuenta y a la tercera devuelve el estado igual', () => {
+  let S = partida();
+  for (let i = 1; i <= 2; i++) {
+    const ids = L.candidatasPrediccion(S.inf).ids.slice(0, L.candidatasPrediccion(S.inf).n);
+    S = L.prediccion(S, ids); assert.equal(S.inf.usos.pred, i);
+  }
+  const ids = L.candidatasPrediccion(S.inf).ids.slice(0, 6);
+  assert.equal(J(L.prediccion(S, ids)), J(S));
+});
+
+test('usos: Población resiliente cuenta al eliminar y a la tercera no elimina', () => {
+  let S = partida();
+  S.inf.discard = ['a', 'b', 'c'];
+  assert.equal(J(L.eliminarPorEvento(S, 'zz')), J(S));
+  S = L.eliminarPorEvento(S, 'a'); S = L.eliminarPorEvento(S, 'b');
+  assert.equal(S.inf.usos.res, 2); assert.deepEqual(S.inf.removed, ['a', 'b']);
+  assert.equal(J(L.eliminarPorEvento(S, 'c')), J(S));
+});

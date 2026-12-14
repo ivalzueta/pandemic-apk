@@ -30,7 +30,7 @@
   --nav:75px;   /* borde 1 + pestaña 60 + relleno inferior 14 (como el diseño) */
   --hdr:calc(77px + env(safe-area-inset-top));
   --dockh:64px;   /* alto del dock en la pestaña Mapa: depende del botón (.btn 54 px) y del padding inferior del dock (10 px); si cambia uno, cambiar este */
-  --dockw:148px;  /* ancho de la columna del dock en el Tablero y el Mapa apaisados */
+  --dockw:148px;  /* ancho de la columna del dock en el Mapa apaisado */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--ground)}
@@ -116,10 +116,6 @@ main.mapa>.map{flex:1;min-width:0;min-height:0}
 .ftr .sy,.ftr .ic{width:24px;height:24px;color:var(--c);opacity:.6}
 .ftr[aria-pressed="true"] .sy,.ftr[aria-pressed="true"] .ic,.filtros:has(.todos[aria-pressed="true"]) .sy,.filtros:has(.todos[aria-pressed="true"]) .ic{opacity:1}
 .ftr.todos{flex:1.5 1 64px}
-/* Tablero: la fila queda pegada bajo la cabecera (sticky, top = alto de la cabecera), opaca y por debajo de ella. */
-main.board .filtros{position:sticky;top:var(--hdr);z-index:4;background:var(--ground);margin:0 -14px;padding:8px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-main.board .ftr{min-width:0}
-main.board .ftr .sy{width:20px;height:20px}
 /* svg absoluto: ver arriba */
 .map>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 body:has(main.mapa) #dock{background:none;padding-top:0}
@@ -180,40 +176,7 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
   .rate li{width:clamp(26px,3.2cqmin,34px);height:clamp(28px,3.2cqmin,34px);font-size:clamp(14px,1.5cqmin,18px)}
 }
 
-/* ---- Franja del Tablero: ritmo de infección (pista de 7 casillas, solo lectura) ---- */
-.franja{margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line2);min-width:0}
-.franja [data-marcador]{display:flex;flex-direction:column;gap:10px}
-.franja .fr-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.franja .lb{font:400 12px/1.2 var(--f-body);color:var(--mut)}
-.franja .fr-t{margin:0;font-size:13px;color:var(--chip)}
-.franja .fr-t b{color:var(--tx);font-weight:600}
-.franja .rate{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.franja .rate li{width:auto;height:36px;border-radius:8px;font:700 20px/1 var(--f-disp);background:var(--s2);color:var(--chip);box-shadow:none}
-.franja .rate li.past{background:var(--ground);color:var(--dim)}
-.franja .rate li.past span{text-decoration:none}
-.franja .rate li .ic{display:none}
-.franja .rate li.now{background:var(--alarm);color:var(--alarm-tx)}
 
-/* ---- Descarte (tira horizontal) ---- */
-.strip{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x proximity}
-.strip{scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
-.strip .empty{color:var(--dim);font-size:13px;padding:10px 2px}
-.mini{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 11px;border-radius:22px;background:var(--s2);border:1px solid var(--line);font:600 14px var(--f-disp);letter-spacing:.01em;scroll-snap-align:start}
-
-/* ---- Aviso infección inicial ---- */
-.note{position:relative;margin-top:10px;padding:12px 14px 16px;border-radius:14px;background:#1a2c36;border:1px solid #2c5163;overflow:hidden}
-.note b{font:700 15px var(--f-disp);letter-spacing:.04em}
-.note span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.note i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--focus);transition:width .4s var(--ease)}
-
-/* ---- Estado del mazo de infección (estratos resumidos) ---- */
-.deck{display:flex;flex-direction:column;gap:8px}
-.stratum{border-radius:16px;background:var(--s1);border:1px solid var(--line2);overflow:hidden}
-.stratum.top{border-color:var(--focus)}
-.stratum .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--line2);font:600 17px/1.2 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.stratum.top .hd{background:#13232D;color:var(--focus)}
-.stratum .hd small{font:500 11px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--mut)}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .fila{display:flex;text-align:left;color:var(--tx);align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid #18252E;border-radius:0;background:none;font:400 14px/1.2 var(--f-body)}
 .fila .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
 .fila .nm{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -224,9 +187,6 @@ body:has(main.mapa) #dock{background:none;padding-top:0}
 .fila[data-r=or] .pp{color:var(--alarm)}
 .fila[data-r=cero] .bar i{background:var(--mut)}
 .fila[data-r=cero] .pp{color:var(--mut)}
-.stratum.pop{animation:layerIn .6s var(--ease) both}
-.deck .vacio{padding:14px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--amber);font:700 15px var(--f-disp);letter-spacing:.04em;text-align:center}
-@keyframes layerIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ---- Fichas de ciudad ---- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
@@ -308,6 +268,7 @@ main.mapa .acc{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .acc .btn:disabled{opacity:.4}
 .acc .btn.ev{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:50px;padding:3px 4px;background:var(--s1);color:var(--tx);font-size:12px;line-height:1.1;letter-spacing:.03em;text-align:center}
 .acc .btn.ev .ic{width:20px;height:20px;color:var(--focus)}
+.acc .btn.ev{position:relative}
 .acc .btn.ev[aria-pressed="true"]{background:#1B3240;border:2px solid var(--focus)}
 .acc .btn.main,.acc .btn.go{min-height:46px;font-size:16px}
 .acc .btn.main{flex:1.2}.acc .btn.go{flex:1}
@@ -318,7 +279,7 @@ main.mapa>.der{display:contents}
 .prox li.fuera{opacity:.45}
 
 /* ---- Navegación ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:calc(var(--nav) + env(safe-area-inset-bottom));grid-template-rows:60px;align-content:start;padding:0 6px calc(14px + env(safe-area-inset-bottom));background:var(--nav-bg);border-top:1px solid var(--line2)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;color:var(--mut);font:500 10px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;position:relative;transition:color .2s}
 nav button.on{color:var(--focus)}
 nav button::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:transparent}
@@ -467,18 +428,10 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
      filtros pasan a una columna a la izquierda y el dock (Epidemia) a una columna a la derecha: el
      mapa ocupa todo el alto entre ambos, sin fila de filtros ni dock encima. main llega al borde derecho:
      la columna derecha (lista «Próximas infecciones» sobre el dock) va dentro de él. */
-  /* Tablero apaisado: filtros en columna a la izquierda (fijos bajo la cabecera) y dock (Epidemia)
-     en columna a la derecha; la lista ocupa el centro. */
-  body:has(main.board) #dock{left:auto;width:calc(var(--dockw) + env(safe-area-inset-right));padding:0 max(8px,env(safe-area-inset-right)) 6px 0;background:none}
-  body:has(main.board) #dock .btn{padding:0 10px;font-size:15px}
-  main.board{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:start;padding-right:calc(var(--dockw) + env(safe-area-inset-right) + 8px)}
-  main.board>*{grid-column:2;min-width:0}
-  main.board>.filtros{grid-column:1;grid-row:1/span 30;align-self:start;display:flex;flex-direction:column;gap:4px;width:60px;margin:0;padding:8px 0}
-  main.board>.filtros .ftr,main.board>.filtros .ftr.todos{flex:none}
-  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Tablero y Mapa (dock a la derecha) */
+  /* Hoja y aviso en apaisado bajo: hoja casi a todo el alto, aviso más abajo en Mapa (dock a la derecha) */
   #sheet{max-height:94vh;padding-top:6px}
   #sheet::before{margin-bottom:6px}
-  body:has(main.board) #toast,body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
+  body:has(main.mapa) #toast{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom))}
 }
 
 /* Tableta: más letra en la lista de infección (la cuadrícula ya da 4 o más cartas por línea) */
@@ -509,7 +462,6 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 2.6-3.2 14.4 0 17M12 3.5c3.2 2.6 3.2 14.4 0 17"/></symbol>
-  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
   <!-- Símbolos propios de enfermedad (forma rellena del color de la enfermedad vía currentColor) -->
   <symbol id="d-B" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 19.5 10.5 19.5 15a7.5 7.5 0 01-15 0C4.5 10.5 12 2.5 12 2.5z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="d-Y" viewBox="0 0 24 24"><path d="M12 2.8L21.6 20H2.4z" fill="currentColor" stroke="#061117" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -539,9 +491,8 @@ main.turno .filtros{grid-template-columns:none;grid-auto-flow:column;grid-auto-c
 <main id="app"></main>
 <div id="dock"></div>
 <nav id="tabs" aria-label="Pestañas">
-  <button data-a="tab" data-v="turno"><svg class="ic"><use href="#i-turno"/></svg>Turno</button>
-  <button data-a="tab" data-v="board"><svg class="ic"><use href="#i-map"/></svg>Tablero</button>
-  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Mapa</button>
+  <button data-a="tab" data-v="turno"><svg class="ic"><use href="#i-turno"/></svg>Configuración</button>
+  <button data-a="tab" data-v="mapa"><svg class="ic"><use href="#i-globo"/></svg>Partida</button>
 </nav>
 <div id="modal"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="flash"></div>
@@ -591,18 +542,13 @@ function tile(id, o={}){
     + `<i class="cube"></i><span class="nm">${c.name}</span>`
     + (p!=null ? `<span class="pp">${pct(p)}</span><span class="heat"></span>` : '') + `</button>`;
 }
-function mini(id,a){
-  const c = CITIES[id];
-  return `<button class="mini ${id===popId?'pop':''}" style="--c:var(--${c.col})" data-a="${a}" data-id="${id}" aria-label="${c.name}, eliminar del juego"><i class="cube"></i>${c.name}</button>`;
-}
-
 /* ---------- Mapa del tablero (arte propio en SVG) ---------- */
 const LAND = 'M39 61L67 51L111 57L144 56L181 60L222 61L239 50L272 58L278 72L292 78L322 83L331 94L344 106L333 119L317 125L306 133L294 138L289 147L290 153L275 164L278 179L272 175L267 167L253 167L239 168L231 178L229 189L236 199L247 199L258 190L256 206L269 208L268 221L279 225L285 228L278 229L269 226L261 218L244 210L233 206L208 196L194 186L181 168L175 160L165 154L156 138L156 122L154 115L144 108L131 97L119 88L94 82L78 86L61 93L44 99L61 88L50 83L42 76ZM297 33L333 22L417 19L444 28L450 42L439 56L411 61L383 83L367 81L353 67L347 53L317 39ZM433 68L450 65L463 69L450 74L438 73ZM264 189L278 186L294 194L285 195ZM285 228L300 217L322 221L333 226L356 236L361 250L378 257L403 265L403 275L392 289L390 300L386 311L375 315L365 324L358 336L350 346L340 347L342 357L328 358L319 367L318 375L313 381L308 392L310 397L303 400L294 394L290 378L296 361L296 353L301 336L305 301L289 289L279 272L275 263L278 253L282 244ZM483 151L497 151L508 148L528 147L531 157L542 161L556 165L556 160L569 161L582 164L590 163L590 167L597 183L603 197L608 206L619 215L622 219L642 217L642 222L633 236L617 253L610 264L613 279L613 292L597 306L599 317L590 329L578 342L556 347L551 344L547 331L540 313L533 297L538 281L533 264L525 253L526 240L517 238L506 233L492 236L479 238L467 231L458 219L451 209L456 197L453 192L464 174L474 165L474 158ZM637 283L640 293L631 319L622 318L621 308L624 295ZM475 131L476 147L484 150L494 148L500 143L508 134L511 129L519 129L525 127L529 131L535 135L544 144L546 139L551 139L542 133L534 126L538 123L543 128L554 135L557 142L563 149L567 144L564 138L572 137L574 143L578 148L589 149L600 149L599 157L596 163L590 167L597 168L600 175L608 190L619 214L625 214L644 207L656 200L665 188L657 182L656 177L650 183L643 182L640 178L633 168L639 167L647 175L658 178L672 180L686 181L696 192L703 197L707 211L713 227L717 226L722 221L723 207L728 204L740 194L742 190L747 189L754 188L761 200L763 206L771 204L774 214L774 226L779 232L781 242L788 246L789 246L788 239L785 233L779 213L786 215L792 226L796 224L803 218L803 207L796 200L800 190L808 190L817 188L825 185L832 178L839 167L836 161L832 153L840 146L828 144L826 142L838 137L839 142L847 140L851 146L851 154L859 152L860 147L856 142L861 136L867 131L876 128L885 119L890 107L881 100L892 86L914 85L931 86L933 108L950 94L953 83L972 83L992 76L1000 69L1000 58L972 56L944 57L917 51L889 49L861 53L833 47L814 45L792 34L778 39L744 40L722 46L694 47L686 58L667 58L653 61L625 60L614 65L597 58L583 56L569 53L553 56L539 61L528 75L514 79L515 88L522 89L531 86L533 93L544 94L551 83L549 76L560 68L569 68L561 78L560 82L578 82L564 85L558 92L558 97L539 100L528 100L524 96L524 92L522 101L513 104L510 108L504 109L495 112L487 116L496 121L496 129ZM0 69L22 71L31 67L14 63L0 58ZM484 111L504 108L505 104L500 101L494 95L495 90L491 87L486 87L483 93L487 98L492 102L486 106ZM483 105L483 100L479 97L472 100L473 106ZM861 163L865 158L875 157L881 154L889 153L892 144L893 135L889 135L886 144L878 149L868 151L863 156ZM892 134L904 130L893 124L889 131ZM834 188L838 182L838 180L833 185ZM833 199L840 199L839 206L844 214L838 212L835 210L833 206ZM839 228L851 231L850 224L844 225ZM765 235L772 239L789 254L794 266L783 261L774 250ZM793 269L818 272L818 274L794 271ZM803 246L825 231L831 236L828 247L822 261L807 258ZM832 265L835 249L847 246L836 253L840 264ZM864 253L892 257L910 267L918 279L900 272L892 275L883 273L872 260ZM815 311L817 324L819 344L828 347L843 344L864 338L876 347L883 346L890 356L907 358L917 354L926 329L925 319L906 303L904 292L896 280L893 286L893 297L889 299L878 292L881 284L868 282L860 292L850 289L839 299L836 304ZM902 363L912 364L911 370L906 371ZM980 346L996 354L991 361L986 365L980 363L985 356ZM979 363L984 366L975 374L969 380L963 378L967 372ZM722 223L727 229L726 233L722 232Z';
 const LAKES = 'M238 86L242 81L253 72L272 71L282 78L286 86L281 99L271 104L258 96L243 92ZM578 136L579 129L583 124L593 126L601 124L606 119L610 119L615 133L600 135L592 133ZM631 125L647 121L649 133L650 146L636 146L638 138L631 131Z';
 /* La parte fija del mapa (fondo, tierra, conexiones) se cachea; las ciudades se dibujan en cada
    render porque su anillo (probabilidad) y su marca (estado) cambian con la partida. */
 let mapBase = '';
-/* Nivel de la fila del Tablero (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
+/* Nivel de la fila (data-r): 'cero' sin probabilidad, 'or' desde 50 %, 'am' el resto. */
 function nivelFila(p){
   if (p<=0) return 'cero';
   if (p>=.5) return 'or';
@@ -614,17 +560,11 @@ const ST_TXT = { top:'arriba del mazo', deck:'en el mazo', discard:'en el descar
 const listaTasa = ri => `<ol class="rate" aria-label="Tasa de infección">${RATE.map((r,i)=>`<li class="${i<ri?'past':i===ri?'now':''}" ${i===ri?'aria-current="step"':''}><span>${r}</span>${i<ri?`<svg class="ic" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 21L21 3"/></svg>`:''}</li>`).join('')}</ol>`;
 const marcadores = (ri, epi) => `<div class="mk mk-tasa" data-marcador="tasa"><span class="lb">${epi} epidemia${epi===1?'':'s'}</span>
     ${listaTasa(ri)}</div>`;
-/* Franja del Tablero: mismo gancho que el marcador del Mapa (data-marcador), otra disposición. */
-const franja = (ri, epi) => `<div class="franja" data-franja>
-  <div data-marcador="tasa"><div class="fr-h"><span class="etq">Ritmo de infección</span><span class="lb">${epi} epidemia${epi===1?'':'s'}</span></div>
-    ${listaTasa(ri)}
-    <p class="fr-t">Roba <b>${Logica.infectionRate(epi)} cartas</b> de infección al final de cada turno.</p></div>
-</div>`;
 /* Filtros: estado de vista (fuera de S, sin guardar ni Deshacer). Un valor por ámbito
    ('B'|'Y'|'K'|'R'|'E'|'todos'); el del Mapa se reinicia a «todos» al entrar en su pestaña. Las conexiones se
    cachean por selección. */
 const COLS = ['B','Y','K','R'];
-const FILTROS = { mapa:'todos', infeccion:'todos', turno:'todos' };
+const FILTROS = { mapa:'todos', turno:'todos' };
 const filtroMapa = () => FILTROS.mapa==='todos' ? new Set(COLS) : new Set([FILTROS.mapa]);   // colores visibles
 const linksCache = {};
 function linksD(vis){
@@ -906,7 +846,9 @@ function accionesMapa(){
   const off = !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || aviso || pred || res;
   const predOff = !pred && (res || aviso || !Logica.candidatasPrediccion(S.inf).n);   // Predicción: ni con otro modo/aviso activo ni sin cartas en el mazo
   const resOff = !res && (pred || aviso || !S.inf.discard.length);
-  const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}">${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff?' disabled':''}>${ic('ojo')}<span>Predicción</span></button><button class="btn ev" data-a="res" data-evento="resiliente" aria-pressed="${res}"${resOff?' disabled':''}>${ic('escudo')}<span>Población resiliente</span></button></div>` : '';
+  const U = S.inf.usos, M = Logica.USOS_MAX;
+  const nocheOff = !S.inf.noche && U.noche>=M, predAgot = !pred && U.pred>=M, resAgot = !res && U.res>=M;
+  const evs = S.pl.events ? `<div class="evs"><button class="btn ev" data-a="noche" data-evento="noche" aria-pressed="${!!S.inf.noche}"${nocheOff?' disabled':''}>${ic('luna')}<span>Noche tranquila</span></button><button class="btn ev" data-a="pred" data-evento="prediccion" aria-pressed="${pred}"${predOff||predAgot?' disabled':''}>${ic('ojo')}<span>Predicción</span></button><button class="btn ev" data-a="res" data-evento="resiliente" aria-pressed="${res}"${resOff||resAgot?' disabled':''}>${ic('escudo')}<span>Población resiliente</span></button></div>` : '';
   return `<div class="acc">${evs}<button class="btn alarm main" data-a="epi"${pred||res?' disabled':''}>${ic('virus')} Epidemia</button><button class="btn go" data-a="infectar" data-infectar-btn${off?' disabled':''}>${ic('infectar')} Infectar</button></div>`;
 }
 function viewMapa(){
@@ -978,38 +920,6 @@ function proximas(I){
   return `<section class="prox" data-lista="proximas" aria-label="Próximas infecciones"><div class="ph"><span class="etq">${RES?'Descarte de infección':'Próximas infecciones'}</span></div>${filas.length&&!RES?'<div class="ley" data-leyenda aria-hidden="true"><span>menos</span><i></i><span>más</span></div>':''}${cuerpo}</section>`;
 }
 
-
-function viewBoard(){
-  const I = S.inf, gs = I.groups;
-  const inDeck = gs.reduce((s,g)=>s+g.length,0);
-  let h = franja(Logica.rateIndex(I.epi), I.epi) + filaFiltros('infeccion', [...COLS, 'todos'], FILTROS.infeccion, 'Filtrar mazo por color');
-
-  const n = I.discard.length;
-  if (I.epi===0 && n<9 && gs.length===1){
-    const cubes = n<3?3:n<6?2:1;
-    h += `<div class="note"><b>Infección inicial · carta ${n+1} de 9</b><span>Roba una carta y coloca ${cubes} cubo${cubes>1?'s':''} en esa ciudad.</span><i style="--w:${n/9*100}%"></i></div>`;
-  }
-
-  h += `<h2>Descarte<em>${n} carta${n===1?'':'s'}${I.removed.length?` · ${I.removed.length} eliminada${I.removed.length>1?'s':''}`:''}</em></h2>
-    <div class="strip">${n ? [...I.discard].reverse().map(id=>mini(id,'remove')).join('') : '<div class="empty">Vacío. Las cartas que robes aparecerán aquí.</div>'}</div>`;
-
-  h += `<h2>Mazo de infección<em>${inDeck} carta${inDeck===1?'':'s'}</em></h2><div class="deck" data-lista="infeccion">`;
-  const lista = Logica.filtrarLista(Logica.listaInfeccion(I), FILTROS.infeccion);
-  if (!gs.length) h += `<div class="vacio">El mazo está vacío</div>`;
-  else if (!lista.length) h += `<div class="vacio">No quedan ciudades de este color en el mazo</div>`;
-  const resumen = Logica.resumenEstratos(I);
-  h += lista.map(m=>{ const e = resumen[gs.length-1-m.g];
-    const ultimo = m.g===0;
-    let tit = `${e.nombre} · ${e.cartas}`, nota = '';
-    if (e.superior) {
-      tit = `ARRIBA · ${e.cartas} CARTA${e.cartas===1?'':'S'}`;
-      nota = ultimo ? 'mazo completo' : 'salen primero';
-    } else if (ultimo) tit = `Mazo completo · ${e.cartas}`;
-    return `<section class="stratum ${e.superior?'top':''} ${e.superior&&popLayer?'pop':''}" data-stratum="${e.nombre}" data-g="${m.g}">
-      <div class="hd"><span>${tit}</span>${nota?`<small>${nota}</small>`:''}</div>
-      <div class="lista">${m.cartas.map(c=>`<button type="button" class="fila" data-a="draw" data-id="${c.id}" data-carta="${c.id}" data-level="${probLevel(c.p)}" data-r="${nivelFila(c.p)}" style="--c:var(--${c.col})"><i class="dot" aria-hidden="true"></i><span class="nm">${CITIES[c.id].name}</span><span class="bar" aria-hidden="true"><i style="width:${c.p*100}%"></i></span><span class="pp">${pct(c.p)}</span></button>`).join('')}</div></section>`; }).join('');
-  return h + `</div>`;
-}
 
 const MODOS = [{id:'sinApuntar',n:'Sin apuntar',d:'Solo pulsas Robar'},{id:'apuntando',n:'Apuntando',d:'Tocas la carta que salió'}];
 /* Lista de cartas de jugador pendientes, por colores y con los eventos aparte.
@@ -1162,10 +1072,9 @@ function render(){
   const entra = tab !== lastTab; lastTab = tab;
   if (entra && tab==='mapa') FILTROS.mapa = 'todos';
   if (entra){ PRED = null; RES = null; }   // los modos Predicción y Población resiliente no sobrevive a un cambio de pestaña
-  if (entra && tab==='board') FILTROS.infeccion = 'todos';
   const pr0 = !entra && !reenc && tab==='mapa' ? app.querySelector('[data-lista="proximas"]') : null, prTop = pr0 ? pr0.scrollTop : 0;   // la lista conserva el scroll entre repintados
-  app.innerHTML = tab==='turno' ? viewTurno() : tab==='mapa' ? viewMapa() : viewBoard();
-  app.className = (animTab ? 'enter ' : '') + (tab==='board' || tab==='mapa' || tab==='turno' ? tab : ''); animTab = false;
+  app.innerHTML = tab==='turno' ? viewTurno() : viewMapa();
+  app.className = (animTab ? 'enter ' : '') + (tab==='mapa' || tab==='turno' ? tab : ''); animTab = false;
   if (guiaArriba){ guiaArriba = false; window.scrollTo(0,0); }
   if (prTop){ const pr = app.querySelector('[data-lista="proximas"]'); if (pr) pr.scrollTop = prTop; }
   if (tab==='mapa') medirMapa(entra || reenc);
@@ -1179,7 +1088,6 @@ function render(){
   paintView();
   $('#undoBtn').disabled = !H.length;
   let d = '';
-  if (tab==='board') d = `<button class="btn alarm main" data-a="epi">${ic('virus')} Epidemia</button>`;
   $('#dock').innerHTML = d ? `<div class="in">${d}</div>` : '';
   if (popId!=null || popLayer) setTimeout(()=>{ popId=null; popLayer=false; }, 700);
 }
@@ -1246,6 +1154,8 @@ const ACT = {
     if (JSON.stringify(nx)===JSON.stringify(S)) return;   // respuesta no válida para este paso: sin paso de Deshacer
     haptic(10);
     commit(()=>{ S = nx; });
+    const en = f => f==='preparacion' || f==='antigua';   // la configuración termina al pasar a robo (tras infección inicial y «quién empieza»)
+    if (en(P.fase) && !en(Logica.pasoGuia(S).fase) && tab!=='mapa'){ tab='mapa'; animTab=true; save(); render(); window.scrollTo(0,0); }
   },
   close:()=>closeModal(),
   draw:(id)=>{
@@ -1257,10 +1167,6 @@ const ACT = {
     if (st==='removed'){ toast(`${name} está eliminada del juego`); return; }
     if (st==='deck' && !confirm(`${name} no debería salir todavía (no está en el montón superior). ¿Registrarla igualmente?`)) return;
     popId = id; haptic(12); commit(()=>{ S = Logica.drawInfection(S, id); }); toast(`${name} al descarte`, true);
-  },
-  remove:(id)=>{
-    if (!confirm(`¿Eliminar ${CITIES[id].name} del juego (Población resiliente)?`)) return;
-    commit(()=>{ S = Logica.removeFromGame(S, id); });
   },
   infectar:()=>{
     if (PRED || RES || !S.pl.piles || Logica.pasoGuia(S).fase==='fin' || avisoInfectar()) return;
@@ -1287,7 +1193,7 @@ const ACT = {
     const name = CITIES[id].name;
     if (!S.inf.discard.includes(id)){ toast(`${name} no está en el descarte`); return; }
     haptic(10); RES = null;
-    commit(()=>{ S = Logica.removeFromGame(S, id); }); toast(`${name} eliminada del juego`, true);
+    commit(()=>{ S = Logica.eliminarPorEvento(S, id); }); toast(`${name} eliminada del juego`, true);
   },
   predCarta:(id)=>{
     if (!PRED || !Logica.candidatasPrediccion(S.inf, PRED.ids).tocables.includes(id)) return;
@@ -1320,34 +1226,10 @@ document.addEventListener('click', e=>{
   // En el mapa, los toques con puntero los resuelve el gestor de gestos (toque, doble toque,
   // arrastre, pellizco); aquí solo llegan los clics sin puntero (teclado, lector de pantalla).
   if (e.detail && el.closest('.map svg')) return;
-  // Desde la lista, render() reescribe #app y lo de encima puede cambiar de alto (aviso inicial,
-  // tira de descarte): se ancla un montón y se compensa el desplazamiento. Se mide antes de
-  // flushPending(), que también puede repintar. El montón se identifica por su índice en groups
-  // contado desde el fondo (data-g), no por el nombre, que se repite y cambia al vaciarse grupos.
-  const m = el.closest('.lista')?.closest('[data-g]');
-  let ancla = null;
-  if (m){
-    // Con filtro hay montones sin pintar: si el tocado se queda sin filas, se ancla al pintado más
-    // cercano (a igual distancia, el de debajo).
-    const g = +m.dataset.g;
-    let a = m;
-    if (m.querySelectorAll('.fila').length<=1){
-      const o = [...document.querySelectorAll('[data-g]')].filter(x=>x!==m)
-        .sort((x,y)=>Math.abs(x.dataset.g-g)-Math.abs(y.dataset.g-g) || x.dataset.g-y.dataset.g)[0];
-      a = o || document.querySelector('.deck');
-    }
-    const ag = a.dataset.g!=null ? +a.dataset.g : null;
-    // Si el tocado se queda sin cartas, drawInfection quita el montón y los de encima bajan un índice.
-    ancla = { a, g:ag, baja:ag!=null && ag>g && S.inf.groups[g]?.length===1, top:a.getBoundingClientRect().top };
-  }
   if (!el.closest('.map svg')) flushPending();   // el toque pendiente del mapa se registra antes, y en orden
   if (el.dataset.a!=='menu') setMenu(false);
   const f = ACT[el.dataset.a];
   if (f) f(el.dataset.id!=null ? +el.dataset.id : null, el.dataset.v, el);
-  if (ancla){
-    const n = ancla.g!=null ? document.querySelector(`[data-g="${ancla.g-(ancla.baja?1:0)}"]`) : document.querySelector('.deck');
-    if (n) window.scrollBy(0, n.getBoundingClientRect().top - ancla.top);
-  }
 });
 document.addEventListener('input', e=>{ if (e.target.matches('input[data-nombre]')) GUIA_NOM[+e.target.dataset.nombre] = e.target.value; });
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target.matches('input[data-nombre]')) document.querySelector('[data-resp="confirmar"]')?.click(); });

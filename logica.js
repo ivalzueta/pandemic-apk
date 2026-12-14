@@ -32,9 +32,12 @@ const HAND = {2:4,3:3,4:2};
 
 const clone = s => JSON.parse(JSON.stringify(s));
 
+/* Usos gastados de cada evento (máx. 2 por partida): Noche tranquila, Predicción y Población resiliente. */
+const USOS_MAX = 2;
+const usosIniciales = () => ({ noche:0, pred:0, res:0 });
 function fresh(){
   return {
-    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0, robadas:0, noche:false },
+    inf:{ groups:[CITIES.filter(c=>!c.ev).map(c=>c.id)], discard:[], removed:[], epi:0, robadas:0, noche:false, usos:usosIniciales() },
     pl:{ players:4, epis:5, events:true, dealt:[], drawn:[], piles:null, modo:'sinApuntar' },
     board:{ outbreaks:0, cures:{ B:'none', Y:'none', K:'none', R:'none' } },
     guia: guiaInicial()
@@ -68,6 +71,11 @@ function normalize(state){
   if (S.pl && typeof S.pl === 'object') S.pl.modo = resolveModo(S.pl);
   if (S.inf && typeof S.inf === 'object' && !Number.isInteger(S.inf.robadas)) S.inf.robadas = 0;
   if (S.inf && typeof S.inf === 'object') S.inf.noche = S.inf.noche === true;   // Noche tranquila pendiente
+  if (S.inf && typeof S.inf === 'object'){
+    const u = S.inf.usos && typeof S.inf.usos === 'object' ? S.inf.usos : {};
+    S.inf.usos = {};
+    for (const k of ['noche','pred','res']) S.inf.usos[k] = Number.isInteger(u[k]) ? Math.max(0, Math.min(USOS_MAX, u[k])) : 0;
+  }
   S.guia = Object.assign(guiaInicial(), S.guia && typeof S.guia === 'object' ? S.guia : {});
   return S;
 }
@@ -198,6 +206,15 @@ function removeFromGame(state, id){
   S.inf.discard = S.inf.discard.filter(x=>x!==id);
   S.inf.removed.push(id);
   return S;
+}
+
+/* Población resiliente: elimina del juego una carta del descarte y gasta un uso (máx. 2). Si no se puede, estado igual. */
+function eliminarPorEvento(state, id){
+  const S = normalize(state);
+  if (S.inf.usos.res >= USOS_MAX || !S.inf.discard.includes(id)) return clone(state);
+  const T = removeFromGame(S, id);
+  T.inf.usos.res++;
+  return T;
 }
 
 /* Epidemia: marca el montón de jugadores (si hay) y baraja el descarte encima. */
@@ -334,7 +351,7 @@ function pasoGuia(state){
       return { ...prep, paso, resumen };
     }
     const h = HAND[S.pl.players];
-    if (S.pl.dealt.length < h*S.pl.players){
+    if (resolveModo(S.pl)!=='sinApuntar' && S.pl.dealt.length < h*S.pl.players){
       const j = Math.floor(S.pl.dealt.length/h);
       return { ...prep, paso:'mano', jugador:j, nombre:g.nombres[j], n:h };
     }
@@ -371,7 +388,7 @@ function infectarRobos(state){
   if (!S.pl.piles) return S;
   for (let i=0; i<2; i++) S = drawPlayer(S, null);
   if (S.inf.noche!==true) return S;
-  S = normalize(S); S.inf.noche = false;
+  S = normalize(S); S.inf.noche = false; S.inf.usos.noche = Math.min(USOS_MAX, S.inf.usos.noche + 1);
   const P = pasoGuia(S);
   if (P.fase==='infeccion') S.guia.inf0 = Math.min(S.guia.inf0, robadasInfeccion(S) - P.n);
   return sincronizarTurno(S);
@@ -381,6 +398,7 @@ function infectarRobos(state){
 /* Noche tranquila: activa o cancela el aviso (lo consume el siguiente Infectar). No muta la entrada. */
 function alternarNoche(state){
   const S = normalize(state);
+  if (!S.inf.noche && S.inf.usos.noche >= USOS_MAX) return S;
   S.inf.noche = !S.inf.noche;
   return S;
 }
@@ -409,11 +427,12 @@ function candidatasPrediccion(inf, elegidas=[]){
    válidas (ver candidatasPrediccion) devuelve el estado igual. Quita esas cartas de sus estratos, elimina los vacíos
    y pone cada una como estrato de 1 encima, ids[0] arriba del todo. No muta la entrada. */
 function prediccion(state, ids){
-  const S = clone(state);
-  if (!Array.isArray(ids)) return S;
+  const S = normalize(state);
+  if (!Array.isArray(ids) || S.inf.usos.pred >= USOS_MAX) return clone(state);
   const { n } = candidatasPrediccion(S.inf);
-  if (!n || ids.length!==n) return S;
-  for (let i=0; i<n; i++) if (!candidatasPrediccion(S.inf, ids.slice(0,i)).tocables.includes(ids[i])) return S;
+  if (!n || ids.length!==n) return clone(state);
+  for (let i=0; i<n; i++) if (!candidatasPrediccion(S.inf, ids.slice(0,i)).tocables.includes(ids[i])) return clone(state);
+  S.inf.usos.pred++;
   S.inf.groups = S.inf.groups.map(g=>g.filter(id=>!ids.includes(id))).filter(g=>g.length);
   for (let i=n-1; i>=0; i--) S.inf.groups.push([ids[i]]);
   return S;
@@ -526,7 +545,7 @@ function listaGuiaInfeccion(inf, sel){
 }
 
 const api = { ordenVista, MODOS, cartasPendientes, resolveModo, CITIES, N_CITIES, RATE, HAND, EVENTS, MAX_OUTBREAKS, fresh, normalize, changeOutbreaks, setCure, allCured, DISEASES, CURE_STATES, rateIndex, infectionRate, nextProb, resumenEstratos, listaInfeccion, filtrarLista, proximasInfecciones, colorProb, cityState, drawInfection,
-  removeFromGame, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
+  removeFromGame, eliminarPorEvento, USOS_MAX, epidemic, planPiles, startPlayerDeck, currentPile, remainingPlayerCards,
   probEpidemic, fraseRiesgo, drawPlayer, siguienteFiltro, filtrarPendientes, pasoGuia, aplicarGuia, infectarRobos, listaGuiaInfeccion,
   alternarNoche, candidatasPrediccion, prediccion, ordenConocido };
 

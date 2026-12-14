@@ -372,3 +372,15 @@ test('infectarRobos: resta 2 cartas del mazo en cualquier modo, o las que queden
   const sin = L.fresh();
   assert.equal(J(L.infectarRobos(sin)), J(sin));
 });
+
+test('preparación: sinApuntar salta de resumen a mazo; apuntando pasa por mano', () => {
+  const base = modo => aps(L.fresh(),
+    { tipo: 'jugadores', nombres: NOMBRES }, { tipo: 'epidemias', v: 5 },
+    { tipo: 'modo', v: modo }, { tipo: 'eventos', v: true });
+  assert.equal(paso(base('sinApuntar')).paso, 'resumen');
+  const sin = ap(base('sinApuntar'), { tipo: 'confirmar' });
+  assert.equal(paso(sin).paso, 'mazo');
+  assert.equal(paso(sin).total, L.planPiles(sin.pl).total);
+  const con = ap(base('apuntando'), { tipo: 'confirmar' });
+  assert.equal(paso(con).paso, 'mano');
+});

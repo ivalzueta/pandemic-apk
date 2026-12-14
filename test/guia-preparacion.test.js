@@ -145,8 +145,8 @@ test('quitar eventos retira los eventos ya repartidos', () => {
   assert.deepEqual(S.pl.dealt, [0]);
 });
 
-test('manos en Apuntando: ninguna carta repartida es pendiente; en Sin apuntar también se piden', () => {
-  for (const modo of ['apuntando', 'sinApuntar']) {
+test('manos en Apuntando: ninguna carta repartida es pendiente (en Sin apuntar no se piden manos)', () => {
+  for (const modo of ['apuntando']) {
     const S = repartir(aps(L.fresh(), ...cfg({ n: 3, modo, events: true })));
     assert.equal(S.pl.dealt.length, 9);
     const P = L.cartasPendientes(S.pl), pend = [...P.colores.flatMap(c => c.ids), ...P.eventos.ids];
